@@ -1,0 +1,364 @@
+#!/usr/bin/env bash
+# tide-island-black installer.
+#
+# Builds and installs this fork of Tide Island, then offers to wire up
+# autostart and the matugen palette. Every step that changes your system asks
+# first; pressing Enter skips that step.
+#
+# Usage: bash install-tide-island-black.sh [--yes] [--dry-run] [--uninstall]
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+readonly SCRIPT_DIR
+readonly CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+readonly TIDE_CONFIG_DIR="$CONFIG_DIR/tide-island"
+readonly PALETTE_FILE="$TIDE_CONFIG_DIR/palette.json"
+readonly TEMPLATE_FILE="$TIDE_CONFIG_DIR/matugen-template.json"
+readonly MATUGEN_CONFIG="$CONFIG_DIR/matugen/config.toml"
+readonly HYPRLAND_CONFIG="$CONFIG_DIR/hypr/hyprland.conf"
+readonly QT_MINIMUM="6.6.0"
+
+ASSUME_YES=0
+DRY_RUN=0
+UNINSTALL=0
+
+say() {
+    printf '%s\n' "$*"
+}
+
+step() {
+    printf '\n== %s\n' "$*"
+}
+
+warn() {
+    printf 'warning: %s\n' "$*" >&2
+}
+
+die() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+confirm() {
+    local prompt="$1" reply=""
+
+    if (( ASSUME_YES )); then
+        printf '  %s -> yes (--yes)\n' "$prompt"
+        return 0
+    fi
+
+    printf '  %s [y/N] ' "$prompt"
+    read -r reply || reply=""
+    case "$reply" in
+        [yY] | [yY][eE][sS]) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+run() {
+    printf '  $'
+    printf ' %q' "$@"
+    printf '\n'
+    if (( DRY_RUN )); then
+        return 0
+    fi
+    "$@"
+}
+
+usage() {
+    cat <<'USAGE'
+tide-island-black installer
+
+  --yes        answer yes to every step instead of asking
+  --dry-run    print the commands without running them
+  --uninstall  remove the installed files (keeps your config)
+  --help       show this message
+
+Without flags it walks through: dependencies, build and install, autostart,
+and matugen, asking before each step.
+USAGE
+}
+
+parse_args() {
+    while (($# > 0)); do
+        case "$1" in
+            --yes | -y) ASSUME_YES=1 ;;
+            --dry-run | -n) DRY_RUN=1 ;;
+            --uninstall) UNINSTALL=1 ;;
+            --help | -h)
+                usage
+                exit 0
+                ;;
+            *)
+                die "unknown option: $1 (try --help)"
+                ;;
+        esac
+        shift
+    done
+}
+
+qt_version() {
+    local version=""
+
+    if command -v pkg-config >/dev/null 2>&1; then
+        version="$(pkg-config --modversion Qt6Core 2>/dev/null || true)"
+    fi
+    if [[ -z "$version" ]] && command -v qtpaths6 >/dev/null 2>&1; then
+        version="$(qtpaths6 --qt-version 2>/dev/null || true)"
+    fi
+    if [[ -z "$version" ]] && [[ -x /usr/lib/qt6/bin/qtpaths6 ]]; then
+        version="$(/usr/lib/qt6/bin/qtpaths6 --qt-version 2>/dev/null || true)"
+    fi
+
+    printf '%s' "$version"
+}
+
+version_at_least() {
+    local current="$1" minimum="$2"
+
+    [[ -n "$current" ]] || return 1
+    [[ "$(printf '%s\n%s\n' "$minimum" "$current" | sort -V | head -n1)" == "$minimum" ]]
+}
+
+preflight() {
+    step "Checking the machine"
+
+    if [[ ! -f "$SCRIPT_DIR/install.sh" || ! -f "$SCRIPT_DIR/CMakeLists.txt" ]]; then
+        die "run this from the tide-island-black checkout (install.sh and CMakeLists.txt not found)"
+    fi
+
+    if command -v pacman >/dev/null 2>&1; then
+        say "  distribution: Arch-based (pacman found)"
+    else
+        warn "this script only knows Arch's package names; install Qt 6.6+, Quickshell 0.3+ and the build tools yourself"
+    fi
+
+    local version
+    version="$(qt_version)"
+    if [[ -z "$version" ]]; then
+        warn "Qt 6 development files not detected yet"
+    elif version_at_least "$version" "$QT_MINIMUM"; then
+        say "  Qt: $version"
+    else
+        warn "Qt $version is older than $QT_MINIMUM, which Quickshell needs"
+    fi
+
+    if command -v quickshell >/dev/null 2>&1; then
+        say "  quickshell: $(command -v quickshell)"
+    else
+        warn "no quickshell on PATH; install.sh will build its pinned v0.3.0 from source (needs the full Qt/Wayland dev set)"
+    fi
+}
+
+install_dependencies() {
+    step "Dependencies"
+
+    local packages=(
+        base-devel git cmake ninja pkgconf
+        qt6-base qt6-declarative qt6-websockets qt6-5compat qt6-wayland
+        qt6-connectivity qt6-svg
+        wireplumber pipewire dbus xdg-utils libpulse
+        brightnessctl upower bluez bluez-utils cliphist wl-clipboard
+    )
+
+    say "  packages: ${packages[*]}"
+    if ! confirm "Install these with pacman?"; then
+        say "  skipped"
+        return 0
+    fi
+
+    run sudo pacman -S --needed --noconfirm "${packages[@]}"
+
+    if ! command -v quickshell >/dev/null 2>&1; then
+        if confirm "No quickshell found. Install it from the AUR with your helper now?"; then
+            if command -v yay >/dev/null 2>&1; then
+                run yay -S --needed quickshell
+            elif command -v paru >/dev/null 2>&1; then
+                run paru -S --needed quickshell
+            else
+                warn "no yay or paru found; install quickshell (>= 0.3.0) from the AUR yourself"
+            fi
+        fi
+    fi
+}
+
+build_and_install() {
+    step "Build and install"
+
+    say "  this runs the project's own installer: install.sh --skip-deps --force --no-service"
+    say "  it builds with CMake and installs into /usr, which needs sudo"
+    if ! confirm "Build and install now?"; then
+        say "  skipped"
+        return 0
+    fi
+
+    run sudo "$SCRIPT_DIR/install.sh" --skip-deps --force --no-service
+}
+
+service_installed() {
+    [[ -f /usr/lib/systemd/user/tide-island.service || -f "$HOME/.config/systemd/user/tide-island.service" ]]
+}
+
+autostart() {
+    step "Autostart"
+
+    say "  1) systemd user service (recommended)"
+    say "  2) Hyprland exec-once"
+    say "  3) skip"
+
+    local choice=""
+    if (( ASSUME_YES )); then
+        choice="1"
+    else
+        printf '  choose [1-3]: '
+        read -r choice || choice="3"
+    fi
+
+    case "$choice" in
+        1)
+            if service_installed; then
+                run systemctl --user enable --now tide-island.service
+            else
+                warn "tide-island.service is not installed; run the build step first"
+            fi
+            ;;
+        2)
+            wire_hyprland
+            ;;
+        *)
+            say "  skipped"
+            ;;
+    esac
+}
+
+wire_hyprland() {
+    if [[ ! -f "$HYPRLAND_CONFIG" ]]; then
+        warn "no $HYPRLAND_CONFIG found"
+        return 0
+    fi
+    if grep -qE '^[[:space:]]*exec-once[[:space:]]*=[[:space:]]*tide-island[[:space:]]*$' "$HYPRLAND_CONFIG"; then
+        say "  exec-once for tide-island is already in $HYPRLAND_CONFIG"
+        return 0
+    fi
+
+    say "  will append this to $HYPRLAND_CONFIG:"
+    say "    exec-once = tide-island"
+    if ! confirm "Append it?"; then
+        say "  skipped"
+        return 0
+    fi
+
+    if (( ! DRY_RUN )); then
+        cp -- "$HYPRLAND_CONFIG" "$HYPRLAND_CONFIG.bak.$(date +%Y%m%d%H%M%S)"
+        {
+            printf '\n# tide-island-black\n'
+            printf 'exec-once = tide-island\n'
+        } >>"$HYPRLAND_CONFIG"
+    fi
+    say "  appended (backup kept next to the config)"
+}
+
+wire_matugen() {
+    step "Matugen palette"
+
+    say "  the island reads $PALETTE_FILE and reloads it while running"
+    if ! confirm "Install the palette template and wire it into matugen?"; then
+        say "  skipped"
+        return 0
+    fi
+
+    if (( ! DRY_RUN )); then
+        mkdir -p -- "$TIDE_CONFIG_DIR"
+        cp -- "$SCRIPT_DIR/matugen/tide-island.json" "$TEMPLATE_FILE"
+    fi
+    say "  template: $TEMPLATE_FILE"
+
+    local block
+    block="[templates.tide-island]
+input_path = '$TEMPLATE_FILE'
+output_path = '$PALETTE_FILE'"
+
+    if [[ -f "$MATUGEN_CONFIG" ]] && grep -q '^\[templates\.tide-island\]' "$MATUGEN_CONFIG"; then
+        say "  $MATUGEN_CONFIG already has a tide-island template, leaving it alone"
+    else
+        say "  will add to $MATUGEN_CONFIG:"
+        printf '%s\n' "$block" | sed 's/^/    /'
+        if confirm "Add it?"; then
+            if (( ! DRY_RUN )); then
+                mkdir -p -- "$(dirname -- "$MATUGEN_CONFIG")"
+                if [[ -f "$MATUGEN_CONFIG" ]]; then
+                    cp -- "$MATUGEN_CONFIG" "$MATUGEN_CONFIG.bak.$(date +%Y%m%d%H%M%S)"
+                fi
+                {
+                    printf '\n'
+                    printf '%s\n' "$block"
+                } >>"$MATUGEN_CONFIG"
+            fi
+            say "  added (backup kept next to the config)"
+        else
+            say "  skipped"
+        fi
+    fi
+
+    if ! command -v matugen >/dev/null 2>&1; then
+        warn "matugen is not installed; install it, then run: matugen image <wallpaper>"
+        return 0
+    fi
+
+    say "  generate a palette now? give a wallpaper path, or press Enter to skip"
+    local wallpaper=""
+    if (( ASSUME_YES )); then
+        say "  skipped (--yes does not guess a wallpaper)"
+        return 0
+    fi
+    printf '  wallpaper: '
+    read -r wallpaper || wallpaper=""
+    if [[ -z "$wallpaper" ]]; then
+        say "  skipped"
+        return 0
+    fi
+    if [[ ! -f "$wallpaper" ]]; then
+        warn "no such file: $wallpaper"
+        return 0
+    fi
+    run matugen image "$wallpaper"
+    say "  palette written to $PALETTE_FILE; a running island picks it up on its own"
+}
+
+finish() {
+    step "Done"
+    say "  binary:      /usr/bin/tide-island"
+    say "  settings:    Tide Island Settings in your launcher"
+    say "  palette:     $PALETTE_FILE"
+    say "  uninstall:   bash install-tide-island-black.sh --uninstall"
+}
+
+uninstall_all() {
+    step "Uninstall"
+    say "  removes the files install.sh put in /usr; your config and palette stay"
+    if ! confirm "Remove tide-island from /usr?"; then
+        say "  skipped"
+        return 0
+    fi
+    run sudo "$SCRIPT_DIR/install.sh" --uninstall
+    say "  left in place: $TIDE_CONFIG_DIR, the matugen template block, any Hyprland exec-once line"
+}
+
+main() {
+    parse_args "$@"
+
+    if (( UNINSTALL )); then
+        uninstall_all
+        return 0
+    fi
+
+    preflight
+    install_dependencies
+    build_and_install
+    autostart
+    wire_matugen
+    finish
+}
+
+main "$@"
