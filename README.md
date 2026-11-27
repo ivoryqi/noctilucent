@@ -48,6 +48,29 @@
 >
 > For the latest news, please go to **[Tide Island — New Repository](https://github.com/enhaoswen/Tide-Island-New)**.
 
+> [!NOTE]
+> **This is a restyle fork.** It is [Tide Island](https://github.com/enhaoswen/Tide-island), the
+> Quickshell dynamic island by [enhaoswen](https://github.com/enhaoswen), with its palette and
+> surfaces changed to a pure-black look inspired by Sane Aspect's bar. All credit for the original
+> design, code and documentation goes to the upstream author. Licensed GPL-3.0, same as upstream.
+
+## 🖤 What this fork changes
+
+Only the look, not the behaviour:
+
+| | Upstream | Here |
+| --- | --- | --- |
+| Panel surface | translucent charcoal `#202125` with a glass sheen | solid black `#000000` |
+| Primary text | `#f5f5f7` | `#e2e4ec` |
+| Secondary text | `#b6b6bf` | `#98959a` |
+| Selected row / card | `#26272b` | `#2a2d2e` |
+| Accent | iOS blue `#0a84ff` | soft `#6ea8ff` |
+| Search and input fields | `#323236` | `#121316` |
+
+Everything else (features, keybinds, IPC commands, configuration, install steps) is unchanged and
+documented below exactly as upstream wrote it. If you want the original look, use
+[upstream](https://github.com/enhaoswen/Tide-island).
+
 ## ✨ About
 
 Tide Island is a small desktop widget for Hyprland and niri. It looks like the Dynamic Island on iPhone.
