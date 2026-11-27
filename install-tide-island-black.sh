@@ -16,7 +16,6 @@ readonly TIDE_CONFIG_DIR="$CONFIG_DIR/tide-island"
 readonly PALETTE_FILE="$TIDE_CONFIG_DIR/palette.json"
 readonly TEMPLATE_FILE="$TIDE_CONFIG_DIR/matugen-template.json"
 readonly MATUGEN_CONFIG="$CONFIG_DIR/matugen/config.toml"
-readonly HYPRLAND_CONFIG="$CONFIG_DIR/hypr/hyprland.conf"
 readonly QT_MINIMUM="6.6.0"
 
 ASSUME_YES=0
@@ -41,6 +40,20 @@ die() {
     exit 1
 }
 
+# Prompts read from fd 3, which is the terminal, never from stdin: under
+# `curl ... | bash` stdin is the script itself.
+HAVE_TERMINAL=0
+if { exec 3</dev/tty; } 2>/dev/null; then
+    HAVE_TERMINAL=1
+elif [[ -t 0 ]]; then
+    exec 3<&0
+    HAVE_TERMINAL=1
+fi
+
+have_terminal() {
+    (( HAVE_TERMINAL ))
+}
+
 confirm() {
     local prompt="$1" reply=""
 
@@ -50,7 +63,7 @@ confirm() {
     fi
 
     printf '  %s [y/N] ' "$prompt"
-    read -r reply || reply=""
+    read -r reply <&3 || reply=""
     case "$reply" in
         [yY] | [yY][eE][sS]) return 0 ;;
         *) return 1 ;;
@@ -211,8 +224,11 @@ service_installed() {
 autostart() {
     step "Autostart"
 
+    local lua_config="$CONFIG_DIR/hypr/hyprland.lua"
+    local conf_config="$CONFIG_DIR/hypr/hyprland.conf"
+
     say "  1) systemd user service (recommended)"
-    say "  2) Hyprland exec-once"
+    say "  2) Hyprland config"
     say "  3) skip"
 
     local choice=""
@@ -220,7 +236,7 @@ autostart() {
         choice="1"
     else
         printf '  choose [1-3]: '
-        read -r choice || choice="3"
+        read -r choice <&3 || choice="3"
     fi
 
     case "$choice" in
@@ -232,7 +248,27 @@ autostart() {
             fi
             ;;
         2)
-            wire_hyprland
+            if [[ -f "$lua_config" ]]; then
+                say "  Hyprland reads $lua_config (Lua config)"
+                if grep -q 'exec_cmd("tide-island")' "$lua_config"; then
+                    say "  tide-island is already started from there"
+                elif confirm "Add a hyprland.start hook that starts tide-island?"; then
+                    wire_hyprland_lua "$lua_config"
+                else
+                    say "  skipped"
+                fi
+            elif [[ -f "$conf_config" ]]; then
+                warn "found hyprland.conf but no hyprland.lua; current Hyprland (0.57+) reads hyprland.lua"
+                if grep -qE '^[[:space:]]*exec-once[[:space:]]*=[[:space:]]*tide-island[[:space:]]*$' "$conf_config"; then
+                    say "  exec-once for tide-island is already in there"
+                elif confirm "Add exec-once = tide-island to $conf_config anyway?"; then
+                    wire_hyprland_conf "$conf_config"
+                else
+                    say "  skipped"
+                fi
+            else
+                warn "no Hyprland config in $CONFIG_DIR/hypr"
+            fi
             ;;
         *)
             say "  skipped"
@@ -240,17 +276,45 @@ autostart() {
     esac
 }
 
-wire_hyprland() {
-    if [[ ! -f "$HYPRLAND_CONFIG" ]]; then
-        warn "no $HYPRLAND_CONFIG found"
-        return 0
-    fi
-    if grep -qE '^[[:space:]]*exec-once[[:space:]]*=[[:space:]]*tide-island[[:space:]]*$' "$HYPRLAND_CONFIG"; then
-        say "  exec-once for tide-island is already in $HYPRLAND_CONFIG"
+wire_hyprland_lua() {
+    local path="$1"
+
+    if grep -q 'exec_cmd("tide-island")' "$path"; then
+        say "  tide-island is already started from $path"
         return 0
     fi
 
-    say "  will append this to $HYPRLAND_CONFIG:"
+    say "  will append to $path:"
+    say '    hl.on("hyprland.start", function() hl.exec_cmd("tide-island") end)'
+    if ! confirm "Append it?"; then
+        say "  skipped"
+        return 0
+    fi
+
+    if (( ! DRY_RUN )); then
+        cp -- "$path" "$path.bak.$(date +%Y%m%d%H%M%S)"
+        {
+            printf '\n-- tide-island-black\n'
+            printf 'hl.on("hyprland.start", function() hl.exec_cmd("tide-island") end)\n'
+        } >>"$path"
+    fi
+
+    if (( DRY_RUN )); then
+        say "  would append it"
+    else
+        say "  appended (backup kept next to the config)"
+    fi
+}
+
+wire_hyprland_conf() {
+    local path="$1"
+
+    if grep -qE '^[[:space:]]*exec-once[[:space:]]*=[[:space:]]*tide-island[[:space:]]*$' "$path"; then
+        say "  exec-once for tide-island is already in $path"
+        return 0
+    fi
+
+    say "  will append to $path:"
     say "    exec-once = tide-island"
     if ! confirm "Append it?"; then
         say "  skipped"
@@ -258,12 +322,13 @@ wire_hyprland() {
     fi
 
     if (( ! DRY_RUN )); then
-        cp -- "$HYPRLAND_CONFIG" "$HYPRLAND_CONFIG.bak.$(date +%Y%m%d%H%M%S)"
+        cp -- "$path" "$path.bak.$(date +%Y%m%d%H%M%S)"
         {
             printf '\n# tide-island-black\n'
             printf 'exec-once = tide-island\n'
-        } >>"$HYPRLAND_CONFIG"
+        } >>"$path"
     fi
+
     if (( DRY_RUN )); then
         say "  would append it"
     else
@@ -334,7 +399,7 @@ output_path = '$PALETTE_FILE'"
         return 0
     fi
     printf '  wallpaper: '
-    read -r wallpaper || wallpaper=""
+    read -r wallpaper <&3 || wallpaper=""
     if [[ -z "$wallpaper" ]]; then
         say "  skipped"
         return 0
@@ -377,6 +442,10 @@ main() {
     if (( UNINSTALL )); then
         uninstall_all
         return 0
+    fi
+
+    if (( ! ASSUME_YES )) && ! have_terminal; then
+        die "no terminal to ask questions on; rerun with --yes for a non-interactive install"
     fi
 
     preflight
