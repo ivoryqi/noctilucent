@@ -22,6 +22,7 @@ readonly QT_MINIMUM="6.6.0"
 ASSUME_YES=0
 DRY_RUN=0
 UNINSTALL=0
+INSTALLED=0
 
 say() {
     printf '%s\n' "$*"
@@ -128,6 +129,10 @@ preflight() {
         die "run this from the tide-island-black checkout (install.sh and CMakeLists.txt not found)"
     fi
 
+    if [[ ! -f "$SCRIPT_DIR/matugen/tide-island.json" ]]; then
+        warn "matugen/tide-island.json is missing from this checkout; the matugen step will be skipped"
+    fi
+
     if command -v pacman >/dev/null 2>&1; then
         say "  distribution: Arch-based (pacman found)"
     else
@@ -194,6 +199,9 @@ build_and_install() {
     fi
 
     run sudo "$SCRIPT_DIR/install.sh" --skip-deps --force --no-service
+    if (( ! DRY_RUN )); then
+        INSTALLED=1
+    fi
 }
 
 service_installed() {
@@ -256,11 +264,20 @@ wire_hyprland() {
             printf 'exec-once = tide-island\n'
         } >>"$HYPRLAND_CONFIG"
     fi
-    say "  appended (backup kept next to the config)"
+    if (( DRY_RUN )); then
+        say "  would append it"
+    else
+        say "  appended (backup kept next to the config)"
+    fi
 }
 
 wire_matugen() {
     step "Matugen palette"
+
+    if [[ ! -f "$SCRIPT_DIR/matugen/tide-island.json" ]]; then
+        warn "matugen/tide-island.json is missing from this checkout; skipping the matugen step"
+        return 0
+    fi
 
     say "  the island reads $PALETTE_FILE and reloads it while running"
     if ! confirm "Install the palette template and wire it into matugen?"; then
@@ -295,7 +312,11 @@ output_path = '$PALETTE_FILE'"
                     printf '%s\n' "$block"
                 } >>"$MATUGEN_CONFIG"
             fi
-            say "  added (backup kept next to the config)"
+            if (( DRY_RUN )); then
+                say "  would add it"
+            else
+                say "  added (backup kept next to the config)"
+            fi
         else
             say "  skipped"
         fi
@@ -328,6 +349,11 @@ output_path = '$PALETTE_FILE'"
 
 finish() {
     step "Done"
+    if (( ! INSTALLED )); then
+        say "  nothing was installed in this run (build step skipped or dry run)"
+        say "  palette:     $PALETTE_FILE"
+        return 0
+    fi
     say "  binary:      /usr/bin/tide-island"
     say "  settings:    Tide Island Settings in your launcher"
     say "  palette:     $PALETTE_FILE"
