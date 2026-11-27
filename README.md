@@ -64,7 +64,7 @@ Only the look, not the behaviour:
 | Primary text | `#f5f5f7` | `#e2e4ec` |
 | Secondary text | `#b6b6bf` | `#98959a` |
 | Selected row / card | `#26272b` | `#2a2d2e` |
-| Accent | iOS blue `#0a84ff` | soft `#6ea8ff` |
+| Accent | iOS blue `#0a84ff` | periwinkle `#78a3f2` |
 | Search and input fields | `#323236` | `#121316` |
 
 Everything else (features, keybinds, IPC commands, configuration, install steps) is unchanged and
