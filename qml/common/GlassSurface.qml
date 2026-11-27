@@ -1,12 +1,13 @@
 import QtQuick
 import IslandBackend
 
-// The compositor blurs what is behind the window. This layer gives that
-// material its tint and a quiet edge without blurring foreground content.
+// Opaque panel material. The compositor still blurs what is behind the
+// window, but the surface itself stays solid black so panels read as a flat
+// sheet instead of glass.
 Rectangle {
     id: root
 
-    property real materialOpacity: 0.82
+    property real materialOpacity: 1.0
     property color tint: StyleTokens.panel
 
     radius: StyleTokens.radiusPanel
@@ -20,9 +21,9 @@ Rectangle {
         anchors.margins: 1
         radius: Math.max(0, root.radius - 1)
         gradient: Gradient {
-            GradientStop { position: 0; color: "#0cffffff" }
-            GradientStop { position: 0.45; color: "#02ffffff" }
-            GradientStop { position: 1; color: "#04000000" }
+            GradientStop { position: 0; color: "#00ffffff" }
+            GradientStop { position: 0.45; color: "#00ffffff" }
+            GradientStop { position: 1; color: "#00000000" }
         }
     }
 }
