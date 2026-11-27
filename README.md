@@ -1,501 +1,241 @@
-<h1 align="center">🌊 Tide Island</h1>
+<h1 align="center">🖤 Tide Island Black</h1>
 
 <p align="center">
-  <b>A smooth, light and flexible Dynamic Island for Hyprland and niri.</b>
+  A pure-black restyle of <a href="https://github.com/enhaoswen/Tide-island">Tide Island</a>, the
+  Quickshell dynamic island for Hyprland and niri, with a palette you can drive from your wallpaper.
 </p>
 
 <p align="center">
-  <img alt="Stars" src="https://img.shields.io/github/stars/enhaoswen/Tide-island?style=for-the-badge&logo=github">
-  <img alt="AUR" src="https://img.shields.io/aur/version/tide-island?style=for-the-badge&logo=archlinux&logoColor=white">
+  <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge">
   <img alt="Quickshell" src="https://img.shields.io/badge/Quickshell-0.3%2B-5e81ac?style=for-the-badge">
   <img alt="Hyprland" src="https://img.shields.io/badge/Hyprland-supported-58e1ff?style=for-the-badge">
   <img alt="niri" src="https://img.shields.io/badge/niri-supported-f5c2e7?style=for-the-badge">
 </p>
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/70948?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-70948" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/70948/daily?language=QML" alt="enhaoswen%2FTide-island | Trendshift" width="250" height="55"/></a>
-</p>
-
-<p align="center">
-  <sub>
-    <a href="./README.md">English</a>
-     · 
-    <a href="./README.zh-CN.md">简体中文</a>
-  </sub>
-</p>
-
-<p align="center">
-  <a href="#-preview">Preview</a>
-  ·
-  <a href="#-features">Features</a>
-  ·
-  <a href="#-installation">Installation</a>
-  ·
-  <a href="#-configuration">Configuration</a>
-  ·
-  <a href="#-common-commands">Commands</a>
-  ·
-  <a href="#-faq">FAQ</a>
-</p>
+> [!IMPORTANT]
+> **This is a modified version of Tide Island, not the original project.**
+>
+> Original work: [Tide Island](https://github.com/enhaoswen/Tide-island) by
+> [enhaoswen](https://github.com/enhaoswen), licensed GPL-3.0.
+> This fork is licensed GPL-3.0 too, and the original `LICENSE` file is unchanged.
+> Changes made on 2026-11-28: colour tokens and panel surface, an optional palette file read at
+> runtime, a matugen template, an installer script, and this README.
+> Everything that makes the island work is upstream's work. Bugs introduced by the restyle are mine,
+> not his.
 
 ---
 
-> [!WARNING]
-> **Tide Island has moved to a new repository.**
->
-> This version still works well and stays available here, but it is **no longer actively maintained**.
-> A new version is under development, but it is **not finished yet**.
->
-> For the latest news, please go to **[Tide Island — New Repository](https://github.com/enhaoswen/Tide-Island-New)**.
+## What this is
 
-> [!NOTE]
-> **This is a restyle fork.** It is [Tide Island](https://github.com/enhaoswen/Tide-island), the
-> Quickshell dynamic island by [enhaoswen](https://github.com/enhaoswen), with its palette and
-> surfaces changed to a pure-black look inspired by Sane Aspect's bar. All credit for the original
-> design, code and documentation goes to the upstream author. Licensed GPL-3.0, same as upstream.
+Tide Island is a small widget that sits at the top of the screen as a pill and opens into panels:
+clock, music, control centre, app launcher, clipboard history, calendar, wallpaper picker, power
+menu, notification centre, workspace overview, lock screen. This fork keeps all of that and changes
+how it looks: solid black surfaces, cool near-white text, one periwinkle accent, and a palette that
+can be regenerated from the wallpaper.
 
-## 🖤 What this fork changes
+Layout, animations, keybinds and IPC commands are upstream's. Nothing structural was rewritten.
 
-Only the look, not the behaviour:
+## What changed from upstream
 
 | | Upstream | Here |
 | --- | --- | --- |
 | Panel surface | translucent charcoal `#202125` with a glass sheen | solid black `#000000` |
 | Primary text | `#f5f5f7` | `#e2e4ec` |
 | Secondary text | `#b6b6bf` | `#98959a` |
-| Selected row / card | `#26272b` | `#2a2d2e` |
+| Selected row and cards | `#26272b` | `#2a2d2e` |
 | Accent | iOS blue `#0a84ff` | periwinkle `#78a3f2` |
 | Search and input fields | `#323236` | `#121316` |
 
-Everything else (features, keybinds, IPC commands, configuration, install steps) is unchanged and
-documented below exactly as upstream wrote it. If you want the original look, use
-[upstream](https://github.com/enhaoswen/Tide-island).
+Plus:
 
-## 🎨 Matugen theming
+- **Palette file.** Colours can be loaded from `~/.config/tide-island/palette.json` and reloaded
+  while the shell is running, so changing the wallpaper repaints the island without a restart.
+- **Matugen template.** `matugen/tide-island.json` maps Material You roles onto the island's tokens.
+- **Installer script.** `install-tide-island-black.sh` walks through dependencies, build, autostart
+  and matugen, asking before each step.
+- **This README.** Upstream's is written for upstream; this one is written for this fork.
 
-The colours can come from the wallpaper instead of the built-in palette. The shell reads
-`~/.config/tide-island/palette.json` (override the path with `TIDE_ISLAND_PALETTE`), a flat JSON
-object of token name to colour, and reloads it while running, so a new wallpaper repaints the island
-without a restart. Tokens the file leaves out keep the built-in values.
+The settings app and the lock screen were left as upstream has them.
 
-`matugen/tide-island.json` is a ready template. Add it to your matugen config:
+## Requirements
 
-```toml
-# ~/.config/matugen/config.toml
-[templates.tide-island]
-input_path = '~/tide-island-black/matugen/tide-island.json'
-output_path = '~/.config/tide-island/palette.json'
-```
+- Hyprland or niri on Wayland
+- Quickshell 0.3.0 or newer
+- Qt 6.6 or newer, plus a C++ toolchain (CMake, Ninja, a compiler)
 
-then run matugen as usual (`matugen image ~/wallpapers/forest.png`). It maps Material roles onto the
-island's tokens: `surface` for panels, `on_surface` and `on_surface_variant` for text, `primary` for
-the accent, `error` for destructive controls.
-
-## ✨ About
-
-Tide Island is a small desktop widget for Hyprland and niri. It looks like the Dynamic Island on iPhone.
-
-Most of the time it just sits in the corner and stays out of your way. When you need something, it opens into a panel. You can check lyrics, switch workspaces, change system settings, read notifications, or show your own custom content.
-
-It is built with Quickshell, QML, and C++/Qt 6. I spent most of the time on three things: smooth animations, fast response, and low resource usage. It is not perfect, but I hope it feels comfortable to use.
-
-<br>
-
-## 🎬 Preview
-
-https://github.com/user-attachments/assets/bb3defb8-8af0-4a13-acde-3ed8ee8feef9
-
-<br>
-
-## 🧩 Features
-
-| | Feature | | Feature |
-| --- | --- | --- | --- |
-| 🕒 | Clock | 🎵 | Music player |
-| 🎛️ | Control Center | ⏱️ | Timer |
-| 🎤 | Lyrics | 🚀 | Application launcher |
-| 🗂️ | File shelf | 📋 | Clipboard history |
-| 🌤️ | Weather & forecast | 📅 | Calendar (with notes) |
-| 🖼️ | Wallpaper switcher | 🪟 | Workspace overview |
-| 🎨 | Custom page | 🔔 | Notification center |
-| ⏻ | Power menu | 🔒 | Lock screen |
-
-**Some small notes:**
-
-- **Clipboard history** needs `cliphist` and `wl-clipboard`. Tide Island starts the clipboard watcher for you while it is running.
-- **Calendar:** click a date to write a note. Notes are saved automatically, and a date with a note shows a small dot.
-
-### 📡 System feedback
-
-The island shows a short hint when these things happen:
-
-- Volume changes
-- Brightness changes
-- Battery charging / discharging
-- Workspace changes
-- Media playback (optional)
-- System notifications
-
-### 🎨 Custom page
-
-You can put these items on your custom page:
-
-| | | | |
-| --- | --- | --- | --- |
-| Time | Date | Battery | Volume |
-| CPU usage | Memory usage | Storage usage | Brightness |
-| Current workspace | Weather | Cava | |
-
-### 🖥️ Compositor support
-
-| Compositor | What you get |
-| --- | --- |
-| **Hyprland** | The full experience: Tide's own workspace overview, workspace animations, shortcuts, and Night Light through `hyprsunset`. |
-| **niri** | Island views, focused-output IPC commands, workspace change hints, native niri overview, shortcuts through `~/.config/tide-island/niri-shortcuts.kdl`, and Night Light through `gammastep`. |
-
-<br>
-
-## 📦 Installation
-
-### Arch Linux
-
-Install from the AUR:
+On Arch the dependencies are:
 
 ```bash
-yay -S tide-island
+sudo pacman -S --needed base-devel git cmake ninja pkgconf \
+  qt6-base qt6-declarative qt6-websockets qt6-5compat qt6-wayland \
+  qt6-connectivity qt6-svg wireplumber pipewire dbus xdg-utils libpulse \
+  brightnessctl upower bluez bluez-utils cliphist wl-clipboard
+yay -S quickshell
 ```
 
-### Other Linux distributions
+## Install
 
-Download the source package and the checksum from the
-[latest GitHub Release](https://github.com/enhaoswen/Tide-island/releases/latest), then install:
+### With the script
 
 ```bash
-curl -fLO https://github.com/enhaoswen/Tide-island/releases/latest/download/tide-island-source.tar.xz
-curl -fLO https://github.com/enhaoswen/Tide-island/releases/latest/download/SHA256SUMS
-sha256sum --check SHA256SUMS
-tar -xf tide-island-source.tar.xz
-cd Tide-island-*
-./install.sh
+git clone https://github.com/ivoryqi/tide-island-black.git
+cd tide-island-black
+bash install-tide-island-black.sh
 ```
 
-The installer puts Tide Island in `/usr`. It can install dependencies for you on:
+It walks through four steps and asks before each one. Pressing Enter skips a step:
 
-- Debian, Ubuntu and derivatives (`apt`)
-- Fedora, RHEL and derivatives (`dnf`)
-- openSUSE (`zypper`)
+1. **Dependencies.** The pacman list above, and quickshell from the AUR if it is missing.
+2. **Build and install.** Runs the project's own `install.sh --skip-deps --force --no-service`,
+   which builds with CMake and installs into `/usr` with sudo.
+3. **Autostart.** Either the systemd user service or one `exec-once = tide-island` line in
+   `~/.config/hypr/hyprland.conf`.
+4. **Matugen.** Copies the palette template to `~/.config/tide-island/matugen-template.json`, adds a
+   `[templates.tide-island]` block to `~/.config/matugen/config.toml`, and can run matugen on a
+   wallpaper you name.
 
-On other distributions, please install the dependencies yourself first, then run:
+Flags: `--yes` to answer yes everywhere, `--dry-run` to print commands without running them,
+`--uninstall` to remove the installed files, `--help` for the list.
+
+The script only knows Arch package names. On another distribution, install the requirements
+yourself and run the build step directly.
+
+### By hand
 
 ```bash
-./install.sh --skip-deps
+git clone https://github.com/ivoryqi/tide-island-black.git
+cd tide-island-black
+./install.sh --skip-deps --force
+systemctl --user enable --now tide-island.service
 ```
 
-> [!NOTE]
-> This installer is made for normal Linux systems where `/usr` is writable.
-> On declarative or immutable systems (for example NixOS or Fedora Silverblue), please use a native package or a mutable development container instead.
+Notes on the manual route:
 
-<details>
-<summary><b>Installer options</b></summary>
+- Upstream's `install.sh` refuses Arch by default and points at the AUR package. `--force` is its own
+  escape hatch for building from a checkout.
+- If the AUR `tide-island` package is installed, remove it first (`sudo pacman -Rns tide-island`).
+  The installer refuses to run while pacman owns that package, and both write into `/usr`.
+- If `/usr/bin/quickshell` exists, it is used as-is whatever version it is. Add
+  `--force-build-quickshell` to build the pinned v0.3.0 instead, which needs the full Qt and Wayland
+  development packages.
+- `--skip-deps --force` installs outside pacman's ownership, so removal is
+  `sudo ./install.sh --uninstall`, not `pacman -R`.
 
-<br>
+## Autostart
 
-| Option | What it does |
-| --- | --- |
-| `./install.sh --no-service` | Install Tide Island, but do not enable or start the systemd user service. |
-| `./install.sh --skip-quickshell` | Do not build Quickshell from source. Use the existing `/usr/bin/quickshell` instead. The installer stops with an error if this file does not exist. |
-| `./install.sh --force-build-quickshell` | Rebuild and install the pinned Quickshell version of this project, even if Quickshell is already installed. |
-| `./install.sh --uninstall` | Remove the files installed by the source installer. Dependencies and Quickshell are kept. |
-
-</details>
-
-<br>
-
-## 🚀 Starting Tide Island
-
-Tide Island comes with a systemd user service. This is the recommended way:
+Use one, not both:
 
 ```bash
 systemctl --user enable --now tide-island.service
 ```
 
-If you prefer to start it by yourself, add one line to your Hyprland config.
-
-`hyprland.conf`:
+or, in `~/.config/hypr/hyprland.conf`:
 
 ```conf
 exec-once = tide-island
 ```
 
-`hyprland.lua`:
+## Matugen
 
-```lua
-hl.exec_once("tide-island")
+The island reads a flat JSON palette and watches it. Matugen writes that file from the wallpaper.
+
+Add to `~/.config/matugen/config.toml`:
+
+```toml
+[templates.tide-island]
+input_path = '~/.config/tide-island/matugen-template.json'
+output_path = '~/.config/tide-island/palette.json'
 ```
 
-> [!TIP]
-> If the systemd service is already enabled, you do **not** need `exec-once`. Using both will start it twice.
-
-<br>
-
-## ⚙️ Configuration
-
-Search for `Tide Island Settings` in your application launcher, or run:
+Then run matugen the way you already do, for example:
 
 ```bash
-tide-island-config-app
+matugen image ~/wallpapers/forest.png
 ```
 
-### 🔒 Lock screen
+`~/.config/tide-island/palette.json` is rewritten and a running island picks the new colours up on
+its own. The template maps `surface` to panels and rows, `on_surface` and `on_surface_variant` to
+text, `outline` and `outline_variant` to borders and disabled controls, `primary` to the accent,
+`primary_container` to the pressed accent, `error` to destructive controls, `tertiary` to success and
+`secondary` to warning.
 
-With Tide Island running, there are two ways to lock the screen:
+## Palette
 
-- Open **Settings → Lock screen** and click **Lock now**.
-- Click the lock button in the power menu of the Control Center.
+Path: `~/.config/tide-island/palette.json`. Set `TIDE_ISLAND_PALETTE` to use a different file.
 
-You can also use a shortcut. Apply **Lock screen** on the **Shortcut** page (default: `Super + L`).
+The file is one flat JSON object of token name to colour. Colours are `#RRGGBB` or `#AARRGGBB`. Keys
+the shell does not know are ignored, and tokens the file leaves out keep the built-in black values,
+so a partial palette is fine.
 
-**About background blur**
-
-The blur uses Quickshell 0.3+
-[BackgroundEffect](https://quickshell.org/docs/v0.3.0/types/Quickshell.Wayland/BackgroundEffect/),
-so your compositor needs to support `ext-background-effect-v1`.
-The rounded blur regions follow the visible panels during transitions, and they disappear when the panels close.
-If your compositor does not support this protocol, you still see the tinted surfaces, just without blur.
-The layer-shell namespace is `tide-island`.
-
-The blur regions sit inside the antialiased surface, with a thin and light outline.
-
-<details>
-<summary><b>Hyprland: blur looks wrong during resize?</b></summary>
-
-<br>
-
-Tide animates its own panels. Hyprland's layer animation can scale the whole surface on top of that. This stretches the text and moves the blur out of place while resizing.
-
-If you use a Lua config, turn off this extra animation only for Tide:
-
-```lua
-hl.layer_rule({
-    name = "tide-island-native-morph",
-    match = { namespace = "^tide-island$" },
-    no_anim = true,
-})
+```json
+{
+  "panel": "#0f1116",
+  "module": "#16181f",
+  "cardFillActive": "#232733",
+  "textPrimary": "#e6e8ef",
+  "textSecondary": "#9a9da8",
+  "accent": "#8ab4ff",
+  "danger": "#ff6b6b"
+}
 ```
 
-</details>
+The tokens that carry most of the look:
 
-### 💚 Spotify favorites
+| Token | Used for | Built-in |
+| --- | --- | --- |
+| `panel` | panels and the pill | `#000000` |
+| `module`, `moduleHover` | rows and cards | `#101113`, `#1b1c1f` |
+| `cardFillActive`, `cardFillHover` | selected and hovered rows | `#2a2d2e`, `#1f2023` |
+| `track` | slider tracks | `#15161a` |
+| `prompt`, `input`, `inputBorder` | search and input fields | `#121316`, `#0e0f11`, `#26282c` |
+| `textPrimary`, `textSecondary` | primary and secondary text | `#e2e4ec`, `#98959a` |
+| `textTertiary` to `textDisabled` | dimmer text levels | `#6f6d74` to `#5c5a61` |
+| `accent`, `accentPressed`, `accentSoft` | switches, sliders, highlights | `#78a3f2`, `#5b86d8`, `#a9c0f7` |
+| `success`, `warning`, `danger` | status colours | `#34c759`, `#ffcc00`, `#ff3b30` |
+| `overviewCard`, `workspaceCell` | workspace overview | `#ee0b0c0e`, `#ff101113` |
 
-In the expanded music player, you can add or remove the current Spotify track from **Liked Songs**. Changes you make in the Spotify client show up in the player too.
+The full list is the set of colour properties in `backend/StyleTokensBackend.h`; radii and animation
+durations stay fixed.
 
-How it works: it talks to your local Spotify desktop client through [Spicetify](https://spicetify.app/docs/getting-started). That means:
-
-- No Spotify developer application, API key, browser automation or hosted server.
-- No developer-application user allowlist.
-- It uses the normal library permission of your signed-in account. Premium is not required for this feature.
-
-**Setup**
-
-1. Install or update Tide Island.
-2. Open Spotify and sign in.
-3. Install Spicetify.
-4. Run this as your desktop user:
+## Updating
 
 ```bash
-tide-island-spotify-setup
+cd tide-island-black
+git pull
+bash install-tide-island-black.sh
 ```
 
-This installs the companion extension. It creates, reuses or migrates the stock backup automatically when needed. Spotify may restart. Your themes and other extensions are kept.
-If you run from the source checkout, use `python3 scripts/spotify-setup.py` instead.
+The build step is the one that matters; answer no to the steps you already set up.
 
-**Use it**
-
-Open the expanded player and click the heart on the right. A filled heart means the song is saved.
-
-The heart button is not available when:
-
-- Spotify is disconnected,
-- the state of the song is unknown, or
-- an update is still pending.
-
-Every request is tied to a track URI, so a late reply can never change the heart of the next song.
-
-**Safety and config**
-
-- The bridge listens only on `127.0.0.1`. The default port is `8976`.
-- The config is saved in `$XDG_CONFIG_HOME/tide-island/spotify-bridge.json` (normally `~/.config/tide-island/spotify-bridge.json`).
-- The token only authenticates the local bridge. No Spotify password, cookie or access token is sent to Tide Island.
+## Uninstall
 
 ```bash
-# Use another port if the default one is busy
-tide-island-spotify-setup --port 9898
-
-# Prepare the files, but do not apply them yet
-tide-island-spotify-setup --no-apply
-
-# Remove the companion extension and the bridge config
-tide-island-spotify-setup --remove
-
-# Check connection, track and favorite state (no account credentials needed)
-quickshell ipc call tide spotifyFavoritesStatus
+bash install-tide-island-black.sh --uninstall
 ```
 
-**Limits**
+or `sudo ./install.sh --uninstall` from the checkout. Installed files in `/usr` are removed. Your
+`~/.config/tide-island` directory, the matugen template block and any Hyprland `exec-once` line are
+left in place; delete them yourself if you want them gone.
 
-- Only Spotify catalog tracks are supported. Local files, podcasts and other MPRIS players do not show the heart.
-- If a Spotify update breaks favorites, update Spicetify and run the setup again. You need a compatible Spotify desktop client and Spicetify.
-- Qt WebSockets is a new build/runtime dependency. It is already included in the Arch package and in the source installer dependency lists.
+## Upstream documentation
 
-<br>
+Features, configuration options, keybinds, IPC commands and the FAQ are upstream's and are not
+duplicated here:
 
-## 🛠️ Common Commands
+- Upstream README: https://github.com/enhaoswen/Tide-island
+- Upstream issues: https://github.com/enhaoswen/Tide-island/issues
 
-**Restart after editing the configuration**
+Upstream is no longer actively maintained and has a rewrite in progress at
+[Tide-Island-New](https://github.com/enhaoswen/Tide-Island-New). That rewrite is a different codebase
+(not Quickshell); this fork is based on the Quickshell version.
 
-```bash
-systemctl --user restart tide-island
-```
+## Credits and license
 
-**Stop Tide Island**
+- **Tide Island** by [enhaoswen](https://github.com/enhaoswen) and its contributors: the design,
+  the QML, the C++ backends, the docs and the installer this fork builds on.
+- **This fork's changes**: colour tokens, panel surface, palette loading, matugen template, installer
+  script and README, 2026-11-28.
+- **License**: GNU General Public License v3.0, the same as upstream. The original `LICENSE` file is
+  unchanged. Source is available in this repository, which is what the license requires.
 
-```bash
-systemctl --user stop tide-island
-```
-
-**Watch the logs**
-
-```bash
-journalctl --user -u tide-island -f
-```
-
-### 📡 IPC commands
-
-You can control Tide Island from the terminal, a keybind or a script with `quickshell ipc call`.
-
-| View | Toggle | Open | Close |
-| --- | --- | --- | --- |
-| Calendar | `quickshell ipc call tide toggleCalendar` | `quickshell ipc call tide openCalendar` | `quickshell ipc call tide closeCalendar` |
-| Weather | `quickshell ipc call tide toggleWeather` | `quickshell ipc call tide openWeather` | `quickshell ipc call tide closeWeather` |
-| Clipboard history | `quickshell ipc call tide toggleClipboard` | `quickshell ipc call tide openClipboard` | `quickshell ipc call tide closeClipboard` |
-| Notification center | `quickshell ipc call tide toggleNotificationCenter` | `quickshell ipc call tide openNotificationCenter` | `quickshell ipc call tide closeNotificationCenter` |
-| Application launcher | `quickshell ipc call tide toggleApplicationLauncher` | — | — |
-
-Other commands:
-
-| Command | Action |
-| --- | --- |
-| `quickshell ipc call weather refresh` | Refresh the weather data right now |
-| `quickshell ipc call tide spotifyFavoritesStatus` | Show the Spotify favorites status |
-
-<details>
-<summary><b>Keybind example (Hyprland)</b></summary>
-
-<br>
-
-```conf
-bind = SUPER, C, exec, quickshell ipc call tide toggleCalendar
-bind = SUPER, V, exec, quickshell ipc call tide toggleClipboard
-bind = SUPER, N, exec, quickshell ipc call tide toggleNotificationCenter
-bind = SUPER, SPACE, exec, quickshell ipc call tide toggleApplicationLauncher
-```
-
-Change the keys to anything you like.
-
-</details>
-
-<br>
-
-## ❓ FAQ
-
-<details>
-<summary><b>The island does not show up.</b></summary>
-
-<br>
-
-Check if the service is running, then read the logs:
-
-```bash
-systemctl --user status tide-island
-journalctl --user -u tide-island -f
-```
-
-Also make sure you are not starting it twice (systemd service **and** `exec-once`).
-
-</details>
-
-<details>
-<summary><b>Clipboard history is empty.</b></summary>
-
-<br>
-
-Please check that `cliphist` and `wl-clipboard` are installed.
-
-</details>
-
-<details>
-<summary><b>There is no blur.</b></summary>
-
-<br>
-
-Your compositor probably does not support `ext-background-effect-v1`. Tide Island will show the tinted surfaces without blur. This is normal.
-
-</details>
-
-<details>
-<summary><b>Night Light does not work.</b></summary>
-
-<br>
-
-On Hyprland it needs `hyprsunset`. On niri it needs `gammastep`.
-
-</details>
-
-<br>
-
-## 🤝 Contributing
-
-Issues, bug reports, design ideas and pull requests are all welcome.
-
-- Please open **one topic per issue**.
-- Please **tell your idea first** before you make a PR.
-
-## 💐 Acknowledgments
-
-Thanks to:
-
-- [@end-4](https://github.com/end-4) for the inspiration of the workspace overview design
-- [@gozhuimeng](https://github.com/gozhuimeng) for improving the lyrics backend
-- [@LatifKovani](https://github.com/LatifKovani) for a big improvement
-
-## 💬 Community
-
-- Discord: <https://discord.gg/Rcj3uPtKwD>
-- Email: <enhaoswen@gmail.com>
-
-## ⭐ Star History
-
-<a href="https://star-history.com/#enhaoswen/Tide-island&Date">
-  <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="https://api.star-history.com/svg?repos=enhaoswen/Tide-island&type=Date&theme=dark"
-    />
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="https://api.star-history.com/svg?repos=enhaoswen/Tide-island&type=Date"
-    />
-    <img
-      alt="Star History Chart"
-      src="https://api.star-history.com/svg?repos=enhaoswen/Tide-island&type=Date"
-    />
-  </picture>
-</a>
-
----
-
-<p align="center">
-  <sub>
-    Made for Wayland users who like quiet and practical desktops. 🌊
-  </sub>
-</p>
+If you want the original look, use [upstream](https://github.com/enhaoswen/Tide-island).
