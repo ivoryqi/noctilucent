@@ -1,5 +1,12 @@
 #include "StyleTokensBackend.h"
 
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QFileSystemWatcher>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QStandardPaths>
 #include <Qt>
 
 namespace {
@@ -7,13 +14,29 @@ QColor hex(const char *value)
 {
     return QColor(QString::fromLatin1(value));
 }
+
+// Palette file generated from the wallpaper (for example by matugen). One
+// JSON object, token name to colour, so the template owns the mapping from
+// Material roles to island tokens:
+//
+//   { "panel": "#141218", "textPrimary": "#e6e0e9", "accent": "#d0bcff" }
+//
+// Tokens the file leaves out keep the built-in values below.
+QString defaultPalettePath()
+{
+    const QByteArray configured = qgetenv("TIDE_ISLAND_PALETTE");
+    if (!configured.isEmpty())
+        return QString::fromLocal8Bit(configured);
+
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QLatin1String("/tide-island/palette.json");
+}
 }
 
 #define STYLE_COLOR(name, value) \
     QColor StyleTokensBackend::name() const \
     { \
-        static const QColor color = hex(value); \
-        return color; \
+        return token(#name, hex(value)); \
     }
 
 #define STYLE_GLOBAL_COLOR(name, value) \
@@ -24,7 +47,23 @@ QColor hex(const char *value)
 
 StyleTokensBackend::StyleTokensBackend(QObject *parent)
     : QObject(parent)
+    , m_path(defaultPalettePath())
+    , m_watcher(new QFileSystemWatcher(this))
 {
+    const QString directory = QFileInfo(m_path).absolutePath();
+    if (!directory.isEmpty() && QDir(directory).exists())
+        m_watcher->addPath(directory);
+
+    connect(m_watcher, &QFileSystemWatcher::fileChanged, this, [this] {
+        reloadPalette();
+        ensureWatched();
+    });
+    connect(m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] {
+        reloadPalette();
+        ensureWatched();
+    });
+
+    reloadPalette();
 }
 
 STYLE_GLOBAL_COLOR(transparent, Qt::transparent)
@@ -85,6 +124,52 @@ int StyleTokensBackend::durationFast() const { return 120; }
 int StyleTokensBackend::durationControl() const { return 130; }
 int StyleTokensBackend::durationQuick() const { return 140; }
 int StyleTokensBackend::durationStandard() const { return 240; }
+
+QString StyleTokensBackend::palettePath() const
+{
+    return m_path;
+}
+
+bool StyleTokensBackend::paletteActive() const
+{
+    return !m_overrides.isEmpty();
+}
+
+void StyleTokensBackend::reloadPalette()
+{
+    QHash<QString, QColor> parsed;
+
+    QFile file(m_path);
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        const QJsonObject object = QJsonDocument::fromJson(file.readAll()).object();
+        for (auto it = object.constBegin(); it != object.constEnd(); ++it) {
+            const QColor color(it.value().toString().trimmed());
+            if (color.isValid())
+                parsed.insert(it.key(), color);
+        }
+    }
+
+    if (parsed == m_overrides)
+        return;
+
+    m_overrides = parsed;
+    emit changed();
+}
+
+void StyleTokensBackend::ensureWatched()
+{
+    if (!QFileInfo::exists(m_path))
+        return;
+
+    if (!m_watcher->files().contains(m_path))
+        m_watcher->addPath(m_path);
+}
+
+QColor StyleTokensBackend::token(const char *name, const QColor &fallback) const
+{
+    const auto it = m_overrides.constFind(QLatin1String(name));
+    return it == m_overrides.constEnd() ? fallback : it.value();
+}
 
 #undef STYLE_COLOR
 #undef STYLE_GLOBAL_COLOR
