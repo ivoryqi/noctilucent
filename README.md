@@ -71,6 +71,26 @@ Everything else (features, keybinds, IPC commands, configuration, install steps)
 documented below exactly as upstream wrote it. If you want the original look, use
 [upstream](https://github.com/enhaoswen/Tide-island).
 
+## 🎨 Matugen theming
+
+The colours can come from the wallpaper instead of the built-in palette. The shell reads
+`~/.config/tide-island/palette.json` (override the path with `TIDE_ISLAND_PALETTE`), a flat JSON
+object of token name to colour, and reloads it while running, so a new wallpaper repaints the island
+without a restart. Tokens the file leaves out keep the built-in values.
+
+`matugen/tide-island.json` is a ready template. Add it to your matugen config:
+
+```toml
+# ~/.config/matugen/config.toml
+[templates.tide-island]
+input_path = '~/tide-island-black/matugen/tide-island.json'
+output_path = '~/.config/tide-island/palette.json'
+```
+
+then run matugen as usual (`matugen image ~/wallpapers/forest.png`). It maps Material roles onto the
+island's tokens: `surface` for panels, `on_surface` and `on_surface_variant` for text, `primary` for
+the accent, `error` for destructive controls.
+
 ## ✨ About
 
 Tide Island is a small desktop widget for Hyprland and niri. It looks like the Dynamic Island on iPhone.
