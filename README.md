@@ -78,6 +78,24 @@ yay -S quickshell
 ### With the script
 
 ```bash
+curl -fsSL https://raw.githubusercontent.com/ivoryqi/tide-island-black/main/bootstrap.sh | bash
+```
+
+That downloads the repository into a temporary directory and runs the installer from there, then
+deletes the temporary copy. Pass flags through `bash -s --`, for example a dry run first:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ivoryqi/tide-island-black/main/bootstrap.sh \
+  | bash -s -- --dry-run
+```
+
+Piped into `bash`, standard input is the script itself, so the installer's questions are read from
+the terminal directly. If there is no terminal at all (a cron job, a CI step, some SSH setups) it
+stops with an error unless you pass `--yes`.
+
+Or clone and run it in place:
+
+```bash
 git clone https://github.com/ivoryqi/tide-island-black.git
 cd tide-island-black
 bash install-tide-island-black.sh
@@ -89,14 +107,15 @@ It walks through four steps and asks before each one. Pressing Enter skips a ste
 1. **Dependencies.** The pacman list above, and quickshell from the AUR if it is missing.
 2. **Build and install.** Runs the project's own `install.sh --skip-deps --force --no-service`,
    which builds with CMake and installs into `/usr` with sudo.
-3. **Autostart.** Either the systemd user service or one `exec-once = tide-island` line in
-   `~/.config/hypr/hyprland.conf`.
+3. **Autostart.** Either the systemd user service or a line in your Hyprland config. For the Lua
+   config it appends a `hyprland.start` hook to `~/.config/hypr/hyprland.lua`; if only the older
+   `hyprland.conf` exists it warns first and appends `exec-once = tide-island` there.
 4. **Matugen.** Copies the palette template to `~/.config/tide-island/matugen-template.json`, adds a
    `[templates.tide-island]` block to `~/.config/matugen/config.toml`, and can run matugen on a
    wallpaper you name.
 
-Flags: `--yes` to answer yes everywhere, `--dry-run` to print commands without running them,
-`--uninstall` to remove the installed files, `--help` for the list.
+Flags: `--yes` to answer yes everywhere (needed when there is no terminal), `--dry-run` to print
+commands without running them, `--uninstall` to remove the installed files, `--help` for the list.
 
 The script only knows Arch package names. On another distribution, install the requirements
 yourself and run the build step directly.
@@ -130,11 +149,24 @@ Use one, not both:
 systemctl --user enable --now tide-island.service
 ```
 
-or, in `~/.config/hypr/hyprland.conf`:
+or let Hyprland start it. Hyprland's config is Lua in current versions
+(`~/.config/hypr/hyprland.lua`), and apps are started from the `hyprland.start` event:
+
+```lua
+hl.on("hyprland.start", function() hl.exec_cmd("tide-island") end)
+```
+
+Add that line anywhere at the top level of the file and reload (`hyprctl reload`, or log out and back
+in). `hl.exec_cmd` runs the command asynchronously, so no `&` or `disown` is needed.
+
+If you are still on the older `hyprland.conf`, the equivalent line is:
 
 ```conf
 exec-once = tide-island
 ```
+
+Current Hyprland documentation only describes `hyprland.lua`; `hyprland.conf` is the old format and
+is kept here as a fallback. If both files exist, Hyprland uses the Lua one, so put the hook there.
 
 ## Matugen
 
@@ -215,8 +247,9 @@ bash install-tide-island-black.sh --uninstall
 ```
 
 or `sudo ./install.sh --uninstall` from the checkout. Installed files in `/usr` are removed. Your
-`~/.config/tide-island` directory, the matugen template block and any Hyprland `exec-once` line are
-left in place; delete them yourself if you want them gone.
+`~/.config/tide-island` directory, the matugen template block and any Hyprland hook or `exec-once`
+line are left in place; delete them yourself if you want them gone. A backup of the config the script
+edited sits next to it as `hyprland.lua.bak.<timestamp>`.
 
 ## Upstream documentation
 
