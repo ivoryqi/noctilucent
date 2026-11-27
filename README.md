@@ -83,7 +83,8 @@ cd tide-island-black
 bash install-tide-island-black.sh
 ```
 
-It walks through four steps and asks before each one. Pressing Enter skips a step:
+It walks through four steps and asks before each one. Pressing Enter skips a step. Run it with
+`bash` (or `chmod +x install-tide-island-black.sh` first if you prefer `./`):
 
 1. **Dependencies.** The pacman list above, and quickshell from the AUR if it is missing.
 2. **Build and install.** Runs the project's own `install.sh --skip-deps --force --no-service`,
