@@ -104,6 +104,7 @@ qt_add_qml_module(tide-island-config-app
         MediaSettings.qml
         RecorderSettings.qml
         OsdSettings.qml
+        CaptureSettings.qml
         RadiusRow.qml
         ScaleRow.qml
         OpacityRow.qml
