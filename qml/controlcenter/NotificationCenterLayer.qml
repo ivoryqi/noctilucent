@@ -9,6 +9,7 @@ Item {
     signal clearAllRequested()
 
     property var notificationModel: null
+    property string emptySubtitle: ""
     property string iconFontFamily: userConfig.iconFontFamily
     property string textFontFamily: userConfig.textFontFamily
     property string heroFontFamily: userConfig.heroFontFamily
@@ -27,6 +28,7 @@ Item {
         anchors.leftMargin: notificationCenter.horizontalPadding
         anchors.rightMargin: notificationCenter.horizontalPadding
         notificationModel: notificationCenter.notificationModel
+        emptySubtitle: notificationCenter.emptySubtitle
         iconFontFamily: notificationCenter.iconFontFamily
         textFontFamily: notificationCenter.textFontFamily
         heroFontFamily: notificationCenter.heroFontFamily
