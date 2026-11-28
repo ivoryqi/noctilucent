@@ -557,7 +557,7 @@ Rectangle {
             anchors.rightMargin: 4
             radius: 4
             color: "transparent"
-            border.color: "#8e8e93"
+            border.color: StyleTokens.textMuted
             border.width: 1
 
             Rectangle {
@@ -567,7 +567,7 @@ Rectangle {
                 anchors.margins: 2
                 width: (parent.width - 4) * 0.76
                 radius: 2
-                color: "#34c759"
+                color: StyleTokens.success
             }
         }
 
@@ -575,7 +575,7 @@ Rectangle {
             width: 3
             height: 7
             radius: 1
-            color: "#8e8e93"
+            color: StyleTokens.textMuted
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
         }
