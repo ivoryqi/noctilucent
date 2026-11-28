@@ -33,7 +33,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: currentTime
-            color: "white"
+            color: StyleTokens.textPrimaryBright
             font.pixelSize: textPixelSize
             font.family: heroFontFamily
             font.weight: Font.Bold
