@@ -282,6 +282,10 @@ Scope {
             shellRoot.forFocusedWindow((window) => window.toggleWallpaperPickerWindow());
         }
 
+        function toggleBarSwitcher() {
+            shellRoot.forFocusedWindow((window) => window.toggleBarSwitcherWindow());
+        }
+
         function toggleApplicationLauncher() {
             shellRoot.forFocusedWindow((window) => window.toggleApplicationLauncherWindow());
         }
