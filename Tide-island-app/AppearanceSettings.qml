@@ -278,6 +278,20 @@ SettingsPage {
         }
     }
 
+    SettingsSectionLabel { text: "Layout" }
+
+    SettingsCard {
+        width: parent.width
+
+        RadiusRow {
+            width: parent.width
+            title: "Settings row spacing"
+            keyName: "settingsSpacing"
+            defaultValue: 12
+            maximum: 28
+        }
+    }
+
     SettingsSectionLabel { text: "Accent" }
 
     SettingsCard {
