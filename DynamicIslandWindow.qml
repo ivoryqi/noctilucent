@@ -2167,7 +2167,7 @@ PanelWindow {
                 case "file_shelf":
                     return 260;
                 case "wallpaper_picker":
-                    return 230;
+                    return 218;
                 case "application_launcher":
                     return 420;
                 case "clipboard":
