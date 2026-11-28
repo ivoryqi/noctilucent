@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
+import IslandBackend
 
 Item {
     id: root
@@ -63,13 +64,13 @@ Item {
 
     // The shell and settings preview both supply the project's existing tokens.
     // Matching fallbacks keep the view usable on its own for visual review.
-    readonly property color accent: styleValue("accent", "#0a84ff")
-    readonly property color secondary: styleValue("textSecondary", "#b6b6bf")
-    readonly property color foreground: styleValue("textPrimary", "#f5f5f7")
-    readonly property color muted: styleValue("textMuted", "#acadb6")
-    readonly property color surface: styleValue("panel", "#202125")
-    readonly property color surfaceHigh: styleValue("module", "#303136")
-    readonly property color errorColor: styleValue("error", "#ff7c72")
+    readonly property color accent: styleValue("accent", StyleTokens.accent)
+    readonly property color secondary: styleValue("textSecondary", StyleTokens.textSecondary)
+    readonly property color foreground: styleValue("textPrimary", StyleTokens.textPrimary)
+    readonly property color muted: styleValue("textMuted", StyleTokens.textMuted)
+    readonly property color surface: styleValue("panel", StyleTokens.panel)
+    readonly property color surfaceHigh: styleValue("module", StyleTokens.module)
+    readonly property color errorColor: styleValue("error", StyleTokens.error)
     readonly property real cardAlpha: option("cardOpacity", 82) / 100
     readonly property real corner: option("radius", styleValue("radiusPanel", 28))
     readonly property string displayName: option("displayName", "").trim() || userName
@@ -323,7 +324,7 @@ Item {
                 }
                 GradientStop {
                     position: 1
-                    color: "#0a0e13"
+                    color: StyleTokens.panel
                 }
             }
         }
@@ -458,7 +459,7 @@ Item {
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     shadowEnabled: true
-                    shadowColor: "#000000"
+                    shadowColor: StyleTokens.black
                     shadowOpacity: 0.32
                     shadowBlur: 0.9
                     shadowVerticalOffset: 2
@@ -568,7 +569,7 @@ Item {
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     shadowEnabled: true
-                    shadowColor: "#000000"
+                    shadowColor: StyleTokens.black
                     shadowOpacity: 0.3
                     shadowBlur: 0.7
                     shadowVerticalOffset: 1
@@ -660,7 +661,7 @@ Item {
                 width: 56
                 height: 56
                 radius: 12
-                color: Qt.rgba(1, 1, 1, 0.08)
+                color: Qt.alpha(StyleTokens.textPrimary, 0.08)
                 visible: musicCard.showArt
                 Image {
                     id: cover
@@ -786,7 +787,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     height: 4
                     radius: 2
-                    color: Qt.rgba(1, 1, 1, 0.16)
+                    color: Qt.alpha(StyleTokens.textPrimary, 0.16)
                     Rectangle {
                         width: Math.max(height, parent.width * Math.max(0, Math.min(1, root.progress)))
                         height: parent.height
@@ -846,7 +847,7 @@ Item {
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     shadowEnabled: true
-                    shadowColor: "#000000"
+                    shadowColor: StyleTokens.black
                     shadowOpacity: 0.28
                     shadowBlur: 0.8
                     shadowVerticalOffset: 2
@@ -859,9 +860,9 @@ Item {
                     height: 88
                     radius: 44
                     visible: root.showAvatar
-                    color: Qt.rgba(1, 1, 1, 0.14)
+                    color: Qt.alpha(StyleTokens.textPrimary, 0.14)
                     border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.22)
+                    border.color: Qt.alpha(StyleTokens.textPrimary, 0.22)
                     Text {
                         anchors.centerIn: parent
                         visible: avatar.status !== Image.Ready && text.length > 0
@@ -948,7 +949,7 @@ Item {
             surfaceColor: root.surface
             surfaceOpacity: root.cardAlpha
             border.width: password.activeFocus || root.authError ? 1.5 : 1
-            outlineColor: root.authError ? root.errorColor : password.activeFocus ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(1, 1, 1, 0.16)
+            outlineColor: root.authError ? root.errorColor : password.activeFocus ? Qt.alpha(StyleTokens.textPrimary, 0.34) : Qt.alpha(StyleTokens.textPrimary, 0.16)
             Behavior on outlineColor {
                 ColorAnimation {
                     duration: 180
@@ -1008,7 +1009,7 @@ Item {
                 passwordCharacter: "•"
                 passwordMaskDelay: 0
                 placeholderText: root.preview ? "Enter password" : root.prompt === "Password" ? "Enter password" : root.prompt
-                placeholderTextColor: Qt.rgba(1, 1, 1, 0.5)
+                placeholderTextColor: Qt.alpha(StyleTokens.textPrimary, 0.5)
                 color: root.foreground
                 font.family: root.textFont
                 font.pixelSize: echoMode === TextInput.Password && text.length > 0 ? 18 : 15
@@ -1177,14 +1178,14 @@ Item {
                 radius: 3.5 * root.sceneScale
                 color: "transparent"
                 border.width: Math.max(1, 1.2 * root.sceneScale)
-                border.color: Qt.rgba(1, 1, 1, 0.55)
+                border.color: Qt.alpha(StyleTokens.textPrimary, 0.55)
                 Rectangle {
                     x: 2 * root.sceneScale
                     y: 2 * root.sceneScale
                     height: parent.height - 4 * root.sceneScale
                     width: Math.max(1.5, (parent.width - 4 * root.sceneScale) * Math.max(0, Math.min(100, root.batteryPercent)) / 100)
                     radius: 1.8 * root.sceneScale
-                    color: !root.charging && root.batteryPercent <= 15 ? root.errorColor : root.charging ? "#5fd38d" : root.foreground
+                    color: !root.charging && root.batteryPercent <= 15 ? root.errorColor : root.charging ? StyleTokens.success : root.foreground
                 }
             }
             Rectangle {
@@ -1194,7 +1195,7 @@ Item {
                 width: 1.5 * root.sceneScale
                 height: 4.5 * root.sceneScale
                 radius: 1
-                color: Qt.rgba(1, 1, 1, 0.55)
+                color: Qt.alpha(StyleTokens.textPrimary, 0.55)
             }
         }
         LockGlyph {
@@ -1246,7 +1247,7 @@ Item {
             radius: 16
             color: Qt.rgba(0, 0, 0, 0.32)
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.12)
+            border.color: Qt.alpha(StyleTokens.textPrimary, 0.12)
             opacity: root.powerArmed !== "" ? 1 : 0
             visible: opacity > 0
             Behavior on opacity {
@@ -1284,7 +1285,7 @@ Item {
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
-            shadowColor: "#000000"
+            shadowColor: StyleTokens.black
             shadowOpacity: 0.3
             shadowBlur: 0.6
         }
