@@ -5,7 +5,9 @@
 // To add a style:
 //   1. Append an entry below (id must be unique and stable, it is saved in
 //      ~/.config/tide-island/bar-style.json).
-//   2. Add a matching mock-up to qml/island/BarStylePreview.qml.
+//   2. Add a screenshot at assets/previews/<id>.png (or set preview: "file.png"
+//      on the entry). Without a file, the mock-up in
+//      qml/island/BarStylePreview.qml is shown, so add one there too.
 //   3. Read islandContainer.barStyle in DynamicIslandWindow.qml where the new
 //      style needs to look or behave differently.
 //
