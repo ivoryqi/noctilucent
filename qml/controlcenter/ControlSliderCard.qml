@@ -21,6 +21,10 @@ Rectangle {
     property color textSecondary: StyleTokens.textSecondary
     readonly property bool pressed: sliderArea.pressed
 
+    function withAlpha(c, a) {
+        return Qt.rgba(c.r, c.g, c.b, a);
+    }
+
     function clamp01(nextValue) {
         return Math.max(0, Math.min(1, nextValue));
     }
@@ -50,14 +54,24 @@ Rectangle {
             font.weight: Font.DemiBold
         }
 
+        ControlIcon {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.topMargin: -1
+            kind: "chevron"
+            size: 16
+            strokeWidth: 2.2
+            color: StyleTokens.textSubtle
+        }
+
         Rectangle {
             id: sliderTrack
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: 24
-            radius: 12
-            color: "#30000000"
+            height: 28
+            radius: 14
+            color: root.withAlpha(StyleTokens.black, 0.19)
             border.width: 1
             border.color: StyleTokens.surfaceHighlight
             clip: true
@@ -77,7 +91,7 @@ Rectangle {
                     kind: root.iconKind
                     size: 16
                     strokeWidth: 2.2
-                    color: root.value > 0.15 ? "#0b0c10" : root.textSecondary
+                    color: root.value > 0.15 ? StyleTokens.panel : root.textSecondary
                 }
             }
 
@@ -88,18 +102,6 @@ Rectangle {
                 height: parent.height
                 radius: parent.radius
                 color: StyleTokens.accent
-            }
-
-            Rectangle {
-                visible: false
-                x: Math.max(0, Math.min(parent.width - width, parent.width * root.value - width / 2))
-                y: (parent.height - height) / 2
-                width: root.knobSize
-                height: root.knobSize
-                radius: root.knobSize / 2
-                border.width: 1
-                border.color: "#b8ffffff"
-                color: "#f4f5f7"
             }
 
             MouseArea {
