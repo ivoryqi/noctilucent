@@ -505,9 +505,8 @@ FocusScope {
             width: parent.width
             height: 40
             radius: 12
-            color: Qt.alpha(StyleTokens.textPrimary, searchInput.activeFocus ? 0.09 : 0.06)
-            border.width: searchInput.activeFocus ? 1 : 0
-            border.color: Qt.alpha(StyleTokens.textPrimary, 0.16)
+            color: "transparent"
+            border.width: 0
 
             Behavior on color { ColorAnimation { duration: 140 } }
             Behavior on border.color { ColorAnimation { duration: 140 } }
