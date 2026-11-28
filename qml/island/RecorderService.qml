@@ -14,6 +14,13 @@ Item {
     width: 0
     height: 0
 
+    // shell.qml, for showNotificationAll. Lets a keybind report what happened.
+    property var controller: null
+    function notify(title, body) {
+        if (root.controller && root.controller.showNotificationAll)
+            root.controller.showNotificationAll("Noctilucent", title, body);
+    }
+
     property bool recording: false
     property bool paused: false
     property real startedAtMs: 0
@@ -76,6 +83,7 @@ Item {
     }
 
     function start() {
+        console.log("recorder: start");
         if (root.recording || root.busy)
             return;
         const container = String(opt("recorderContainer", "mp4"));
@@ -159,8 +167,10 @@ Item {
         interval: 200
         onTriggered: {
             const code = startProc.exitCode;
+            console.log("recorder: start exited " + code + " " + startErr.text.trim());
             root.busy = false;
             if (code === 0) {
+                root.notify("Recording started", "Run the bind again to stop");
                 root.paused = false;
                 statusProcRefresh.restart();
             } else {
@@ -168,6 +178,8 @@ Item {
                 root.errorText = code === 127 ? "gpu-screen-recorder or slurp is not installed"
                     : code === 3 ? "Region selection cancelled"
                     : (startErr.text.trim() || "Recorder failed to start");
+                if (code !== 3)
+                    root.notify("Recording failed", root.errorText);
             }
         }
     }
@@ -177,6 +189,7 @@ Item {
         command: ["bash", root.scriptPath, "stop"]
         running: false
         onExited: (code, status) => {
+            root.notify("Recording saved", root.outputPath.substring(root.outputPath.lastIndexOf("/") + 1));
             root.busy = false;
             root.recording = false;
             root.paused = false;
