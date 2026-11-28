@@ -125,6 +125,54 @@ ClippingRectangle {
         }
     }
 
+    // Style "music": clock pill with a small cava capsule beside it.
+    Rectangle {
+        visible: root.styleId === "music"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: -Math.round(parent.width * 0.1)
+        y: 7
+        width: Math.round(parent.width * 0.34)
+        height: 17
+        radius: 8.5
+        color: StyleTokens.panel
+
+        Text {
+            anchors.centerIn: parent
+            text: "13:32"
+            color: StyleTokens.textPrimaryBright
+            font.pixelSize: 9
+            font.weight: Font.Bold
+            font.family: root.textFontFamily
+        }
+    }
+
+    Rectangle {
+        visible: root.styleId === "music"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: Math.round(parent.width * 0.21)
+        y: 7
+        width: Math.round(parent.width * 0.16)
+        height: 17
+        radius: 8.5
+        color: StyleTokens.panel
+
+        Row {
+            anchors.centerIn: parent
+            spacing: 2
+            Repeater {
+                model: [4, 8, 5, 9, 4]
+                Rectangle {
+                    required property int modelData
+                    width: 3
+                    height: modelData
+                    radius: 1.5
+                    color: StyleTokens.accent
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+        }
+    }
+
     // Screenshot of the full bar. Covers the mock-up when the file loads.
     Image {
         id: shot
