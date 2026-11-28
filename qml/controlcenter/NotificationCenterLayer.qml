@@ -16,7 +16,7 @@ Item {
     readonly property bool hasNotifications: notificationModel && notificationModel.count > 0
     readonly property real contentHeight: 218
     readonly property real verticalPadding: 10
-    readonly property real horizontalPadding: 22
+    property real horizontalPadding: 22
 
     NotificationHistory {
         id: notificationHistory
