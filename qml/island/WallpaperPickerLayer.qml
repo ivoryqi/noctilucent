@@ -372,7 +372,6 @@ FocusScope {
     }
 
     function focusSearch() {
-        searchBar.expanded = true;
         searchInput.forceActiveFocus();
     }
 
@@ -555,23 +554,24 @@ FocusScope {
         }
     }
 
-    readonly property real topPad: 14
+    readonly property real topPad: 12
     readonly property real botPad: 8
-    readonly property real hPad: 12
-    readonly property real headerH: 34
-    readonly property real headerGap: 6
-    readonly property real labelH: 22
-    readonly property real labelGap: 5
+    readonly property real hPad: 16
+    readonly property real headerH: 28
+    readonly property real headerGap: 4
+    readonly property real footerH: 18
+    readonly property real labelH: 0
+    readonly property real labelGap: 0
 
-    readonly property real cardW: Math.round(slotW * 1.15)
-    readonly property real cardH: Math.round(cardW * 0.58)
-    readonly property real spacing: slotW * 1.20
+    readonly property real cardW: Math.round(slotW * 1.05)
+    readonly property real cardH: Math.round(cardW * 0.62)
+    readonly property real spacing: slotW * 1.0
 
-    readonly property real sideScale: 0.78
+    readonly property real sideScale: 0.8
 
     readonly property real slotW: (width - hPad * 2) / 5
 
-    readonly property real cardAreaH: height - topPad - headerH - headerGap - botPad
+    readonly property real cardAreaH: height - topPad - headerH - headerGap - footerH - botPad
     readonly property real cardPathY: cardAreaH / 2
 
     // ── UI ────────────────────────────────────────────────────────────────────
@@ -581,25 +581,23 @@ FocusScope {
         anchors.leftMargin: root.hPad
         anchors.rightMargin: root.hPad
         anchors.bottomMargin: root.botPad
-        spacing: 6
+        spacing: root.headerGap
 
-        // ── Search bar (collapsible) ──────────────────────────────────────
+        // ── Search row ────────────── ──────────────────────────────────────
         Item {
             id: searchBar
-            property bool expanded: false
+            readonly property bool expanded: true
 
             width: parent.width
-            height: 34
+            height: root.headerH
 
             Rectangle {
                 id: searchBg
-                width: searchBar.expanded ? parent.width : 34
-                height: 34
+                width: parent.width
+                height: parent.height
                 anchors.right: parent.right
                 radius: 10
-                color: Qt.alpha(StyleTokens.textPrimary, searchBar.expanded ? 0.06 : (iconMouse.containsMouse ? 0.10 : 0.06))
-                border.width: searchInput.activeFocus ? 1 : 0
-                border.color: StyleTokens.accent
+                color: "transparent"
 
                 Behavior on width {
                     NumberAnimation {
@@ -611,9 +609,9 @@ FocusScope {
 
             Rectangle {
                 id: iconButton
-                width: 34
-                height: 34
-                anchors.right: parent.right
+                width: 28
+                height: parent.height
+                anchors.left: parent.left
                 color: "transparent"
 
                 Text {
@@ -637,9 +635,9 @@ FocusScope {
             TextInput {
                 id: searchInput
                 visible: searchBar.expanded
-                anchors.left: searchBg.left
-                anchors.right: clearButton.visible ? clearButton.left : iconButton.left
-                anchors.leftMargin: 10
+                anchors.left: iconButton.right
+                anchors.right: clearButton.visible ? clearButton.left : parent.right
+                anchors.leftMargin: 2
                 anchors.rightMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
                 color: StyleTokens.textPrimaryBright
@@ -649,22 +647,15 @@ FocusScope {
                 selectByMouse: true
                 onTextChanged: root.searchQuery = text
 
-                onActiveFocusChanged: {
-                    if (!activeFocus && text === "")
-                        searchBar.expanded = false;
-                }
-
                 Keys.onEscapePressed: {
                     if (text !== "")
                         text = "";
-                    else
-                        searchBar.expanded = false;
                 }
             }
 
             Text {
                 visible: searchBar.expanded && searchInput.text === ""
-                text: "Search wallpapers…"
+                text: "Search wallpapers..."
                 font.pixelSize: 12
                 font.family: root.textFontFamily
                 color: Qt.alpha(StyleTokens.textPrimary, 0.28)
@@ -679,8 +670,8 @@ FocusScope {
                 height: 20
                 radius: 10
                 color: clearMouse.containsMouse ? Qt.alpha(StyleTokens.textPrimary, 0.12) : "transparent"
-                anchors.right: iconButton.left
-                anchors.rightMargin: 4
+                anchors.right: parent.right
+                anchors.rightMargin: 0
                 anchors.verticalCenter: parent.verticalCenter
 
                 Text {
@@ -856,28 +847,41 @@ FocusScope {
                                     pathView.currentIndex = index;
                             }
                         }
-
-                        // Filename label
-                        Text {
-                            anchors.top: thumb.bottom
-                            anchors.topMargin: root.labelGap
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: root.cardW - 4
-                            text: model.fileName
-                            color: del.isCurrent ? "white" : Qt.alpha(StyleTokens.textPrimary, 0.50)
-                            font.pixelSize: del.isCurrent ? 11 : 10
-                            font.family: root.textFontFamily
-                            font.weight: del.isCurrent ? Font.Medium : Font.Normal
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideMiddle
-                            Behavior on color {
-                                ColorAnimation {
-                                    duration: 150
-                                }
-                            }
-                        }
                     }
                 }
+            }
+        }
+
+        // ── Footer: selected file name and position ─────────────────────
+        Item {
+            width: parent.width
+            height: root.footerH
+            visible: filteredWallpapers.count > 0
+
+            readonly property var currentEntry: pathView.currentIndex >= 0
+                && pathView.currentIndex < filteredWallpapers.count
+                ? filteredWallpapers.get(pathView.currentIndex) : null
+
+            Text {
+                anchors.left: parent.left
+                anchors.right: countLabel.left
+                anchors.rightMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                text: parent.currentEntry ? parent.currentEntry.fileName : ""
+                color: StyleTokens.textMuted
+                elide: Text.ElideMiddle
+                font.pixelSize: 10
+                font.family: root.textFontFamily
+            }
+
+            Text {
+                id: countLabel
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: (pathView.currentIndex + 1) + "/" + filteredWallpapers.count
+                color: StyleTokens.textMuted
+                font.pixelSize: 10
+                font.family: root.textFontFamily
             }
         }
     }
