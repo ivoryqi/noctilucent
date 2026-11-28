@@ -2,48 +2,48 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    // Dark values follow the current Claude web palette: bg-100/bg-200/bg-000,
-    // gray-20/gray-200/gray-350, and the clay brand token.
+    // Dark values come from the shared StyleTokens, so the matugen palette
+    // (palette.json) drives this app too. Light values are fixed.
     readonly property bool darkMode: backend.colorScheme === "dark"
 
-    readonly property color totalBgColor: darkMode ? "#20201f" : "#faf9f5"
-    readonly property color componentBgColor: darkMode ? "#181817" : "#f0efe9"
-    readonly property color cardBgColor: darkMode ? "#2c2c2a" : "#ffffff"
-    readonly property color cardBorderColor: darkMode ? "#474744" : "#e8e6dd"
-    readonly property color tableHeaderBgColor: darkMode ? "#181817" : "#f0efe9"
-    readonly property color tableFooterBgColor: darkMode ? "#20201f" : "#faf9f5"
+    readonly property color totalBgColor: darkMode ? StyleTokens.panel : "#faf9f5"
+    readonly property color componentBgColor: darkMode ? StyleTokens.track : "#f0efe9"
+    readonly property color cardBgColor: darkMode ? StyleTokens.module : "#ffffff"
+    readonly property color cardBorderColor: darkMode ? StyleTokens.inputBorder : "#e8e6dd"
+    readonly property color tableHeaderBgColor: darkMode ? StyleTokens.track : "#f0efe9"
+    readonly property color tableFooterBgColor: darkMode ? StyleTokens.panel : "#faf9f5"
 
-    readonly property color inputBgColor: darkMode ? "#20201f" : "#faf9f5"
-    readonly property color inputHoverBgColor: darkMode ? "#282827" : "#faf9f5"
-    readonly property color inputBorderColor: darkMode ? "#3d3d3b" : "#e8e6dd"
-    readonly property color inputHoverBorderColor: darkMode ? "#5a5a57" : "#e8e6dd"
-    readonly property color focusBorderColor: darkMode ? "#d97757" : "#cc785c"
-    readonly property color focusRingColor: darkMode ? "#59382f" : "#f3e7df"
+    readonly property color inputBgColor: darkMode ? StyleTokens.input : "#faf9f5"
+    readonly property color inputHoverBgColor: darkMode ? StyleTokens.prompt : "#faf9f5"
+    readonly property color inputBorderColor: darkMode ? StyleTokens.inputBorder : "#e8e6dd"
+    readonly property color inputHoverBorderColor: darkMode ? StyleTokens.secondaryButton : "#e8e6dd"
+    readonly property color focusBorderColor: darkMode ? StyleTokens.accent : "#cc785c"
+    readonly property color focusRingColor: darkMode ? Qt.alpha(StyleTokens.accent, 0.3) : "#f3e7df"
 
-    readonly property color textColor: darkMode ? "#f9f9f7" : "#1f1e1b"
-    readonly property color secondaryTextColor: darkMode ? "#c3c2b7" : "#6b6a63"
-    readonly property color subtleTextColor: darkMode ? "#97958d" : "#6b6a63"
-    readonly property color splitLineColor: darkMode ? "#3d3d3b" : "#e8e6dd"
+    readonly property color textColor: darkMode ? StyleTokens.textPrimary : "#1f1e1b"
+    readonly property color secondaryTextColor: darkMode ? StyleTokens.textSecondary : "#6b6a63"
+    readonly property color subtleTextColor: darkMode ? StyleTokens.textSubtle : "#6b6a63"
+    readonly property color splitLineColor: darkMode ? StyleTokens.inputBorder : "#e8e6dd"
 
-    readonly property color buttonColor: darkMode ? "#d97757" : "#cc785c"
-    readonly property color buttonHoverColor: darkMode ? "#c6613f" : "#b4634a"
-    readonly property color buttonPressedColor: darkMode ? "#ad5235" : "#a85740"
-    readonly property color buttonTextColor: darkMode ? "#141413" : "#ffffff"
-    readonly property color mutedButtonColor: darkMode ? "#2c2c2a" : "#ffffff"
-    readonly property color mutedButtonHoverColor: darkMode ? "#383835" : "#f0efe9"
-    readonly property color mutedButtonTextColor: darkMode ? "#f9f9f7" : "#1f1e1b"
-    readonly property color controlHoverColor: darkMode ? "#383835" : "#f0efe9"
-    readonly property color controlPressedColor: darkMode ? "#454543" : "#e8e6dd"
+    readonly property color buttonColor: darkMode ? StyleTokens.accent : "#cc785c"
+    readonly property color buttonHoverColor: darkMode ? StyleTokens.accentSoft : "#b4634a"
+    readonly property color buttonPressedColor: darkMode ? StyleTokens.accentPressed : "#a85740"
+    readonly property color buttonTextColor: darkMode ? StyleTokens.panel : "#ffffff"
+    readonly property color mutedButtonColor: darkMode ? StyleTokens.module : "#ffffff"
+    readonly property color mutedButtonHoverColor: darkMode ? StyleTokens.moduleHover : "#f0efe9"
+    readonly property color mutedButtonTextColor: darkMode ? StyleTokens.textPrimary : "#1f1e1b"
+    readonly property color controlHoverColor: darkMode ? StyleTokens.moduleHover : "#f0efe9"
+    readonly property color controlPressedColor: darkMode ? StyleTokens.cardFillActive : "#e8e6dd"
 
-    readonly property color accentColor: darkMode ? "#d97757" : "#cc785c"
-    readonly property color accentDarkColor: darkMode ? "#c6613f" : "#b4634a"
-    readonly property color accentSoftColor: darkMode ? "#483831" : "#f3e7df"
-    readonly property color selectedColor: darkMode ? "#d97757" : "#cc785c"
-    readonly property color overlayColor: darkMode ? "#a3000000" : "#661f1e1b"
+    readonly property color accentColor: darkMode ? StyleTokens.accent : "#cc785c"
+    readonly property color accentDarkColor: darkMode ? StyleTokens.accentPressed : "#b4634a"
+    readonly property color accentSoftColor: darkMode ? Qt.alpha(StyleTokens.accent, 0.2) : "#f3e7df"
+    readonly property color selectedColor: darkMode ? StyleTokens.accent : "#cc785c"
+    readonly property color overlayColor: darkMode ? Qt.alpha(StyleTokens.black, 0.64) : "#661f1e1b"
 
-    readonly property color errorBgColor: darkMode ? "#3c0e0e" : "#fff1ed"
-    readonly property color errorBorderColor: darkMode ? "#641919" : "#f2b8a2"
-    readonly property color errorTextColor: darkMode ? "#f4abab" : "#8f2f16"
+    readonly property color errorBgColor: darkMode ? Qt.alpha(StyleTokens.danger, 0.18) : "#fff1ed"
+    readonly property color errorBorderColor: darkMode ? Qt.alpha(StyleTokens.danger, 0.4) : "#f2b8a2"
+    readonly property color errorTextColor: darkMode ? StyleTokens.error : "#8f2f16"
 
     readonly property int animationDuration: 160
 
