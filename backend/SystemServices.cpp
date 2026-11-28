@@ -733,9 +733,9 @@ void SystemServices::ensureUserConfigAvailable() {
     if (configInfo.exists() && config.configError().isEmpty())
         return;
 
-    const QString configAppPath = findExecutable(QStringLiteral("tide-island-config-app"));
+    const QString configAppPath = findExecutable(QStringLiteral("noctil-config-app"));
     if (configAppPath.isEmpty()) {
-        qWarning() << "[SystemServices] Could not find tide-island-config-app for missing or invalid user config:"
+        qWarning() << "[SystemServices] Could not find noctil-config-app for missing or invalid user config:"
                    << config.userConfigPath()
                    << config.configError();
         return;
