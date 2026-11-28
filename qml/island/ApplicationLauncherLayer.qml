@@ -348,7 +348,23 @@ FocusScope {
 
         root.selectedIndex = (root.selectedIndex + offset + count) % count;
         appGrid.currentIndex = root.selectedIndex;
-        appGrid.positionViewAtIndex(root.selectedIndex, ListView.Contain);
+        root.smoothScrollTo(appGrid, appScrollAnim, root.selectedIndex);
+    }
+
+    function smoothScrollTo(view, anim, index) {
+        // Animate to the position positionViewAtIndex would jump to.
+        const from = view.contentY;
+        view.positionViewAtIndex(index, ListView.Contain);
+        const to = view.contentY;
+        anim.stop();
+        if (Math.abs(to - from) < 1) {
+            view.contentY = to;
+            return;
+        }
+        view.contentY = from;
+        anim.from = from;
+        anim.to = to;
+        anim.start();
     }
 
     function launchApplication(entry) {
@@ -614,6 +630,16 @@ FocusScope {
 
             // Row height plus spacing, used by the favorite drag-to-reorder maths.
             readonly property real cellHeight: 58
+
+            NumberAnimation {
+                id: appScrollAnim
+                target: appGrid
+                property: "contentY"
+                duration: 150
+                easing.type: Easing.OutCubic
+            }
+
+            onMovementStarted: appScrollAnim.stop()
 
             delegate: Item {
                 id: appDelegate
