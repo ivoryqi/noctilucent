@@ -4,7 +4,7 @@
 //
 // To add a style:
 //   1. Append an entry below (id must be unique and stable, it is saved in
-//      ~/.config/tide-island/bar-style.json).
+//      ~/.config/noctil/bar-style.json).
 //   2. Add a screenshot at assets/previews/<id>.png (or set preview: "file.png"
 //      on the entry). Without a file, the mock-up in
 //      qml/island/BarStylePreview.qml is shown, so add one there too.
