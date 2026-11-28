@@ -101,7 +101,19 @@ Item {
         running: false
         stdout: StdioCollector { id: shotOut }
         stderr: StdioCollector { id: shotErr }
+        property int exitCode: 0
         onExited: (code, status) => {
+            shotProc.exitCode = code;
+            shotDone.restart();
+        }
+    }
+
+    // Output is read a moment after exit so the collectors have finished.
+    Timer {
+        id: shotDone
+        interval: 200
+        onTriggered: {
+            const code = shotProc.exitCode;
             root.busy = false;
             if (code === 0) {
                 const path = shotOut.text.trim();
@@ -121,7 +133,18 @@ Item {
         running: false
         stdout: StdioCollector { id: pickOut }
         stderr: StdioCollector { id: pickErr }
+        property int exitCode: 0
         onExited: (code, status) => {
+            pickProc.exitCode = code;
+            pickDone.restart();
+        }
+    }
+
+    Timer {
+        id: pickDone
+        interval: 200
+        onTriggered: {
+            const code = pickProc.exitCode;
             root.busy = false;
             if (code === 0) {
                 const text = root.formatColor(pickOut.text.trim(), String(root.opt("pickerFormat", "hex")));
