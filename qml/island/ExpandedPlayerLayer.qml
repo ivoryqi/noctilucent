@@ -14,9 +14,6 @@ Item {
     signal keyboardFocusRequested()
     signal keyboardFocusReleased()
     signal previousRequested()
-    signal timerToggleRequested(int hours, int minutes)
-    signal timerResetRequested()
-    signal timerDurationRequested(int hours, int minutes)
 
     readonly property var userConfig: UserConfig
 
@@ -40,16 +37,10 @@ Item {
     readonly property bool favoriteBusy: spotifyFavorites && spotifyFavorites.busy
     property string iconFontFamily: userConfig.iconFontFamily
     property string textFontFamily: userConfig.textFontFamily
-    property int timerSelectedHours: 0
-    property int timerSelectedMinutes: 5
-    property int timerTotalSeconds: 300
-    property int timerRemainingSeconds: 0
-    property bool timerRunning: false
-    property bool timerActive: false
     property real visualizerPhase: 0
     property int currentPage: 0
     property int pendingPage: -1
-    readonly property int pageCount: 2
+    readonly property int pageCount: 1
     property real pageProgress: 0
     readonly property real clampedPageProgress: Math.max(0, Math.min(1, pageProgress))
     readonly property real pageSlideDistance: Math.max(1, viewport.width + 24)
@@ -126,12 +117,6 @@ Item {
     function grabKeyboardFocus() {
         root.focus = true;
         root.forceActiveFocus();
-        if (currentPage === 1 && timerPage.grabKeyboardFocus)
-            timerPage.grabKeyboardFocus();
-    }
-
-    function openTimerPage() {
-        showPage(1);
     }
 
     anchors.fill: parent
@@ -183,7 +168,7 @@ Item {
     Timer {
         interval: 64
         repeat: true
-        running: showCondition && isPlaying && currentPage === 0
+        running: showCondition && isPlaying
         onTriggered: {
             visualizerPhase += 0.18;
             if (visualizerPhase > Math.PI * 2) visualizerPhase -= Math.PI * 2;
@@ -202,53 +187,8 @@ Item {
             anchors.fill: parent
             z: 0
             acceptedButtons: Qt.LeftButton
-            preventStealing: false
-
-            property real startX: 0
-            property int startPage: 0
-            property real startProgress: 0
-            property bool moved: false
-
-            onPressed: (mouse) => {
-                root.pendingPage = -1;
-                pageSettleAnimation.stop();
-                startX = mouse.x;
-                startPage = root.currentPage;
-                startProgress = root.clampedPageProgress;
-                moved = false;
-                pageStrip.interactive = true;
-                root.pageProgress = startProgress;
-                mouse.accepted = true;
-            }
-
-            onPositionChanged: (mouse) => {
-                if (!pressed || viewport.width <= 0)
-                    return;
-
-                const deltaX = mouse.x - startX;
-                root.pageProgress = Math.max(0, Math.min(1, startProgress + deltaX / root.pageSlideDistance));
-                moved = moved || Math.abs(deltaX) > 8;
-            }
-
-            onReleased: {
-                if (!moved || viewport.width <= 0) {
-                    root.settlePage(startPage);
-                    return;
-                }
-
-                const progress = root.clampedPageProgress;
-                let targetPage = startPage;
-
-                if (startPage === 0 && progress > 0.22)
-                    targetPage = 1;
-                else if (startPage === 1 && progress < 0.78)
-                    targetPage = 0;
-
-                root.settlePage(targetPage);
-            }
-
-            onCanceled: root.settlePage(startPage)
-            onClicked: if (!moved) root.backgroundClicked()
+            onPressed: mouse => mouse.accepted = true
+            onClicked: root.backgroundClicked()
         }
 
         Item {
@@ -410,296 +350,9 @@ Item {
                         }
                     }
 
-                    // Page dots.
-                    Row {
-                        id: pageDots
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
-                        spacing: 6
-
-                        Repeater {
-                            model: root.pageCount
-
-                            delegate: Rectangle {
-                                required property int index
-                                readonly property bool activeDot: Math.round(root.clampedPageProgress) === index
-
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: activeDot ? 20 : 5
-                                height: 5
-                                radius: 2.5
-                                color: activeDot ? StyleTokens.accent : Qt.alpha(StyleTokens.textPrimary, 0.28)
-
-                                Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                                Behavior on color { ColorAnimation { duration: 160 } }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    anchors.margins: -5
-                                    preventStealing: true
-                                    onPressed: mouse => {
-                                        root.controlPressed();
-                                        mouse.accepted = true;
-                                    }
-                                    onClicked: root.showPage(parent.index)
-                                }
-                            }
-                        }
-                    }
                 }
             }
 
-            TimerPage {
-                id: timerPage
-
-                x: -(1 - root.clampedPageProgress) * root.pageSlideDistance
-                width: viewport.width
-                height: viewport.height
-                opacity: root.clampedPageProgress
-                enabled: opacity > 0.001
-                textFontFamily: root.textFontFamily
-                timerSelectedHours: root.timerSelectedHours
-                timerSelectedMinutes: root.timerSelectedMinutes
-                timerTotalSeconds: root.timerTotalSeconds
-                timerRemainingSeconds: root.timerRemainingSeconds
-                timerRunning: root.timerRunning
-                timerActive: root.timerActive
-                onControlPressed: root.controlPressed()
-                onKeyboardFocusRequested: root.keyboardFocusRequested()
-                onTimerToggleRequested: function(hours, minutes) {
-                    root.timerToggleRequested(hours, minutes);
-                }
-                onTimerResetRequested: root.timerResetRequested()
-                onTimerDurationRequested: function(hours, minutes) {
-                    root.timerDurationRequested(hours, minutes);
-                }
-            }
-        }
-    }
-
-    component TimerPage: Item {
-        id: timerRoot
-
-        signal controlPressed()
-        signal keyboardFocusRequested()
-        signal timerToggleRequested(int hours, int minutes)
-        signal timerResetRequested()
-        signal timerDurationRequested(int hours, int minutes)
-
-        readonly property var userConfig: UserConfig
-
-        property string textFontFamily: userConfig.textFontFamily
-        property int timerSelectedHours: 0
-        property int timerSelectedMinutes: 5
-        property int timerTotalSeconds: 300
-        property int timerRemainingSeconds: 0
-        property bool timerRunning: false
-        property bool timerActive: false
-        property real animatedProgress: 0
-        property string focusTarget: "hour"
-
-        readonly property int displaySeconds: timerActive ? timerRemainingSeconds : 0
-        readonly property real targetProgress: timerActive && timerTotalSeconds > 0 ? timerRemainingSeconds / timerTotalSeconds : 0
-        readonly property bool canStart: inputTotalSeconds() > 0 && (!timerActive || timerRemainingSeconds > 0)
-        readonly property string timeText: {
-            const hours = Math.floor(displaySeconds / 3600);
-            const minutes = Math.floor((displaySeconds % 3600) / 60);
-            const seconds = displaySeconds % 60;
-            const minuteText = minutes < 10 ? "0" + minutes : "" + minutes;
-            const secondText = seconds < 10 ? "0" + seconds : "" + seconds;
-
-            if (hours > 0)
-                return hours + ":" + minuteText + ":" + secondText;
-            return minuteText + ":" + secondText;
-        }
-
-        function clampInt(value, minValue, maxValue) {
-            const parsed = parseInt(value, 10);
-            if (isNaN(parsed)) return minValue;
-            return Math.max(minValue, Math.min(maxValue, parsed));
-        }
-
-        function inputHours() {
-            return clampInt(hourInput.text, 0, 23);
-        }
-
-        function inputMinutes() {
-            return clampInt(minuteInput.text, 0, 59);
-        }
-
-        function inputTotalSeconds() {
-            return inputHours() * 3600 + inputMinutes() * 60;
-        }
-
-        function syncDurationFromInputs() {
-            timerDurationRequested(inputHours(), inputMinutes());
-            progressRing.requestPaint();
-        }
-
-        function normalizeInputs() {
-            hourInput.text = "" + timerSelectedHours;
-            minuteInput.text = timerSelectedMinutes < 10 ? "0" + timerSelectedMinutes : "" + timerSelectedMinutes;
-        }
-
-        function resetTimer() {
-            timerResetRequested();
-            progressRing.requestPaint();
-        }
-
-        function toggleTimer() {
-            timerToggleRequested(inputHours(), inputMinutes());
-        }
-
-        function grabKeyboardFocus() {
-            if (focusTarget === "minute")
-                minuteInput.grabKeyboardFocus();
-            else
-                hourInput.grabKeyboardFocus();
-        }
-
-        onTargetProgressChanged: animatedProgress = targetProgress
-        onAnimatedProgressChanged: progressRing.requestPaint()
-        onTimerSelectedHoursChanged: normalizeInputs()
-        onTimerSelectedMinutesChanged: normalizeInputs()
-        Component.onCompleted: normalizeInputs()
-
-        Behavior on animatedProgress {
-            NumberAnimation {
-                duration: 700
-                easing.type: Easing.InOutCubic
-            }
-        }
-
-        Row {
-            anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 8
-            spacing: 18
-
-            Item {
-                width: 116
-                height: parent.height
-
-                Canvas {
-                    id: progressRing
-
-                    anchors.centerIn: parent
-                    width: 104
-                    height: 104
-
-                    onPaint: {
-                        const ctx = getContext("2d");
-                        const centerX = width / 2;
-                        const centerY = height / 2;
-                        const lineWidth = 5;
-                        const radius = Math.min(width, height) / 2 - lineWidth / 2;
-                        const startAngle = -Math.PI / 2;
-                        const progress = Math.max(0, Math.min(1, timerRoot.animatedProgress));
-                        const endAngle = startAngle - Math.PI * 2 * progress;
-
-                        ctx.clearRect(0, 0, width, height);
-                        ctx.lineCap = "round";
-                        ctx.lineWidth = lineWidth;
-
-                        ctx.beginPath();
-                        ctx.strokeStyle = StyleTokens.cardFillActive;
-                        ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-                        ctx.stroke();
-
-                        if (progress > 0) {
-                            ctx.beginPath();
-                            ctx.strokeStyle = StyleTokens.warning;
-                            ctx.arc(centerX, centerY, radius, startAngle, endAngle, true);
-                            ctx.stroke();
-                        }
-                    }
-                }
-
-                Text {
-                    anchors.centerIn: progressRing
-                    text: timerRoot.timeText
-                    color: StyleTokens.textPrimaryBright
-                    font.pixelSize: timerRoot.displaySeconds >= 3600 ? timerRoot.userConfig.bodyFontSize + 2 : timerRoot.userConfig.bodyFontSize + 8
-                    font.family: timerRoot.textFontFamily
-                    font.weight: Font.DemiBold
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-            }
-
-            Column {
-                width: parent.width - 173
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 10
-
-                Row {
-                    width: parent.width
-                    height: 42
-                    spacing: 8
-
-                    TimerInput {
-                        id: hourInput
-
-                        width: (parent.width - 8) / 2
-                        height: parent.height
-                        label: "时"
-                        text: "0"
-                        textFontFamily: timerRoot.textFontFamily
-                        onKeyboardFocusRequested: {
-                            timerRoot.focusTarget = "hour";
-                            timerRoot.keyboardFocusRequested();
-                        }
-                        onEditingFinished: {
-                            timerRoot.syncDurationFromInputs();
-                            timerRoot.normalizeInputs();
-                        }
-                    }
-
-                    TimerInput {
-                        id: minuteInput
-
-                        width: (parent.width - 8) / 2
-                        height: parent.height
-                        label: "分"
-                        text: "05"
-                        textFontFamily: timerRoot.textFontFamily
-                        onKeyboardFocusRequested: {
-                            timerRoot.focusTarget = "minute";
-                            timerRoot.keyboardFocusRequested();
-                        }
-                        onEditingFinished: {
-                            timerRoot.syncDurationFromInputs();
-                            timerRoot.normalizeInputs();
-                        }
-                    }
-                }
-
-                Row {
-                    width: parent.width
-                    height: 34
-                    spacing: 8
-
-                    TimerButton {
-                        width: (parent.width - 8) / 2
-                        height: parent.height
-                        label: timerRoot.timerRunning ? "Stop" : (timerRoot.timerActive && timerRoot.timerRemainingSeconds < timerRoot.timerTotalSeconds && timerRoot.timerRemainingSeconds > 0 ? "Continue" : "Start")
-                        enabled: timerRoot.timerRunning || timerRoot.canStart
-                        accent: true
-                        textFontFamily: timerRoot.textFontFamily
-                        onClicked: timerRoot.toggleTimer()
-                        onPressed: timerRoot.controlPressed()
-                    }
-
-                    TimerButton {
-                        width: (parent.width - 8) / 2
-                        height: parent.height
-                        label: "Reset"
-                        textFontFamily: timerRoot.textFontFamily
-                        onClicked: timerRoot.resetTimer()
-                        onPressed: timerRoot.controlPressed()
-                    }
-                }
-            }
         }
     }
 
