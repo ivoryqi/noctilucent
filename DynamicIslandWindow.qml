@@ -1199,7 +1199,7 @@ PanelWindow {
             }
         }
 
-        // Selected bar style (persisted in ~/.config/tide-island/bar-style.json).
+        // Selected bar style (persisted in ~/.config/noctil/bar-style.json).
         // Style specific look or behavior should key off this.
         BarStyleStore {
             id: barStyleStore
