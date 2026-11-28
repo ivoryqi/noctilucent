@@ -554,25 +554,43 @@ FocusScope {
         }
     }
 
-    readonly property real topPad: 12
-    readonly property real botPad: 8
+    readonly property real topPad: 10
+    readonly property real botPad: 6
     readonly property real hPad: 16
     readonly property real headerH: 28
-    readonly property real headerGap: 4
-    readonly property real footerH: 18
+    readonly property real headerGap: 0
+    readonly property real footerH: 16
     readonly property real labelH: 0
     readonly property real labelGap: 0
 
+    // Card geometry. The selected card is cardW wide. Cards further from the
+    // selection shrink by the factors in scaleTable (index = distance in
+    // slots) and are pushed out so the gap between neighbours stays cardGap.
     readonly property real cardGap: 12
-    readonly property real cardW: Math.round(slotW * 1.0)
-    readonly property real cardH: Math.round(cardW * 0.72)
-    // Centre-to-centre distance: half of the selected card, half of a side
-    // card (scaled down) and a clear gutter, so cards never touch.
-    readonly property real spacing: cardW * (1 + sideScale) / 2 + cardGap
+    readonly property real cardW: 180
+    readonly property real cardH: Math.round(cardW * 0.68)
+    readonly property var scaleTable: [1.0, 0.64, 0.50, 0.38, 0.30, 0.24]
+    // Distance between PathView slots. Real positions are remapped below.
+    readonly property real pathU: 100
 
-    readonly property real sideScale: 0.8
+    function scaleAt(d) {
+        const t = scaleTable;
+        const c = Math.max(0, Math.min(t.length - 1.001, d));
+        const i = Math.floor(c);
+        return t[i] + (t[i + 1] - t[i]) * (c - i);
+    }
 
-    readonly property real slotW: (width - hPad * 2) / 5
+    // Centre offset of a card at distance d slots from the selected one.
+    function offsetAt(d) {
+        const t = scaleTable;
+        const c = Math.max(0, Math.min(t.length - 1.001, d));
+        let x = 0;
+        for (let i = 0; i < Math.floor(c); i++)
+            x += cardW * (t[i] + t[i + 1]) / 2 + cardGap;
+        const j = Math.floor(c);
+        x += (cardW * (t[j] + t[j + 1]) / 2 + cardGap) * (c - j);
+        return x;
+    }
 
     readonly property real cardAreaH: height - topPad - headerH - headerGap - footerH - botPad
     readonly property real cardPathY: cardAreaH / 2
@@ -730,9 +748,13 @@ FocusScope {
                 anchors.fill: parent
                 model: root.showCondition ? filteredWallpapers : null
                 visible: filteredWallpapers.count > 0
-                clip: false
+                clip: true
+                // Reach past the panel padding so edge cards are cut off at
+                // the panel edge, like a fading strip.
+                anchors.leftMargin: -root.hPad
+                anchors.rightMargin: -root.hPad
 
-                pathItemCount: Math.min(filteredWallpapers.count, 5)
+                pathItemCount: Math.min(filteredWallpapers.count, 9)
                 cacheItemCount: 4
                 snapMode: PathView.SnapToItem
                 preferredHighlightBegin: 0.5
@@ -741,10 +763,10 @@ FocusScope {
                 highlightMoveDuration: 200
 
                 path: Path {
-                    startX: pathView.width / 2 - root.spacing * 2
+                    startX: pathView.width / 2 - root.pathU * pathView.pathItemCount / 2
                     startY: root.cardPathY
                     PathLine {
-                        x: pathView.width / 2 + root.spacing * 2
+                        x: pathView.width / 2 + root.pathU * pathView.pathItemCount / 2
                         y: root.cardPathY
                     }
                 }
@@ -756,27 +778,21 @@ FocusScope {
 
                     width: root.cardW
                     height: root.cardH + root.labelGap + root.labelH
-                    z: isCurrent ? 3 : 1
+                    // Signed distance from the selected card, in slots.
+                    readonly property real k: (x + width / 2 - pathView.width / 2) / root.pathU
+                    readonly property real dist: Math.abs(k)
+                    z: 10 - Math.round(dist)
 
-                    property real sc: isCurrent ? 1.0 : onPath ? root.sideScale : 0.0
-                    Behavior on sc {
-                        NumberAnimation {
-                            duration: 200
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-
-                    property real op: onPath || isCurrent ? 1.0 : 0.0
-                    Behavior on op {
-                        NumberAnimation {
-                            duration: 180
-                            easing.type: Easing.OutCubic
-                        }
-                    }
+                    readonly property real sc: root.scaleAt(dist)
+                    // 0 on the selected card, 0.6 on its neighbours, up to 0.8 further out.
+                    readonly property real dim: Math.min(dist, 1) * 0.6 + Math.max(0, Math.min(dist - 1, 2)) * 0.1
+                    // Only the far wrap-around cards fade out.
+                    readonly property real op: onPath || isCurrent ? Math.max(0, Math.min(1, (4.6 - dist) / 0.8)) : 0.0
 
                     Item {
                         id: inner
                         anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.horizontalCenterOffset: (del.k < 0 ? -1 : 1) * root.offsetAt(del.dist) - del.k * root.pathU
                         anchors.top: parent.top
                         width: root.cardW
                         height: root.cardH + root.labelGap + root.labelH
@@ -793,7 +809,7 @@ FocusScope {
                             height: root.cardH
                             radius: 14
                             color: StyleTokens.module
-                            antialiasing: false
+                            antialiasing: true
 
                             Image {
                                 anchors.fill: parent
@@ -808,8 +824,7 @@ FocusScope {
                                 // Dim the unselected cards so the selected one stands out.
                                 Rectangle {
                                     anchors.fill: parent
-                                    color: Qt.alpha(StyleTokens.panel, del.isCurrent ? 0 : 0.55)
-                                    Behavior on color { ColorAnimation { duration: 180 } }
+                                    color: Qt.alpha(StyleTokens.panel, del.dim)
                                 }
 
                                 Rectangle {
@@ -825,22 +840,17 @@ FocusScope {
                             }
                         }
 
-                        // Border overlay
+                        // Marker for the wallpaper that is currently applied.
                         Rectangle {
+                            visible: model.filePath === root.effectiveActiveWallpaper
                             anchors.top: parent.top
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: root.cardW
-                            height: root.cardH
-                            radius: 14
-                            color: "transparent"
-                            border.width: (model.filePath === root.effectiveActiveWallpaper) ? 2.5 : 0
-                            border.color: StyleTokens.accent
-                            Behavior on border.width {
-                                NumberAnimation {
-                                    duration: 150
-                                }
-                            }
-
+                            anchors.right: parent.right
+                            anchors.topMargin: 8
+                            anchors.rightMargin: 8
+                            width: 7
+                            height: 7
+                            radius: 3.5
+                            color: StyleTokens.accent
                         }
 
                         // Click area
