@@ -1,4 +1,5 @@
 import QtQuick
+import IslandBackend
 
 Item {
     id: root
@@ -6,7 +7,7 @@ Item {
     property bool active: false
     property real contentOpacity: 1
     property int dotSize: 4
-    property color dotColor: "#ff453a"
+    property color dotColor: StyleTokens.danger
 
     implicitWidth: dotSize
     implicitHeight: dotSize
