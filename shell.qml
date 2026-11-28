@@ -37,7 +37,7 @@ Scope {
     LockScreenController {
         id: lockScreenController
         weatherService: globalWeatherService
-        onLockFailed: reason => shellRoot.showNotificationAll("Tide Island", "Lock screen unavailable", reason)
+        onLockFailed: reason => shellRoot.showNotificationAll("Noctilucent", "Lock screen unavailable", reason)
     }
 
     function lockScreen() {
