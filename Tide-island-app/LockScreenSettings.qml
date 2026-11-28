@@ -92,26 +92,24 @@ PagePanel {
 
         Column {
             id: content
-            x: 30
-            y: 50
-            width: scroller.width - 70
-            spacing: 34
+            x: 24
+            y: 56
+            width: scroller.width - 48
+            spacing: 18
+
+            SettingsPageHeader {
+                width: parent.width
+                title: "Lock Screen"
+                subtitle: "Layout, music player and look of the lock screen."
+                iconPath: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4"
+            }
 
             Item {
                 width: parent.width
-                height: pageTitle.implicitHeight
-                Text {
-                    id: pageTitle
-                    x: 30
-                    text: "Lock screen"
-                    color: Theme.textColor
-                    font.family: Theme.titleFontFamily
-                    font.pixelSize: 30
-                }
+                height: 36
                 SettingButton {
                     anchors.right: parent.right
                     width: 114
-                    anchors.verticalCenter: parent.verticalCenter
                     text: "Lock now"
                     primary: true
                     font.family: Theme.textFontFamily
@@ -552,7 +550,7 @@ PagePanel {
             verticalAlignment: Text.AlignVCenter
         }
         background: Rectangle {
-            radius: 6
+            radius: 17
             color: button.primary ? (button.down ? Theme.buttonPressedColor : button.hovered ? Theme.buttonHoverColor : Theme.buttonColor) : (button.down ? Theme.controlPressedColor : button.hovered ? Theme.mutedButtonHoverColor : Theme.mutedButtonColor)
             border.width: 1
             border.color: button.visualFocus ? Theme.focusBorderColor : button.primary ? color : Theme.inputBorderColor
@@ -595,22 +593,23 @@ PagePanel {
         id: section
         property string title
         default property alias contents: sectionBody.data
-        implicitHeight: sectionTitle.implicitHeight + 15 + sectionPanel.height
+        implicitHeight: sectionTitle.implicitHeight + 8 + sectionPanel.height
         Text {
             id: sectionTitle
-            x: 2
+            leftPadding: 6
             text: section.title
-            color: Theme.textColor
-            font.family: Theme.titleFontFamily
-            font.pixelSize: 23
+            color: Theme.secondaryTextColor
+            font.family: Theme.textFontFamily
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
         }
         Rectangle {
             id: sectionPanel
-            y: sectionTitle.implicitHeight + 15
+            y: sectionTitle.implicitHeight + 8
             width: parent.width
             height: sectionBody.implicitHeight + 36
             color: Theme.cardBgColor
-            radius: 16
+            radius: 18
             border.width: 1
             border.color: Theme.splitLineColor
             Column {
