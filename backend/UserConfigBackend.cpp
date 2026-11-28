@@ -485,6 +485,27 @@ void UserConfigBackend::loadConfig()
             readRadius(QStringLiteral("cornerRadius_") + panel, panel);
         updateField(this, m_cornerRadii, radii, &UserConfigBackend::cornerRadiiChanged);
     }
+    {
+        // Optional panel size overrides in pixels, plus a shared percentage ("panelScale").
+        // Only keys the user set appear; the shell clamps them to a sane range per panel.
+        static const QStringList sizePanels = {
+            QStringLiteral("controlCenter"), QStringLiteral("player"), QStringLiteral("launcher"),
+            QStringLiteral("wallpaper"), QStringLiteral("clipboard"), QStringLiteral("calendar"),
+            QStringLiteral("weather"), QStringLiteral("barSwitcher")
+        };
+        QVariantMap sizes;
+        const auto readSize = [&](const QString &key, const QString &name, int minimum, int maximum) {
+            const QJsonValue value = configObject.value(key);
+            if (value.isDouble() && value.toDouble() >= minimum)
+                sizes.insert(name, qBound(minimum, int(value.toDouble()), maximum));
+        };
+        readSize(QStringLiteral("panelScale"), QStringLiteral("scale"), 50, 200);
+        for (const QString &panel : sizePanels) {
+            readSize(QStringLiteral("panelWidth_") + panel, panel + QStringLiteral("_w"), 100, 2400);
+            readSize(QStringLiteral("panelHeight_") + panel, panel + QStringLiteral("_h"), 50, 1600);
+        }
+        updateField(this, m_panelSizes, sizes, &UserConfigBackend::panelSizesChanged);
+    }
     // Keep the last usable lock appearance if an external edit is incomplete.
     if (nextConfigError.isEmpty() || m_lockScreen.isEmpty())
         updateField(this, m_lockScreen, LockScreenConfig::normalized(configObject.value("lockScreen").toObject()), &UserConfigBackend::lockScreenChanged);
