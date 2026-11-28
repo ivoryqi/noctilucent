@@ -50,6 +50,18 @@ var styles = [
             ["textPrimaryBright", 1.0],
             ["textMuted", 1.0]
         ]
+    },
+    {
+        id: "minimal",
+        name: "Minimal",
+        subtitle: "Just the clock pill, extras appear on hover",
+        swatches: [
+            ["textPrimaryBright", 1.0],
+            ["accent", 0.8],
+            ["textMuted", 1.0],
+            ["textPrimaryBright", 0.4],
+            ["accent", 0.3]
+        ]
     }
 ];
 
