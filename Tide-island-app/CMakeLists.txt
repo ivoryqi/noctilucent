@@ -102,6 +102,7 @@ qt_add_qml_module(tide-island-config-app
         ConfigChoiceRow.qml
         ClockSettings.qml
         MediaSettings.qml
+        RadiusRow.qml
         AppearanceSettings.qml
         ControlCenterSettings.qml
         HiddenPathDialog.qml
