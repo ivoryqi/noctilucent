@@ -640,56 +640,11 @@ PanelWindow {
         showAutoHiddenIsland("manual");
         scheduleAutoHide();
     }
-    function showCustomInfoWindow() {
-        islandContainer.showCustomCapsule();
-        showAutoHiddenIsland("manual");
-        scheduleAutoHide();
-    }
-    function showLyricsWindow() {
-        islandContainer.showLyricsCapsule();
-        showAutoHiddenIsland("manual");
-        scheduleAutoHide();
-    }
-
-    function swipeRightWindow() {
-        if (islandContainer.restingState === "lyrics")
-            islandContainer.showTimeCapsule();
-        else if (islandContainer.restingState === "normal") {
-            if (islandContainer.hasCustomLeftItems)
-                islandContainer.showCustomCapsule();
-            else
-                islandContainer.showLyricsCapsule();
-        }
-        else
-            islandContainer.showLyricsCapsule();
-
-        showAutoHiddenIsland("manual");
-        scheduleAutoHide();
-    }
-
-    function swipeLeftWindow() {
-        if (islandContainer.restingState === "custom")
-            islandContainer.showTimeCapsule();
-        else if (islandContainer.restingState === "normal")
-            islandContainer.showLyricsCapsule();
-        else if (islandContainer.hasCustomLeftItems)
-            islandContainer.showCustomCapsule();
-        else
-            islandContainer.showTimeCapsule();
-
-        showAutoHiddenIsland("manual");
-        scheduleAutoHide();
-    }
-
     function togglePlayerWindow() {
         if (islandContainer.islandState === "expanded")
             islandContainer.smartRestoreState();
         else
             islandContainer.showExpandedPlayer(false);
-    }
-
-    function showTimerWindow() {
-        islandContainer.showExpandedTimerPage();
     }
 
     function toggleControlCenterWindow() {
@@ -1037,16 +992,6 @@ PanelWindow {
         property bool sideSwipeSettling: false
         property bool hoverExpandedActive: false
         property bool expandedPlayerKeyboardFocusRequested: false
-        property bool openTimerPageWhenExpanded: false
-        property int timerSelectedHours: 0
-        property int timerSelectedMinutes: 5
-        property int timerTotalSeconds: 300
-        property int timerRemainingSeconds: 0
-        property bool timerRunning: false
-        property bool timerActive: false
-        property bool timerCompletionAnimating: false
-        property real timerCompletionPulse: 0
-        property real timerCompletionFlash: 0
         property bool fileShelfOpenedManually: false
         readonly property int defaultAutoHideInterval: 1250
         readonly property int notificationAutoHideInterval: 4200
@@ -1065,12 +1010,6 @@ PanelWindow {
             && (islandState === "calendar" || islandState === "normal" || islandState === "lyrics" || islandState === "custom")
         readonly property bool fileShelfOverlayActive: fileShelfLayerInteractive && fileShelfLoader.item && fileShelfLoader.item.hasVisibleCards
         readonly property bool fileShelfAcceptingDrop: islandFileDropArea.containsDrag
-            && !root.overviewVisible
-            && (islandState === "normal" || islandState === "lyrics" || islandState === "custom")
-        readonly property real timerProgress: timerActive && timerTotalSeconds > 0
-            ? Math.max(0, Math.min(1, timerRemainingSeconds / timerTotalSeconds))
-            : 0
-        readonly property bool timerBubbleWanted: (timerActive && timerRemainingSeconds > 0 || timerCompletionAnimating)
             && !root.overviewVisible
             && (islandState === "normal" || islandState === "lyrics" || islandState === "custom")
         readonly property bool fileShelfBubbleWanted: FileShelf.count > 0
@@ -1093,37 +1032,13 @@ PanelWindow {
         readonly property bool splitShowsIconOnly: islandState === "split" && osdProgress < 0 && osdCustomText === ""
         readonly property bool splitUsesExtendedLayout: splitShowsProgress || splitShowsText
         readonly property real splitCapsuleWidth: splitShowsProgress ? 248 : (splitShowsText ? 220 : userConfig.islandWidth)
-        readonly property bool canShowSideSwipe: islandState === "normal"
-            || islandState === "custom"
-            || islandState === "lyrics"
-            || (islandState === "long_capsule" && workspaceOriginSide === "none")
+        // Side swipe pages (custom info and lyrics views) were removed.
+        readonly property bool canShowSideSwipe: false
         readonly property real rightSwipeProgress: Math.max(0, swipeTransitionProgress)
         readonly property var customLeftItems: systemState.customLeftItems
-        readonly property bool hasCustomLeftItems: systemState.hasCustomLeftItems
-        readonly property bool customSwipeVisible: !root.overviewVisible
-            && hasCustomLeftItems
-            && (
-                capsuleMouseArea.sideSwipeInteractive
-                ? swipeTransitionProgress < 0
-                : (
-                    islandState === "custom"
-                    || (islandState === "normal" && swipeTransitionProgress < 0)
-                    || (islandState === "split" && splitOriginSide === "left")
-                    || (islandState === "long_capsule"
-                        && (workspaceOriginSide === "left" || swipeTransitionProgress < 0))
-                )
-            )
-        readonly property bool lyricsSwipeVisible: !root.overviewVisible && (
-            capsuleMouseArea.sideSwipeInteractive
-            ? swipeTransitionProgress >= 0
-            : (
-                islandState === "lyrics"
-                || (islandState === "normal" && swipeTransitionProgress >= 0)
-                || (islandState === "split" && splitOriginSide === "right")
-                || (islandState === "long_capsule"
-                    && (workspaceOriginSide === "right" || swipeTransitionProgress > 0))
-            )
-        )
+        readonly property bool hasCustomLeftItems: false
+        readonly property bool customSwipeVisible: false
+        readonly property bool lyricsSwipeVisible: false
         readonly property bool expandedLayerVisible: !root.overviewVisible && islandState === "expanded"
         readonly property bool bluetoothExpandedLayerVisible: !root.overviewVisible && islandState === "bluetooth_expanded"
         readonly property bool notificationLayerVisible: !root.overviewVisible && islandState === "notification"
@@ -1384,15 +1299,6 @@ PanelWindow {
             case "closeOverview":
                 root.closeOverviewEverywhere();
                 return;
-            case "toggleLyrics":
-                if (restingState === "lyrics")
-                    showTimeCapsule();
-                else
-                    showLyricsCapsule();
-                return;
-            case "showLyrics":
-                showLyricsCapsule();
-                return;
             case "showTime":
                 showTimeCapsule();
                 return;
@@ -1450,8 +1356,6 @@ PanelWindow {
         }
 
         function normalizeRestingState(nextState) {
-            if (nextState === "lyrics") return "lyrics";
-            if (nextState === "custom" && hasCustomLeftItems) return "custom";
             return "normal";
         }
 
@@ -1687,69 +1591,6 @@ PanelWindow {
 
         function releaseExpandedPlayerKeyboardFocus() {
             expandedPlayerKeyboardFocusRequested = false;
-        }
-
-        function clampTimerInput(value, minValue, maxValue) {
-            const parsed = parseInt(value, 10);
-            if (isNaN(parsed)) return minValue;
-            return Math.max(minValue, Math.min(maxValue, parsed));
-        }
-
-        function syncTimerDuration(hours, minutes) {
-            cancelTimerCompletionAnimation();
-            timerSelectedHours = clampTimerInput(hours, 0, 23);
-            timerSelectedMinutes = clampTimerInput(minutes, 0, 59);
-            timerTotalSeconds = timerSelectedHours * 3600 + timerSelectedMinutes * 60;
-            timerRemainingSeconds = 0;
-            timerRunning = false;
-            timerActive = false;
-        }
-
-        function toggleTimer(hours, minutes) {
-            if (timerCompletionAnimating)
-                cancelTimerCompletionAnimation();
-
-            if (timerRunning) {
-                timerRunning = false;
-                return;
-            }
-
-            if (!timerActive || timerRemainingSeconds <= 0) {
-                syncTimerDuration(hours, minutes);
-                timerRemainingSeconds = timerTotalSeconds;
-                timerActive = timerRemainingSeconds > 0;
-            }
-
-            if (timerRemainingSeconds > 0)
-                timerRunning = true;
-        }
-
-        function resetTimer() {
-            cancelTimerCompletionAnimation();
-            timerRemainingSeconds = 0;
-            timerRunning = false;
-            timerActive = false;
-        }
-
-        function startTimerCompletionAnimation() {
-            timerCompletionPulse = 0;
-            timerCompletionFlash = 0;
-            timerCompletionAnimating = true;
-        }
-
-        function cancelTimerCompletionAnimation() {
-            timerCompletionAnimating = false;
-            timerCompletionPulse = 0;
-            timerCompletionFlash = 0;
-        }
-
-        function showExpandedTimerPage() {
-            openTimerPageWhenExpanded = true;
-            showExpandedPlayer(false);
-            if (expandedPlayerLoader.item && expandedPlayerLoader.item.openTimerPage) {
-                expandedPlayerLoader.item.openTimerPage();
-                openTimerPageWhenExpanded = false;
-            }
         }
 
         function showTransientCapsule(icon, progress, customText) {
@@ -1993,23 +1834,6 @@ PanelWindow {
 
         Timer { id: autoHideTimer; interval: islandContainer.defaultAutoHideInterval; onTriggered: islandContainer.smartRestoreState() }
         Timer {
-            id: islandTimerTick
-            interval: 1000
-            repeat: true
-            running: islandContainer.timerRunning
-            onTriggered: {
-                const nextRemainingSeconds = Math.max(0, islandContainer.timerRemainingSeconds - 1);
-                if (nextRemainingSeconds <= 0) {
-                    islandContainer.startTimerCompletionAnimation();
-                    islandContainer.timerRemainingSeconds = 0;
-                    islandContainer.timerRunning = false;
-                    islandContainer.timerActive = false;
-                } else {
-                    islandContainer.timerRemainingSeconds = nextRemainingSeconds;
-                }
-            }
-        }
-        Timer {
             id: osdProgressAnimationReset
             interval: 0
             onTriggered: islandContainer.osdProgressAnimationEnabled = true
@@ -2167,7 +1991,7 @@ PanelWindow {
                 case "file_shelf":
                     return 260;
                 case "wallpaper_picker":
-                    return 218;
+                    return 200;
                 case "application_launcher":
                     return 420;
                 case "clipboard":
@@ -2675,11 +2499,6 @@ PanelWindow {
                 asynchronous: false
                 visible: active
                 onLoaded: {
-                    if (islandContainer.openTimerPageWhenExpanded
-                            && item && item.openTimerPage) {
-                        item.openTimerPage();
-                        islandContainer.openTimerPageWhenExpanded = false;
-                    }
                     root.focusExpandedPlayer();
                 }
 
@@ -2697,12 +2516,6 @@ PanelWindow {
                         spotifyFavorites: mediaController.spotifyFavorites
                         iconFontFamily: root.iconFontFamily
                         textFontFamily: root.textFontFamily
-                        timerSelectedHours: islandContainer.timerSelectedHours
-                        timerSelectedMinutes: islandContainer.timerSelectedMinutes
-                        timerTotalSeconds: islandContainer.timerTotalSeconds
-                        timerRemainingSeconds: islandContainer.timerRemainingSeconds
-                        timerRunning: islandContainer.timerRunning
-                        timerActive: islandContainer.timerActive
                         showCondition: islandContainer.expandedLayerVisible
                         onControlPressed: islandContainer.suppressCapsuleClick()
                         onBackgroundClicked: islandContainer.smartRestoreState()
@@ -2710,14 +2523,6 @@ PanelWindow {
                         onKeyboardFocusRequested: islandContainer.requestExpandedPlayerKeyboardFocus()
                         onKeyboardFocusReleased: islandContainer.releaseExpandedPlayerKeyboardFocus()
                         onPreviousRequested: mediaController.previous()
-                        onTimerToggleRequested: function(hours, minutes) {
-                            islandContainer.toggleTimer(hours, minutes);
-                        }
-                        onTimerResetRequested: islandContainer.resetTimer()
-                        onTimerDurationRequested: function(hours, minutes) {
-                            if (!islandContainer.timerActive)
-                                islandContainer.syncTimerDuration(hours, minutes);
-                        }
                     }
                 }
             }
@@ -3086,247 +2891,6 @@ PanelWindow {
             }
         }
 
-        Item {
-            id: timerBubble
-
-            property bool mounted: islandContainer.timerBubbleWanted
-            property real reveal: islandContainer.timerBubbleWanted ? 1 : 0
-            readonly property int bubbleSize: 34
-            readonly property real hiddenX: mainCapsule.x + mainCapsule.width - width * 0.62
-            readonly property real shownX: mainCapsule.x + mainCapsule.width + 8
-            readonly property real centerY: mainCapsule.y + mainCapsule.height / 2 - height / 2
-
-            width: bubbleSize
-            height: bubbleSize
-            x: hiddenX + (shownX - hiddenX) * reveal
-            y: centerY + (1 - reveal) * 10
-            z: 6
-            visible: mounted
-            opacity: reveal * root.autoHideProgress
-            scale: (0.55 + reveal * 0.45) * (0.96 + root.autoHideProgress * 0.04) * (1 + islandContainer.timerCompletionPulse * 0.12)
-            transformOrigin: Item.Center
-
-            Connections {
-                target: islandContainer
-
-                function onTimerBubbleWantedChanged() {
-                    timerBubbleShowAnimation.stop();
-                    timerBubbleHideAnimation.stop();
-
-                    if (islandContainer.timerBubbleWanted) {
-                        timerBubble.mounted = true;
-                        timerBubbleShowAnimation.restart();
-                    } else {
-                        timerBubbleHideAnimation.restart();
-                    }
-                }
-
-                function onTimerProgressChanged() {
-                    timerBubbleRing.requestPaint();
-                }
-
-                function onTimerRemainingSecondsChanged() {
-                    timerBubbleRing.requestPaint();
-                }
-
-                function onTimerTotalSecondsChanged() {
-                    timerBubbleRing.requestPaint();
-                }
-
-                function onTimerCompletionAnimatingChanged() {
-                    timerBubbleRing.requestPaint();
-                }
-
-                function onTimerCompletionFlashChanged() {
-                    timerBubbleRing.requestPaint();
-                }
-            }
-
-            NumberAnimation {
-                id: timerBubbleShowAnimation
-
-                target: timerBubble
-                property: "reveal"
-                from: timerBubble.reveal
-                to: 1
-                duration: 360
-                easing.type: Easing.OutCubic
-            }
-
-            NumberAnimation {
-                id: timerBubbleHideAnimation
-
-                target: timerBubble
-                property: "reveal"
-                from: timerBubble.reveal
-                to: 0
-                duration: 280
-                easing.type: Easing.InCubic
-                onStopped: {
-                    if (!islandContainer.timerBubbleWanted && timerBubble.reveal <= 0.001)
-                        timerBubble.mounted = false;
-                }
-            }
-
-            SequentialAnimation {
-                id: timerBubbleCompletionAnimation
-
-                running: islandContainer.timerCompletionAnimating
-
-                onStarted: {
-                    timerBubbleShowAnimation.stop();
-                    timerBubbleHideAnimation.stop();
-                    timerBubble.mounted = true;
-                    timerBubble.reveal = 1;
-                }
-
-                onStopped: {
-                    if (islandContainer.timerCompletionAnimating)
-                        islandContainer.timerCompletionAnimating = false;
-                    islandContainer.timerCompletionPulse = 0;
-                    islandContainer.timerCompletionFlash = 0;
-                    timerBubbleRing.requestPaint();
-                }
-
-                ParallelAnimation {
-                    NumberAnimation {
-                        target: islandContainer
-                        property: "timerCompletionPulse"
-                        from: 0
-                        to: 1
-                        duration: 140
-                        easing.type: Easing.OutCubic
-                    }
-
-                    NumberAnimation {
-                        target: islandContainer
-                        property: "timerCompletionFlash"
-                        from: 0
-                        to: 1
-                        duration: 140
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                ParallelAnimation {
-                    NumberAnimation {
-                        target: islandContainer
-                        property: "timerCompletionPulse"
-                        from: 1
-                        to: 0
-                        duration: 380
-                        easing.type: Easing.OutCubic
-                    }
-
-                    NumberAnimation {
-                        target: islandContainer
-                        property: "timerCompletionFlash"
-                        from: 1
-                        to: 0
-                        duration: 380
-                        easing.type: Easing.InOutQuad
-                    }
-                }
-
-                PauseAnimation {
-                    duration: 380
-                }
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 2
-                radius: width / 2
-                color: StyleTokens.black
-            }
-
-            Canvas {
-                id: timerBubbleRing
-
-                anchors.fill: parent
-                anchors.margins: 1
-
-                Component.onCompleted: requestPaint()
-                onVisibleChanged: requestPaint()
-                onWidthChanged: requestPaint()
-                onHeightChanged: requestPaint()
-
-                onPaint: {
-                    const ctx = getContext("2d");
-                    const centerX = width / 2;
-                    const centerY = height / 2;
-                    const completionActive = islandContainer.timerCompletionAnimating;
-                    const flash = Math.max(0, Math.min(1, islandContainer.timerCompletionFlash));
-                    const lineWidth = completionActive ? 3 + flash : 3;
-                    const radius = Math.min(width, height) / 2 - lineWidth / 2;
-                    const progress = Math.max(0, Math.min(1, islandContainer.timerProgress));
-                    const startAngle = -Math.PI / 2;
-                    const endAngle = startAngle - Math.PI * 2 * progress;
-
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.lineCap = "round";
-                    ctx.lineWidth = lineWidth;
-
-                    ctx.beginPath();
-                    ctx.strokeStyle = StyleTokens.cardFillActive;
-                    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-                    ctx.stroke();
-
-                    if (completionActive) {
-                        if (flash > 0) {
-                            ctx.beginPath();
-                            ctx.lineWidth = lineWidth + 1.5;
-                            ctx.strokeStyle = "rgba(255, 204, 0, " + (0.18 * flash) + ")";
-                            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-                            ctx.stroke();
-                        }
-
-                        ctx.beginPath();
-                        ctx.lineWidth = lineWidth;
-                        ctx.strokeStyle = "rgba(255, 204, 0, " + (0.72 + 0.28 * flash) + ")";
-                        ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-                        ctx.stroke();
-                    } else if (progress > 0) {
-                        ctx.beginPath();
-                        ctx.strokeStyle = StyleTokens.warning;
-                        ctx.arc(centerX, centerY, radius, startAngle, endAngle, true);
-                        ctx.stroke();
-                    }
-                }
-            }
-
-            Text {
-                anchors.centerIn: parent
-                anchors.horizontalCenterOffset: -1
-                text: "󰔛"
-                color: StyleTokens.textPrimaryBright
-                font.pixelSize: root.iconFontSize - 1
-                font.family: root.iconFontFamily
-                font.weight: Font.DemiBold
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                enabled: timerBubble.mounted && root.autoHideProgress > 0.5
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onEntered: {
-                    if (root.autoHideEnabled) {
-                        root.autoHidePointerInside = true;
-                        root.showAutoHiddenIsland();
-                    }
-                }
-                onExited: {
-                    if (root.autoHideEnabled) {
-                        root.autoHidePointerInside = false;
-                        root.scheduleAutoHide();
-                    }
-                }
-                onClicked: islandContainer.showExpandedTimerPage()
-            }
-        }
 
         ConnectivityDetailShell {
             id: wifiConnectivityDetailShell
