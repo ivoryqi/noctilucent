@@ -2961,6 +2961,7 @@ PanelWindow {
             mainWidth: mainCapsule.width
             islandShown: root.autoHideProgress
             bgOpacity: userConfig.islandBackgroundOpacity
+            cavaDotsEnabled: userConfig.mediaCavaDotsEnabled
             restingState: !root.overviewVisible
                 && (islandContainer.islandState === "normal"
                     || islandContainer.islandState === "lyrics"
