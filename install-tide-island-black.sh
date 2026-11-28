@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tide-island-black installer.
+# Noctilucent installer.
 #
 # Builds and installs this fork of Tide Island (now named Noctilucent), then offers to wire up
 # the matugen palette. Every step that changes your system asks
@@ -83,7 +83,7 @@ run() {
 
 usage() {
     cat <<'USAGE'
-tide-island-black installer
+Noctilucent installer
 
   --yes        answer yes to every step instead of asking
   --dry-run    print the commands without running them
@@ -140,7 +140,7 @@ preflight() {
     step "Checking the machine"
 
     if [[ ! -f "$SCRIPT_DIR/install.sh" || ! -f "$SCRIPT_DIR/CMakeLists.txt" ]]; then
-        die "run this from the tide-island-black checkout (install.sh and CMakeLists.txt not found)"
+        die "run this from the noctilucent checkout (install.sh and CMakeLists.txt not found)"
     fi
 
     if [[ ! -f "$SCRIPT_DIR/matugen/tide-island.json" ]]; then
