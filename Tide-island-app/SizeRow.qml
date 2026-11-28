@@ -16,15 +16,15 @@ Item {
         return isNaN(v) ? -1 : v
     }
     readonly property bool custom: stored >= 0
-    readonly property real scale: {
+    readonly property real panelPercent: {
         const v = Number(ConfigStore.value("panelScale", -1))
         return isNaN(v) || v < 0 ? 100 : Math.max(80, Math.min(130, v))
     }
-    readonly property real shown: Math.round(defaultValue * scale / 100)
+    readonly property real shown: Math.round(defaultValue * panelPercent / 100)
 
     SettingsSlider {
         anchors.fill: parent
-        label: row.title + (row.custom ? "" : (row.scale !== 100 ? "  (shared)" : "  (default)"))
+        label: row.title + (row.custom ? "" : (row.panelPercent !== 100 ? "  (shared)" : "  (default)"))
         unit: "px"
         from: Math.round(row.defaultValue * 0.7)
         to: Math.round(row.defaultValue * 1.6)
