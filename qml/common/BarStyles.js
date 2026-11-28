@@ -50,18 +50,6 @@ var styles = [
             ["textPrimaryBright", 0.4],
             ["accent", 0.3]
         ]
-    },
-    {
-        id: "dock",
-        name: "Floating Dock",
-        subtitle: "Bottom pill with workspaces and pinned apps",
-        swatches: [
-            ["accent", 1.0],
-            ["textPrimaryBright", 1.0],
-            ["textPrimaryBright", 0.6],
-            ["textMuted", 1.0],
-            ["accent", 0.4]
-        ]
     }
 ];
 
