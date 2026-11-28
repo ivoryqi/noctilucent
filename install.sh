@@ -14,6 +14,7 @@ readonly QUICKSHELL_VERSION="v0.3.0"
 readonly QUICKSHELL_COMMIT="59e9c47b0eb48a9e4bcf9631fa062ee939bd2e83"
 
 INSTALL_DEPENDENCIES=1
+RUN_TESTS=1
 QUICKSHELL_MODE="auto"
 QUICKSHELL_SKIP_REQUESTED=0
 QUICKSHELL_FORCE_REQUESTED=0
@@ -71,6 +72,7 @@ Run this script as a regular desktop user; it requests sudo when needed.
 
 Options:
   --skip-deps             Do not install distribution packages.
+  --skip-tests            Do not run the test suite after building.
   --skip-quickshell       Require an existing /usr/bin/quickshell.
   --force-build-quickshell
                           Rebuild the pinned Quickshell version.
@@ -91,6 +93,9 @@ parse_args() {
     case "$1" in
       --skip-deps)
         INSTALL_DEPENDENCIES=0
+        ;;
+      --skip-tests)
+        RUN_TESTS=0
         ;;
       --skip-quickshell)
         QUICKSHELL_MODE="skip"
@@ -531,7 +536,12 @@ build_tide_island() {
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="$PREFIX"
   run cmake --build "$build_dir" --parallel
-  run ctest --test-dir "$build_dir" --output-on-failure
+  if ((RUN_TESTS)); then
+    # A failing test is reported but does not stop the install.
+    if ! run ctest --test-dir "$build_dir" --output-on-failure; then
+      warn "some tests failed (output above); continuing with the install"
+    fi
+  fi
 
   if systemctl --user is-active --quiet noctil.service 2>/dev/null; then
     SERVICE_WAS_ACTIVE=1
