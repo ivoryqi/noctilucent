@@ -4,7 +4,6 @@ import Quickshell.Io
 import IslandBackend
 import "qml/island"
 import "qml/lockscreen"
-import "qml/styles"
 
 Scope {
     id: shellRoot
@@ -424,22 +423,6 @@ Scope {
     Component.onCompleted: {
         SystemServices.ensureUserConfigAvailable();
         SystemServices.requestScreenRecordingSnapshot();
-    }
-
-    // Bottom dock for the "dock" bar style. Hidden unless that style is selected.
-    Variants {
-        id: dockVariants
-
-        model: Quickshell.screens
-
-        DockWindow {
-            required property var modelData
-            required property int index
-
-            screen: modelData
-            workspaceId: panelVariants.instances && panelVariants.instances[index]
-                ? panelVariants.instances[index].currentMonitorWorkspaceId : 1
-        }
     }
 
     Variants {
