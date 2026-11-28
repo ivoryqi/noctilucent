@@ -1,6 +1,7 @@
 import TideIsland 1.0
 import QtQuick.Controls
 import QtQuick
+import QtQuick.Shapes
 
 PagePanel {
     id: root
@@ -52,21 +53,71 @@ PagePanel {
             width: scroller.width
             height: weatherPanel.y + weatherPanel.height + 40
 
-            Text {
+            Item {
                 id: title
-                font.family: Theme.titleFontFamily
-                text: "General"
-                color: Theme.textColor
-                font.pixelSize: 30
-                x: 60
-                y: 50
+                x: 0
+                y: 36
+                width: content.width
+                height: 150
+
+                Rectangle {
+                    id: headerIcon
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
+                    width: 56
+                    height: 56
+                    radius: 28
+                    color: Qt.alpha(Theme.textColor, 0.1)
+
+                    Item {
+                        anchors.centerIn: parent
+                        width: 24
+                        height: 24
+
+                        Shape {
+                            anchors.fill: parent
+                            preferredRendererType: Shape.CurveRenderer
+
+                            ShapePath {
+                                fillColor: "transparent"
+                                strokeColor: Theme.textColor
+                                strokeWidth: 2
+                                capStyle: ShapePath.RoundCap
+                                joinStyle: ShapePath.RoundJoin
+                                PathSvg { path: "M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6" }
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    id: headerTitle
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: headerIcon.bottom
+                    anchors.topMargin: 14
+                    text: "General"
+                    color: Theme.textColor
+                    font.family: Theme.titleFontFamily
+                    font.pixelSize: 24
+                    font.weight: Font.DemiBold
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: headerTitle.bottom
+                    anchors.topMargin: 6
+                    text: "Shape, size and behavior of the island."
+                    color: Theme.subtleTextColor
+                    font.family: Theme.textFontFamily
+                    font.pixelSize: 14
+                }
             }
 
             Text {
                 id: apperanceTitle
                 text: "Island apperance"
                 anchors.top: title.bottom
-                anchors.topMargin: 34
+                anchors.topMargin: 10
                 anchors.left: parent.left
                 anchors.leftMargin: 32
                 anchors.right: parent.right
@@ -106,6 +157,10 @@ PagePanel {
                         title: "Island Width"
                         description: "Width of island in clock mode"
                         keyName: "islandWidth"
+                        useSlider: true
+                        sliderMin: 40
+                        sliderMax: 400
+                        unit: "px"
                         fallbackText: "100"
                         numeric: true
                         width: parent.width
@@ -117,6 +172,10 @@ PagePanel {
                         title: "Island Height"
                         description: "Height of island in clock mode"
                         keyName: "islandHeight"
+                        useSlider: true
+                        sliderMin: 20
+                        sliderMax: 100
+                        unit: "px"
                         fallbackText: "38"
                         numeric: true
                         width: parent.width
@@ -128,6 +187,10 @@ PagePanel {
                         title: "Background Transparency"
                         description: "Opacity of the island background (0 = fully transparent, 100 = solid)"
                         keyName: "islandBackgroundOpacity"
+                        useSlider: true
+                        sliderMin: 0
+                        sliderMax: 100
+                        unit: "%"
                         fallbackText: "60"
                         numeric: true
                         minimumValue: 0
@@ -216,6 +279,10 @@ PagePanel {
                         title: "Reserved Top Space"
                         description: "Screen space reserved for the island (exclusive zone)"
                         keyName: "islandExclusiveZone"
+                        useSlider: true
+                        sliderMin: 0
+                        sliderMax: 120
+                        unit: "px"
                         fallbackText: "45"
                         numeric: true
                         minimumValue: 0
@@ -228,6 +295,10 @@ PagePanel {
                         title: "Top Margin"
                         description: "Distance between the island and the top of the screen"
                         keyName: "islandTopMargin"
+                        useSlider: true
+                        sliderMin: 0
+                        sliderMax: 60
+                        unit: "px"
                         fallbackText: "4"
                         numeric: true
                         minimumValue: 0
@@ -240,6 +311,10 @@ PagePanel {
                         title: "Island Position"
                         description: "X position of island"
                         keyName: "islandPositionX"
+                        useSlider: true
+                        sliderMin: 0
+                        sliderMax: 100
+                        unit: "%"
                         fallbackText: "50"
                         numeric: true
                         minimumValue: 0
@@ -342,8 +417,13 @@ PagePanel {
         property bool numeric: false
         property int minimumValue: 1
         property int maximumValue: 1000
+        property bool useSlider: false
+        property int sliderMin: 0
+        property int sliderMax: 100
+        property string unit: "px"
+        property int shownValue: Number(root.intValue(keyName, Number(fallbackText)))
 
-        height: 49
+        height: useSlider ? 84 : 49
 
         Text {
             id: rowTitle
@@ -365,8 +445,68 @@ PagePanel {
             color: Theme.subtleTextColor
         }
 
+        Text {
+            visible: row.useSlider
+            anchors.right: parent.right
+            anchors.top: parent.top
+            text: row.shownValue + " " + row.unit
+            color: Theme.subtleTextColor
+            font.family: Theme.textFontFamily
+            font.pixelSize: 14
+        }
+
+        Slider {
+            id: valueSlider
+            visible: row.useSlider
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 22
+            padding: 0
+            from: row.sliderMin
+            to: Math.max(row.sliderMax, row.shownValue)
+            stepSize: 1
+            snapMode: Slider.SnapAlways
+            value: row.shownValue
+            Accessible.name: row.title
+
+            onMoved: row.shownValue = Math.round(value)
+            onPressedChanged: {
+                if (!pressed)
+                    row.shownValue = root.saveInt(row.keyName, Math.round(value), Number(row.fallbackText),
+                                                  row.minimumValue, row.maximumValue)
+            }
+
+            background: Rectangle {
+                x: valueSlider.leftPadding
+                y: valueSlider.topPadding + (valueSlider.availableHeight - height) / 2
+                width: valueSlider.availableWidth
+                height: 8
+                radius: 4
+                color: Qt.alpha(Theme.textColor, 0.12)
+
+                Rectangle {
+                    width: Math.max(8, valueSlider.visualPosition * parent.width)
+                    height: parent.height
+                    radius: 4
+                    color: Theme.accentColor
+                }
+            }
+
+            handle: Rectangle {
+                x: valueSlider.leftPadding + valueSlider.visualPosition * (valueSlider.availableWidth - width)
+                y: valueSlider.topPadding + (valueSlider.availableHeight - height) / 2
+                width: 6
+                height: 18
+                radius: 3
+                color: StyleTokens.textPrimaryBright
+                visible: false
+            }
+        }
+
         ConfigTextField {
             id: field
+            visible: !row.useSlider
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             width: row.numeric ? 100 : 230
