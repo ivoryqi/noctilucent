@@ -101,10 +101,8 @@ qt_add_qml_module(tide-island-config-app
         ConfigToggleRow.qml
         ConfigChoiceRow.qml
         ClockSettings.qml
-        MediaSettings.qml
-        RecorderSettings.qml
-        OsdSettings.qml
-        CaptureSettings.qml
+        ToolsSettings.qml
+        NotificationSettings.qml
         RadiusRow.qml
         ScaleRow.qml
         OpacityRow.qml
