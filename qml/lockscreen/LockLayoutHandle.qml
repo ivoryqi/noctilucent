@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import IslandBackend
 
 Item {
     id: root
@@ -30,7 +31,7 @@ Item {
             id: labelText
             anchors.centerIn: parent
             text: root.label
-            color: "#ffffff"
+            color: StyleTokens.textPrimaryBright
             font.family: root.editor.textFont
             font.pixelSize: 11 * root.editor.editingUiScale
         }
