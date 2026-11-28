@@ -99,6 +99,7 @@ ApplicationWindow {
         height: window.height
 
         readonly property bool compact: width < 130
+        property string navQuery: ""
         readonly property var navItems: [
             { page: 1, label: "General", path: "M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6" },
             { page: 2, label: "Wallpaper", path: "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3 M21 15l-5-5L5 21" },
@@ -128,9 +129,80 @@ ApplicationWindow {
             }
         }
 
+        Rectangle {
+            id: navSearch
+            visible: !outline.compact
+            anchors.top: parent.top
+            anchors.topMargin: 78
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            height: 34
+            radius: 12
+            color: Qt.alpha(Theme.textColor, navSearchInput.activeFocus ? 0.09 : 0.06)
+
+            Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
+
+            Item {
+                id: searchGlyph
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                width: 14
+                height: 14
+
+                Item {
+                    width: 24
+                    height: 24
+                    scale: 14 / 24
+                    transformOrigin: Item.TopLeft
+
+                    Shape {
+                        anchors.fill: parent
+                        preferredRendererType: Shape.CurveRenderer
+
+                        ShapePath {
+                            fillColor: "transparent"
+                            strokeColor: Qt.alpha(Theme.textColor, 0.5)
+                            strokeWidth: 2
+                            capStyle: ShapePath.RoundCap
+                            joinStyle: ShapePath.RoundJoin
+                            PathSvg { path: "M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M21 21l-4.3-4.3" }
+                        }
+                    }
+                }
+            }
+
+            TextInput {
+                id: navSearchInput
+                anchors.left: searchGlyph.right
+                anchors.leftMargin: 8
+                anchors.right: parent.right
+                anchors.rightMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                color: Theme.textColor
+                selectionColor: Theme.selectedColor
+                font.family: Theme.textFontFamily
+                font.pixelSize: 13
+                clip: true
+                selectByMouse: true
+                onTextChanged: outline.navQuery = text.trim().toLowerCase()
+
+                Text {
+                    anchors.fill: parent
+                    verticalAlignment: Text.AlignVCenter
+                    visible: navSearchInput.text === ""
+                    text: "Search Settings"
+                    color: Qt.alpha(Theme.textColor, 0.4)
+                    font: navSearchInput.font
+                }
+            }
+        }
+
         Column {
             anchors.top: parent.top
-            anchors.topMargin: 90
+            anchors.topMargin: outline.compact ? 90 : 124
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.leftMargin: 10
@@ -138,7 +210,8 @@ ApplicationWindow {
             spacing: 4
 
             Repeater {
-                model: outline.navItems
+                model: outline.navItems.filter(item =>
+                    outline.navQuery === "" || item.label.toLowerCase().indexOf(outline.navQuery) >= 0)
 
                 delegate: Rectangle {
                     id: navRow
