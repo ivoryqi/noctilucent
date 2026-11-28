@@ -4,7 +4,7 @@ import QtQuick
 SettingsPage {
     id: root
     title: "Appearance"
-    subtitle: "Wallpaper, corners, fonts and type sizes."
+    subtitle: "Wallpaper, corners, panel sizes, fonts and type sizes."
     iconPath: "M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4a3.6 3.6 0 0 0 3.6-3.6C21 6.6 17 3 12 3z"
 
     SettingsSectionLabel { text: "Wallpaper" }
@@ -19,7 +19,12 @@ SettingsPage {
     SettingsCard {
         width: parent.width
 
-        RadiusPresetRow { width: parent.width }
+        RadiusRow {
+            width: parent.width
+            title: "Corner radius"
+            keyName: "cornerRadius"
+            defaultValue: 28
+        }
         SettingsDivider { width: parent.width }
         RadiusRow {
             width: parent.width
@@ -85,7 +90,125 @@ SettingsPage {
         }
         Text {
             width: parent.width
-            text: "Corner style sets one radius for every panel and the settings cards. Fine-tune a single panel below; its value wins. Reset returns it to the style. The resting island pill keeps its own radius."
+            text: "Corner radius sets one radius for every panel and the settings cards. Fine-tune a single panel below; its value wins. Reset returns it to the shared value. The resting island pill keeps its own radius."
+            color: Theme.subtleTextColor
+            wrapMode: Text.WordWrap
+            font.family: Theme.textFontFamily
+            font.pixelSize: 12
+        }
+    }
+
+    SettingsSectionLabel { text: "Panels" }
+
+    SettingsCard {
+        width: parent.width
+
+        ScaleRow {
+            width: parent.width
+            title: "Panel size"
+            keyName: "panelScale"
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Control Center width"
+            keyName: "panelWidth_controlCenter"
+            defaultValue: 420
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Music player width"
+            keyName: "panelWidth_player"
+            defaultValue: 460
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Music player height"
+            keyName: "panelHeight_player"
+            defaultValue: 150
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Launcher width"
+            keyName: "panelWidth_launcher"
+            defaultValue: 520
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Launcher height"
+            keyName: "panelHeight_launcher"
+            defaultValue: 420
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Wallpaper switcher width"
+            keyName: "panelWidth_wallpaper"
+            defaultValue: 900
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Wallpaper switcher height"
+            keyName: "panelHeight_wallpaper"
+            defaultValue: 216
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Clipboard width"
+            keyName: "panelWidth_clipboard"
+            defaultValue: 520
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Clipboard height"
+            keyName: "panelHeight_clipboard"
+            defaultValue: 350
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Calendar width"
+            keyName: "panelWidth_calendar"
+            defaultValue: 420
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Calendar height"
+            keyName: "panelHeight_calendar"
+            defaultValue: 310
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Weather width"
+            keyName: "panelWidth_weather"
+            defaultValue: 460
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Weather height"
+            keyName: "panelHeight_weather"
+            defaultValue: 340
+        }
+        SettingsDivider { width: parent.width }
+        SizeRow {
+            width: parent.width
+            title: "Bar switcher width"
+            keyName: "panelWidth_barSwitcher"
+            defaultValue: 520
+        }
+        Text {
+            width: parent.width
+            text: "Panel size scales every panel together. A single panel's value wins over it, within 70% to 160% of its built-in size. Reset returns it to the style."
             color: Theme.subtleTextColor
             wrapMode: Text.WordWrap
             font.family: Theme.textFontFamily
