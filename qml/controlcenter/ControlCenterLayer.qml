@@ -699,7 +699,8 @@ Item {
         localBrightness = clamp01(value);
         if (showCondition && !sliderIntroPending) displayedBrightness = localBrightness;
         pendingBrightness = localBrightness;
-        brightnessApplyTimer.restart();
+        // Throttle: apply every interval while dragging instead of waiting for a pause.
+        if (!brightnessApplyTimer.running) brightnessApplyTimer.start();
     }
 
     function flushVolume(force) {
@@ -719,11 +720,14 @@ Item {
         localVolume = clamp01(value);
         if (showCondition && !sliderIntroPending) displayedVolume = localVolume;
         pendingVolume = localVolume;
-        volumeApplyTimer.restart();
+        if (!volumeApplyTimer.running) volumeApplyTimer.start();
     }
 
+    // Ignore backend readbacks while the user is dragging or a change is still
+    // in flight: they carry older values and make the bar jump back.
     function syncBrightnessFromLevel(level) {
         if (level < 0) return;
+        if (brightnessCard.pressed || brightnessSetterRunning || brightnessApplyTimer.running) return;
         localBrightness = clamp01(level);
         if (showCondition && !sliderIntroPending) displayedBrightness = localBrightness;
         pendingBrightness = localBrightness;
@@ -732,6 +736,7 @@ Item {
 
     function syncVolumeFromLevel(level) {
         if (level < 0) return;
+        if (volumeCard.pressed || volumeSetterRunning || volumeApplyTimer.running) return;
         localVolume = clamp01(level);
         if (showCondition && !sliderIntroPending) displayedVolume = localVolume;
         pendingVolume = localVolume;
@@ -1252,14 +1257,14 @@ Item {
 
     Timer {
         id: brightnessApplyTimer
-        interval: 55
+        interval: 40
         repeat: false
         onTriggered: controlCenter.flushBrightness(false)
     }
 
     Timer {
         id: volumeApplyTimer
-        interval: 55
+        interval: 40
         repeat: false
         onTriggered: controlCenter.flushVolume(false)
     }
