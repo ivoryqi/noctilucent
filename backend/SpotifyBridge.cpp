@@ -24,7 +24,7 @@ void sendMessage(QWebSocket *socket, const QJsonObject &message)
 
 SpotifyBridge::SpotifyBridge(QObject *parent)
     : SpotifyBridge(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-                    + QStringLiteral("/tide-island/spotify-bridge.json"), parent)
+                    + QStringLiteral("/noctil/spotify-bridge.json"), parent)
 {
 }
 
@@ -79,7 +79,7 @@ void SpotifyBridge::reloadConfiguration()
     const QString nextToken = valid ? token : QString();
     const quint16 nextPort = valid ? quint16(port) : 0;
     const QString configurationError = !valid && file.exists()
-        ? QStringLiteral("Spotify favorites setup is invalid. Run tide-island-spotify-setup again.") : QString();
+        ? QStringLiteral("Spotify favorites setup is invalid. Run noctil-spotify-setup again.") : QString();
     if (nextToken == m_token && nextPort == m_port
             && ((valid && m_server.isListening()) || (!valid && m_error == configurationError)))
         return;
