@@ -278,6 +278,25 @@ SettingsPage {
         }
     }
 
+    SettingsSectionLabel { text: "Accent" }
+
+    SettingsCard {
+        width: parent.width
+
+        ConfigChoiceRow {
+            width: parent.width
+            title: "Accent source"
+            description: "Which palette colour the accent uses"
+            keyName: "accentSource"
+            fallbackValue: "primary"
+            options: [
+                { value: "primary", label: "Primary" },
+                { value: "soft", label: "Soft" },
+                { value: "text", label: "Text" }
+            ]
+        }
+    }
+
     SettingsSectionLabel { text: "Families" }
 
     SettingsCard {
