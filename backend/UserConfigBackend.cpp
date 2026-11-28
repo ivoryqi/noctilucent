@@ -517,6 +517,13 @@ void UserConfigBackend::loadConfig()
             if (blur.isBool())
                 sizes.insert(panel + QStringLiteral("_blur"), blur.toBool());
         }
+        // Notification popup timeout (ms) and popup switch.
+        readSize(QStringLiteral("notificationTimeout"), QStringLiteral("notify_timeout"), 1000, 30000);
+        {
+            const QJsonValue popups = configObject.value(QStringLiteral("notificationPopups"));
+            if (popups.isBool())
+                sizes.insert(QStringLiteral("notify_popups"), popups.toBool());
+        }
         // Hover-expand delay (ms) and list row gaps (px) for the launcher and clipboard.
         readSize(QStringLiteral("hoverExpandDelay"), QStringLiteral("hover"), 0, 2000);
         readSize(QStringLiteral("launcherRowSpacing"), QStringLiteral("launcher_gap"), 0, 24);
