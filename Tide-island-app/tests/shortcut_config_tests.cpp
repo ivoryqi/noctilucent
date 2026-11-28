@@ -283,7 +283,7 @@ void ShortcutConfigTests::applicationLauncherFavoritesPersistAndResolveNames()
 
     QCOMPARE(
         backend.applicationLauncherFavoritesPath(),
-        configHome.path() + QStringLiteral("/tide-island/application-launcher.json"));
+        configHome.path() + QStringLiteral("/noctil/application-launcher.json"));
     QVERIFY(readTextFile(backend.applicationLauncherFavoritesPath())
         .contains(QStringLiteral("\"favoriteIds\"")));
 
@@ -474,7 +474,7 @@ void ShortcutConfigTests::niriShortcutBindingsCanBeInstalled()
     QVERIFY(backend.niriShortcutBindingsNeedApply());
     QVERIFY(backend.applyShortcutBindings(backend.shortcutBindings()));
 
-    const QString managedConfig = readTextFile(configHome.path() + QStringLiteral("/tide-island/niri-shortcuts.kdl"));
+    const QString managedConfig = readTextFile(configHome.path() + QStringLiteral("/noctil/niri-shortcuts.kdl"));
     QVERIFY(managedConfig.contains(QStringLiteral("Super+W")));
     QVERIFY(managedConfig.contains(QStringLiteral("\"noctil\" \"toggleWallpaperPicker\"")));
     QVERIFY(managedConfig.contains(QStringLiteral("Super+N")));
@@ -484,7 +484,7 @@ void ShortcutConfigTests::niriShortcutBindingsCanBeInstalled()
     const QString installedConfig = readTextFile(niriConfig);
     QVERIFY(installedConfig.contains(QStringLiteral("include \"")
         + configHome.path()
-        + QStringLiteral("/tide-island/niri-shortcuts.kdl\"")));
+        + QStringLiteral("/noctil/niri-shortcuts.kdl\"")));
     QVERIFY(!backend.niriShortcutBindingsNeedApply());
 
     qputenv("TIDE_ISLAND_COMPOSITOR", "hyprland");
@@ -526,7 +526,7 @@ void ShortcutConfigTests::hyprlandSessionPreconfiguresNiriShortcuts()
     QVERIFY(backend.niriShortcutBindingsNeedApply());
     QVERIFY(backend.ensureNiriShortcutBindings());
 
-    const QString managedConfig = readTextFile(configHome.path() + QStringLiteral("/tide-island/niri-shortcuts.kdl"));
+    const QString managedConfig = readTextFile(configHome.path() + QStringLiteral("/noctil/niri-shortcuts.kdl"));
     QVERIFY(managedConfig.contains(QStringLiteral("Super+W")));
     QVERIFY(managedConfig.contains(QStringLiteral("\"noctil\" \"toggleWallpaperPicker\"")));
     QVERIFY(!managedConfig.contains(QStringLiteral("overview")));
@@ -585,7 +585,7 @@ void ShortcutConfigTests::niriValidationFailurePreservesManagedConfig()
         "exit 1\n",
         QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
 
-    const QString managedConfig = configHome.path() + QStringLiteral("/tide-island/niri-shortcuts.kdl");
+    const QString managedConfig = configHome.path() + QStringLiteral("/noctil/niri-shortcuts.kdl");
     const QByteArray originalManaged = "// keep this working config\nbinds {}\n";
     QVERIFY(writeTextFile(managedConfig, originalManaged));
     const QString niriConfig = configHome.path() + QStringLiteral("/niri/config.kdl");
