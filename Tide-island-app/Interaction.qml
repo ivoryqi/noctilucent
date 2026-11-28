@@ -166,6 +166,28 @@ SettingsPage {
         revision += 1
     }
 
+    SettingsSectionLabel { text: "Animation" }
+
+    SettingsCard {
+        width: parent.width
+
+        ScaleRow {
+            width: parent.width
+            title: "Animation speed"
+            keyName: "animationSpeed"
+            minimum: 50
+            maximum: 200
+        }
+        Text {
+            width: parent.width
+            text: "Speed of the island's open, close and resize motion. 100% is the built-in speed; higher is faster."
+            color: Theme.subtleTextColor
+            wrapMode: Text.WordWrap
+            font.family: Theme.textFontFamily
+            font.pixelSize: 12
+        }
+    }
+
     SettingsSectionLabel { text: "Click" }
 
     SettingsCard {
