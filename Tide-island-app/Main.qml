@@ -24,6 +24,9 @@ ApplicationWindow {
     palette.placeholderText: Theme.subtleTextColor
 
     property int currentPage: 1
+    property var pageHistory: [1]
+    property int historyPos: 0
+    property bool historyNavigating: false
 
     Behavior on color {
         ColorAnimation { duration: Theme.animationDuration }
@@ -48,6 +51,16 @@ ApplicationWindow {
         }
     }
 
+    function stepHistory(delta) {
+        const target = historyPos + delta
+        if (target < 0 || target >= pageHistory.length)
+            return
+        historyNavigating = true
+        historyPos = target
+        selectPage(pageHistory[target])
+        historyNavigating = false
+    }
+
     function selectPage(index) {
         if (index === currentPage) {
             return
@@ -60,6 +73,12 @@ ApplicationWindow {
 
         const previousPage = pageForIndex(currentPage)
         currentPage = index
+        if (!historyNavigating) {
+            const trimmed = pageHistory.slice(0, historyPos + 1)
+            trimmed.push(index)
+            pageHistory = trimmed
+            historyPos = trimmed.length - 1
+        }
 
         if (previousPage) {
             previousPage.hidePage()
@@ -373,6 +392,56 @@ ApplicationWindow {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
+
+        Row {
+            id: historyButtons
+            x: 24
+            y: 12
+            spacing: 8
+            z: 10
+
+            Repeater {
+                model: [
+                    { delta: -1, path: "M10 3L5 8l5 5" },
+                    { delta: 1, path: "M6 3l5 5-5 5" }
+                ]
+                delegate: Rectangle {
+                    required property var modelData
+                    readonly property bool enabledNav: modelData.delta < 0
+                        ? window.historyPos > 0
+                        : window.historyPos < window.pageHistory.length - 1
+                    width: 30
+                    height: 30
+                    radius: 15
+                    color: Qt.alpha(Theme.textColor, navArea.containsMouse && enabledNav ? 0.14 : 0.08)
+                    opacity: enabledNav ? 1 : 0.4
+
+                    Shape {
+                        anchors.centerIn: parent
+                        width: 16
+                        height: 16
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            fillColor: "transparent"
+                            strokeColor: Theme.textColor
+                            strokeWidth: 1.8
+                            capStyle: ShapePath.RoundCap
+                            joinStyle: ShapePath.RoundJoin
+                            PathSvg { path: modelData.path }
+                        }
+                    }
+
+                    MouseArea {
+                        id: navArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: parent.enabledNav
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: window.stepHistory(modelData.delta)
+                    }
+                }
+            }
+        }
 
         General{
             id: generalPage
