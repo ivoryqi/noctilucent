@@ -1245,11 +1245,7 @@ PanelWindow {
             }
 
             onWorkspaceActivated: function(workspaceId) {
-                if(userConfig.islandShowWorkspaceOnAutoHide){
-                    root.showAutoHiddenIsland();
-                }
-
-                islandContainer.showWorkspaceCapsule(workspaceId);
+                islandContainer.currentWs = workspaceId;
             }
         }
 
@@ -2009,20 +2005,6 @@ PanelWindow {
 
         function showTimeCapsule() {
             showRestingCapsule("normal");
-        }
-
-        function showWorkspaceCapsule(wsId) {
-            currentWs = wsId;
-            if (root.autoHideSuppressesTransientReveal) return;
-            if (islandState === "control_center" || islandState === "notification") return;
-            const animateFromSide = currentTransientOriginSide();
-            clearTransientCapsule();
-            sideTransientRestoreTimer.stop();
-            workspaceOriginSide = animateFromSide;
-            splitOriginSide = "none";
-            islandState = "long_capsule";
-            swipeTransitionProgress = 0;
-            restartAutoHideTimer();
         }
 
         Timer { id: autoHideTimer; interval: islandContainer.defaultAutoHideInterval; onTriggered: islandContainer.smartRestoreState() }
