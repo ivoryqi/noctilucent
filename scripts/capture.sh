@@ -43,7 +43,8 @@ case "${1:-}" in
         color="$(hyprpicker -n -f hex)" || exit 3
         color="$(printf '%s' "$color" | tr -d '[:space:]')"
         case "$color" in
-            \#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]) echo "$color" ;;
+            \#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]|\#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F])
+                echo "${color:0:7}" ;;
             *) exit 3 ;;
         esac
         ;;
