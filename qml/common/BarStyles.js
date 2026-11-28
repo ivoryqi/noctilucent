@@ -24,6 +24,18 @@ var styles = [
             ["textPrimaryBright", 1.0],
             ["textMuted", 1.0]
         ]
+    },
+    {
+        id: "split",
+        name: "Split Bar",
+        subtitle: "Workspaces left, clock center, status right",
+        swatches: [
+            ["accent", 1.0],
+            ["textPrimaryBright", 1.0],
+            ["textPrimaryBright", 0.6],
+            ["textMuted", 1.0],
+            ["accent", 0.4]
+        ]
     }
 ];
 
