@@ -52,8 +52,8 @@ Item {
     readonly property color cardColor: StyleTokens.overviewCard
     readonly property color cardBorderColor: StyleTokens.overviewBorder
     readonly property color workspaceColor: StyleTokens.workspaceCell
-    readonly property color workspaceHoverColor: "#ff25272c"
-    readonly property color workspaceBorderHoverColor: "#3dd9f6ff"
+    readonly property color workspaceHoverColor: StyleTokens.moduleHover
+    readonly property color workspaceBorderHoverColor: Qt.alpha(StyleTokens.accentSoft, 0.24)
     readonly property real workspaceImplicitWidth: {
         const res = monitorData && monitorData.reserved ? monitorData.reserved : [0,0,0,0]
         const sw = monitor ? monitor.width : (screen ? screen.width : 1920)
@@ -397,7 +397,7 @@ Item {
                                     }
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: hoveredDrag ? "#360d131a" : StyleTokens.workspaceOverlay
+                                        color: hoveredDrag ? Qt.alpha(StyleTokens.panel, 0.21) : StyleTokens.workspaceOverlay
                                     }
 
                                     Item {
