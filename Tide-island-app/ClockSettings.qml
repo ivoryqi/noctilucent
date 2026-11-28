@@ -35,7 +35,7 @@ SettingsPage {
             title: "Time font"
             description: "Clock and time display"
             keyName: "timeFontFamily"
-            fallbackText: "Sans Serif"
+            fallbackText: "SF Pro Display"
         }
     }
 }
