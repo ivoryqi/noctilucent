@@ -173,6 +173,48 @@ ClippingRectangle {
         }
     }
 
+    // Style "minimal": only the clock pill, faint hints where hover extras appear.
+    Rectangle {
+        visible: root.styleId === "minimal"
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 7
+        width: Math.round(parent.width * 0.3)
+        height: 15
+        radius: 7.5
+        color: StyleTokens.panel
+
+        Text {
+            anchors.centerIn: parent
+            text: "13:32"
+            color: StyleTokens.textPrimaryBright
+            font.pixelSize: 8
+            font.weight: Font.Bold
+            font.family: root.textFontFamily
+        }
+    }
+
+    Rectangle {
+        visible: root.styleId === "minimal"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: -Math.round(parent.width * 0.26)
+        y: 7
+        width: Math.round(parent.width * 0.16)
+        height: 15
+        radius: 7.5
+        color: Qt.alpha(StyleTokens.panel, 0.4)
+    }
+
+    Rectangle {
+        visible: root.styleId === "minimal"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: Math.round(parent.width * 0.26)
+        y: 7
+        width: Math.round(parent.width * 0.16)
+        height: 15
+        radius: 7.5
+        color: Qt.alpha(StyleTokens.panel, 0.4)
+    }
+
     // Screenshot of the full bar. Covers the mock-up when the file loads.
     Image {
         id: shot
