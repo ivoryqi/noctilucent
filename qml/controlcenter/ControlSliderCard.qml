@@ -76,7 +76,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: root.iconText
-                    color: root.value > 0.15 ? "#575760" : root.textSecondary
+                    color: root.value > 0.15 ? "#0b0c10" : root.textSecondary
                     font.pixelSize: 13
                     font.family: root.iconFontFamily
                 }
@@ -88,10 +88,11 @@ Rectangle {
                     : Math.max(34, Math.min(sliderTrack.width, sliderTrack.width * root.value + 1))
                 height: parent.height
                 radius: parent.radius
-                color: "#e6e6eb"
+                color: StyleTokens.accent
             }
 
             Rectangle {
+                visible: false
                 x: Math.max(0, Math.min(parent.width - width, parent.width * root.value - width / 2))
                 y: (parent.height - height) / 2
                 width: root.knobSize
