@@ -99,6 +99,29 @@ SettingsPage {
         }
     }
 
+    SettingsSectionLabel { text: "Media" }
+
+    SettingsCard {
+        width: parent.width
+
+        ConfigToggleRow {
+            width: parent.width
+            title: "Audio-reactive dots"
+            description: "Cava dots beside the island while music plays"
+            keyName: "mediaCavaDotsEnabled"
+            fallbackValue: true
+        }
+        SettingsDivider { width: parent.width }
+        Text {
+            width: parent.width
+            text: "Switch between the Tide, Music and Minimal bar styles with the bar style switcher."
+            color: Theme.subtleTextColor
+            wrapMode: Text.WordWrap
+            font.family: Theme.textFontFamily
+            font.pixelSize: 12
+        }
+    }
+
     SettingsSectionLabel { text: "Custom page" }
 
     CustomPage {
