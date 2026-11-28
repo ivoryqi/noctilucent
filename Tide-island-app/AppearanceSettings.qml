@@ -19,12 +19,7 @@ SettingsPage {
     SettingsCard {
         width: parent.width
 
-        RadiusRow {
-            width: parent.width
-            title: "All panels"
-            keyName: "cornerRadius"
-            defaultValue: 28
-        }
+        RadiusPresetRow { width: parent.width }
         SettingsDivider { width: parent.width }
         RadiusRow {
             width: parent.width
@@ -90,7 +85,7 @@ SettingsPage {
         }
         Text {
             width: parent.width
-            text: "\"All panels\" sets a shared radius. A panel's own value wins over it. Reset returns to the built-in look. The resting island is not affected by \"All panels\"."
+            text: "Corner style sets one radius for every panel and the settings cards. Fine-tune a single panel below; its value wins. Reset returns it to the style. The resting island pill keeps its own radius."
             color: Theme.subtleTextColor
             wrapMode: Text.WordWrap
             font.family: Theme.textFontFamily
