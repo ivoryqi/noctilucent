@@ -29,7 +29,7 @@ QString defaultPalettePath()
         return QString::fromLocal8Bit(configured);
 
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QLatin1String("/tide-island/palette.json");
+        + QLatin1String("/noctil/palette.json");
 }
 }
 
