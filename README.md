@@ -115,14 +115,14 @@ yay -S quickshell
 ### With the script
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ivoryqi/tide-island-black/main/bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ivoryqi/noctilucent/main/bootstrap.sh | bash
 ```
 
 That downloads the repository into a temporary directory and runs the installer from there, then
 deletes the temporary copy. Pass flags through `bash -s --`, for example a dry run first:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ivoryqi/tide-island-black/main/bootstrap.sh \
+curl -fsSL https://raw.githubusercontent.com/ivoryqi/noctilucent/main/bootstrap.sh \
   | bash -s -- --dry-run
 ```
 
@@ -133,8 +133,8 @@ stops with an error unless you pass `--yes`.
 Or clone and run it in place:
 
 ```bash
-git clone https://github.com/ivoryqi/tide-island-black.git
-cd tide-island-black
+git clone https://github.com/ivoryqi/noctilucent.git
+cd noctilucent
 bash install-tide-island-black.sh
 ```
 
@@ -160,8 +160,8 @@ yourself and run the build step directly.
 ### By hand
 
 ```bash
-git clone https://github.com/ivoryqi/tide-island-black.git
-cd tide-island-black
+git clone https://github.com/ivoryqi/noctilucent.git
+cd noctilucent
 ./install.sh --skip-deps --force
 systemctl --user enable --now noctil.service
 ```
@@ -270,7 +270,7 @@ durations stay fixed.
 ## Updating
 
 ```bash
-cd tide-island-black
+cd noctilucent
 git pull
 bash install-tide-island-black.sh
 ```
