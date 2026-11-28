@@ -2173,8 +2173,9 @@ PanelWindow {
                 case "clipboard":
                     return clipboardLoader.item && clipboardLoader.item.imgFullPreview ? 400 : 350;
                 case "weather":
-                case "calendar":
                     return 340;
+                case "calendar":
+                    return 310;
                 case "expanded":
                     return 150;
                 case "bluetooth_expanded":
