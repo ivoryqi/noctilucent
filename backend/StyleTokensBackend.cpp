@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
+#include <QJsonValue>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
@@ -31,6 +32,29 @@ QString defaultPalettePath()
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
         + QLatin1String("/noctil/palette.json");
 }
+
+// Optional accent source ("primary" by default, "soft" or "text"), read from the
+// user config next to the palette. Only changes which palette tokens the accent
+// roles map to; it adds no colours of its own.
+QString userConfigPath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QLatin1String("/noctil/userconfig.json");
+}
+
+QString g_accentSource = QStringLiteral("primary");
+
+QString readAccentSource()
+{
+    QFile file(userConfigPath());
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return QStringLiteral("primary");
+
+    const QString value = QJsonDocument::fromJson(file.readAll()).object().value(QLatin1String("accentSource")).toString();
+    return value == QLatin1String("soft") || value == QLatin1String("text") ? value : QStringLiteral("primary");
+}
+
+constexpr const char *kAccentHex = "#78a3f2";
 }
 
 #define STYLE_COLOR(name, value) \
@@ -64,6 +88,7 @@ StyleTokensBackend::StyleTokensBackend(QObject *parent)
     });
 
     reloadPalette();
+    ensureWatched();
 }
 
 STYLE_GLOBAL_COLOR(transparent, Qt::transparent)
@@ -93,9 +118,30 @@ STYLE_COLOR(textTertiary, "#6f6d74")
 STYLE_COLOR(textDisabled, "#5c5a61")
 STYLE_COLOR(textSubtle, "#7a787f")
 STYLE_COLOR(textDim, "#a5a3aa")
-STYLE_COLOR(accent, "#78a3f2")
-STYLE_COLOR(accentPressed, "#5b86d8")
-STYLE_COLOR(accentSoft, "#a9c0f7")
+QColor StyleTokensBackend::accent() const
+{
+    if (g_accentSource == QLatin1String("soft"))
+        return accentSoft();
+    if (g_accentSource == QLatin1String("text"))
+        return textPrimary();
+    return token("accent", hex(kAccentHex));
+}
+
+QColor StyleTokensBackend::accentPressed() const
+{
+    if (g_accentSource == QLatin1String("soft"))
+        return token("accent", hex(kAccentHex));
+    if (g_accentSource == QLatin1String("text"))
+        return textSecondary();
+    return token("accentPressed", hex("#5b86d8"));
+}
+
+QColor StyleTokensBackend::accentSoft() const
+{
+    if (g_accentSource == QLatin1String("text"))
+        return textPrimaryBright();
+    return token("accentSoft", hex("#a9c0f7"));
+}
 STYLE_COLOR(success, "#34c759")
 STYLE_COLOR(warning, "#ffcc00")
 STYLE_COLOR(danger, "#ff3b30")
@@ -149,7 +195,11 @@ void StyleTokensBackend::reloadPalette()
         }
     }
 
-    if (parsed == m_overrides)
+    const QString accentSource = readAccentSource();
+    const bool accentSourceChanged = accentSource != g_accentSource;
+    g_accentSource = accentSource;
+
+    if (parsed == m_overrides && !accentSourceChanged)
         return;
 
     m_overrides = parsed;
@@ -158,11 +208,12 @@ void StyleTokensBackend::reloadPalette()
 
 void StyleTokensBackend::ensureWatched()
 {
-    if (!QFileInfo::exists(m_path))
-        return;
-
-    if (!m_watcher->files().contains(m_path))
+    if (QFileInfo::exists(m_path) && !m_watcher->files().contains(m_path))
         m_watcher->addPath(m_path);
+
+    const QString configPath = userConfigPath();
+    if (QFileInfo::exists(configPath) && !m_watcher->files().contains(configPath))
+        m_watcher->addPath(configPath);
 }
 
 QColor StyleTokensBackend::token(const char *name, const QColor &fallback) const
