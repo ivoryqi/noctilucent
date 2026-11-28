@@ -294,7 +294,7 @@ Item {
                                 width: 60
                                 height: 60
                                 radius: 10
-                                color: "#2c2c2e"
+                                color: StyleTokens.cardFillActive
                                 antialiasing: true
 
                                 Image {
@@ -314,7 +314,7 @@ Item {
 
                                 Text {
                                     text: currentTrack
-                                    color: "white"
+                                    color: StyleTokens.textPrimaryBright
                                     font.pixelSize: userConfig.bodyFontSize
                                     font.family: textFontFamily
                                     font.weight: Font.DemiBold
@@ -325,7 +325,7 @@ Item {
 
                                 Text {
                                     text: currentArtist
-                                    color: "#8e8e93"
+                                    color: StyleTokens.textMuted
                                     font.pixelSize: userConfig.bodyFontSize - 2
                                     font.family: textFontFamily
                                     font.weight: Font.Medium
@@ -386,7 +386,7 @@ Item {
                             id: timeL
                             anchors.left: parent.left
                             text: timePlayed
-                            color: "#8e8e93"
+                            color: StyleTokens.textMuted
                             font.pixelSize: userConfig.bodyFontSize - 4
                             font.family: textFontFamily
                             font.weight: Font.Medium
@@ -399,12 +399,12 @@ Item {
                             anchors.margins: 12
                             height: 6
                             radius: 3
-                            color: "#333333"
+                            color: StyleTokens.cardFillActive
 
                             Rectangle {
                                 height: parent.height
                                 radius: 3
-                                color: "white"
+                                color: StyleTokens.textPrimaryBright
                                 width: parent.width * trackProgress
 
                                 Behavior on width {
@@ -420,7 +420,7 @@ Item {
                             id: timeR
                             anchors.right: parent.right
                             text: timeTotal
-                            color: "#8e8e93"
+                            color: StyleTokens.textMuted
                             font.pixelSize: userConfig.bodyFontSize - 4
                             font.family: textFontFamily
                             font.weight: Font.Medium
@@ -487,7 +487,7 @@ Item {
 
                                 Canvas {
                                     anchors.fill: parent
-                                    property color fillColor: prevArea.pressed ? "#888" : "white"
+                                    property color fillColor: prevArea.pressed ? StyleTokens.textMuted : "white"
 
                                     onFillColorChanged: requestPaint()
                                     onPaint: {
@@ -538,14 +538,14 @@ Item {
                                     spacing: 6
                                     visible: activePlayer && activePlayer.playbackState === MprisPlaybackState.Playing
 
-                                    Rectangle { width: 6; height: 24; radius: 1; color: playArea.pressed ? "#888" : "white" }
-                                    Rectangle { width: 6; height: 24; radius: 1; color: playArea.pressed ? "#888" : "white" }
+                                    Rectangle { width: 6; height: 24; radius: 1; color: playArea.pressed ? StyleTokens.textMuted : "white" }
+                                    Rectangle { width: 6; height: 24; radius: 1; color: playArea.pressed ? StyleTokens.textMuted : "white" }
                                 }
 
                                 Canvas {
                                     anchors.fill: parent
                                     visible: !activePlayer || activePlayer.playbackState !== MprisPlaybackState.Playing
-                                    property color fillColor: playArea.pressed ? "#888" : "white"
+                                    property color fillColor: playArea.pressed ? StyleTokens.textMuted : "white"
 
                                     onFillColorChanged: requestPaint()
                                     onPaint: {
@@ -589,7 +589,7 @@ Item {
 
                                 Canvas {
                                     anchors.fill: parent
-                                    property color fillColor: nextArea.pressed ? "#888" : "white"
+                                    property color fillColor: nextArea.pressed ? StyleTokens.textMuted : "white"
 
                                     onFillColorChanged: requestPaint()
                                     onPaint: {
@@ -783,13 +783,13 @@ Item {
                         ctx.lineWidth = lineWidth;
 
                         ctx.beginPath();
-                        ctx.strokeStyle = "#2b2e35";
+                        ctx.strokeStyle = StyleTokens.cardFillActive;
                         ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
                         ctx.stroke();
 
                         if (progress > 0) {
                             ctx.beginPath();
-                            ctx.strokeStyle = "#ff9f0a";
+                            ctx.strokeStyle = StyleTokens.warning;
                             ctx.arc(centerX, centerY, radius, startAngle, endAngle, true);
                             ctx.stroke();
                         }
@@ -799,7 +799,7 @@ Item {
                 Text {
                     anchors.centerIn: progressRing
                     text: timerRoot.timeText
-                    color: "#ffffff"
+                    color: StyleTokens.textPrimaryBright
                     font.pixelSize: timerRoot.displaySeconds >= 3600 ? timerRoot.userConfig.bodyFontSize + 2 : timerRoot.userConfig.bodyFontSize + 8
                     font.family: timerRoot.textFontFamily
                     font.weight: Font.DemiBold
@@ -933,7 +933,7 @@ Item {
                 radius: 9
                 color: StyleTokens.transparent
                 border.width: 1
-                border.color: input.activeFocus ? "#ff9f0a" : "#2b2e35"
+                border.color: input.activeFocus ? StyleTokens.warning : StyleTokens.cardFillActive
             }
 
             MouseArea {
@@ -963,9 +963,9 @@ Item {
 
                     width: 42
                     property bool sanitizing: false
-                    color: "#f5f5f7"
-                    selectionColor: "#ff9f0a"
-                    selectedTextColor: "#111111"
+                    color: StyleTokens.textPrimary
+                    selectionColor: StyleTokens.warning
+                    selectedTextColor: StyleTokens.panel
                     font.pixelSize: UserConfig.bodyFontSize + 2
                     font.family: inputRoot.textFontFamily
                     font.weight: Font.DemiBold
@@ -995,7 +995,7 @@ Item {
 
                 Text {
                     text: inputRoot.label
-                    color: "#9b9da4"
+                    color: StyleTokens.textMuted
                     font.pixelSize: UserConfig.bodyFontSize - 3
                     font.family: inputRoot.textFontFamily
                     font.weight: Font.Medium
@@ -1039,17 +1039,17 @@ Item {
                 anchors.margins: 1
                 radius: 9
                 color: buttonRoot.accent
-                    ? (buttonArea.pressed ? "#d98500" : "#ff9f0a")
+                    ? (buttonArea.pressed ? "#d98500" : StyleTokens.warning)
                     : StyleTokens.transparent
                 border.width: 1
-                border.color: buttonRoot.accent ? "#ff9f0a" : "#2b2e35"
+                border.color: buttonRoot.accent ? StyleTokens.warning : StyleTokens.cardFillActive
             }
         }
 
         Text {
             anchors.centerIn: parent
             text: buttonRoot.label
-            color: buttonRoot.accent ? "#111111" : "#f5f5f7"
+            color: buttonRoot.accent ? StyleTokens.panel : StyleTokens.textPrimary
             font.pixelSize: UserConfig.bodyFontSize - 2
             font.family: buttonRoot.textFontFamily
             font.weight: Font.DemiBold
