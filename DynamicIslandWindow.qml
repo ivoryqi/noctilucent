@@ -98,8 +98,8 @@ PanelWindow {
 
         InsetBlurRegion {
             surface: mainCapsule
-            active: mainCapsule.opacity > 0.01 && root.userConfig.islandBackgroundOpacity > 0
-                && root.userConfig.islandBackgroundOpacity < 100
+            active: mainCapsule.opacity > 0.01 && mainCapsule.backgroundOpacityPercent > 0
+                && mainCapsule.backgroundOpacityPercent < 100
             surfaceRadius: mainCapsule.radius
         }
         InsetBlurRegion {
@@ -2020,7 +2020,32 @@ PanelWindow {
         Rectangle {
             id: mainCapsule
             z: 5
-            property int morphDuration: 280
+            // Shared animation speed in percent (Motion > Animation speed). Unset keeps 280 ms.
+            property int morphDuration: {
+                const speed = userConfig.panelSizes.speed;
+                return speed === undefined ? 280 : Math.round(280 * 100 / Math.max(50, Math.min(200, speed)));
+            }
+            // Background opacity for the current panel; unset falls back to General > Background Transparency.
+            readonly property real backgroundOpacityPercent: {
+                let key = "";
+                switch (islandContainer.islandState) {
+                case "control_center":
+                case "notification_center": key = "controlCenter"; break;
+                case "wallpaper_picker":
+                case "bar_switcher":
+                case "file_shelf": key = "wallpaper"; break;
+                case "application_launcher": key = "launcher"; break;
+                case "clipboard": key = "clipboard"; break;
+                case "calendar": key = "calendar"; break;
+                case "weather": key = "weather"; break;
+                case "expanded":
+                case "bluetooth_expanded": key = "player"; break;
+                case "notification": key = islandContainer.notificationExpanded ? "notification" : ""; break;
+                default: break;
+                }
+                const own = key.length > 0 ? userConfig.panelSizes[key + "_o"] : undefined;
+                return own !== undefined ? own : userConfig.islandBackgroundOpacity;
+            }
             readonly property bool notificationHistorySurface: islandContainer.islandState === "notification_center"
             property real outlineWidth: 1
             property color outlineColor: root.overviewContentVisible
@@ -2185,7 +2210,7 @@ PanelWindow {
             color: root.overviewContentVisible
                 ? root.overviewCapsuleColor
                 : Qt.rgba(StyleTokens.panel.r, StyleTokens.panel.g, StyleTokens.panel.b,
-                    userConfig.islandBackgroundOpacity / 100.0)
+                    mainCapsule.backgroundOpacityPercent / 100.0)
             y: userConfig.islandTopMargin
                 - (1 - root.autoHideProgress) * (targetHeight + userConfig.islandTopMargin + 8)
             x: parent ? parent.width * userConfig.islandPositionX / 100 - width / 2 : 0
