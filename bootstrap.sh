@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Bootstrap for tide-island-black.
+# Bootstrap for Noctilucent (repo: noctilucent, formerly tide-island-black).
 #
-#   curl -fsSL https://raw.githubusercontent.com/ivoryqi/tide-island-black/main/bootstrap.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/ivoryqi/noctilucent/main/bootstrap.sh | bash
 #
 # Downloads the repository into a temporary directory and runs its installer
 # there. Arguments are passed through, so this works too:
@@ -12,7 +12,7 @@
 
 set -euo pipefail
 
-readonly REPO_SLUG="ivoryqi/tide-island-black"
+readonly REPO_SLUG="ivoryqi/noctilucent"
 readonly BRANCH="main"
 readonly ARCHIVE_URL="https://github.com/${REPO_SLUG}/archive/refs/heads/${BRANCH}.tar.gz"
 readonly INSTALLER="install-tide-island-black.sh"
