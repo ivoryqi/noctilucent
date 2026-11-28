@@ -2,8 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import IslandBackend
 
-// Recorder panel: start/stop, pause, live timer, the current options and the
-// latest recordings. State lives in RecorderService (shell.qml); this layer
+// Recorder panel: start/stop, pause, live timer, the current options. State lives in RecorderService (shell.qml); this layer
 // only shows it.
 FocusScope {
     id: root
@@ -226,96 +225,6 @@ FocusScope {
             color: StyleTokens.danger
             font.family: root.textFontFamily
             font.pixelSize: 12
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 1
-            color: Qt.alpha(StyleTokens.textPrimary, 0.08)
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-
-            Text {
-                Layout.fillWidth: true
-                text: "Recent recordings"
-                color: StyleTokens.textMuted
-                font.family: root.textFontFamily
-                font.pixelSize: 12
-                font.weight: Font.DemiBold
-            }
-
-            Text {
-                text: "Open folder"
-                color: folderArea.containsMouse ? StyleTokens.accent : StyleTokens.textDim
-                font.family: root.textFontFamily
-                font.pixelSize: 12
-
-                MouseArea {
-                    id: folderArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: if (root.recorder) root.recorder.openPath(root.recorder.folder)
-                }
-            }
-        }
-
-        Text {
-            Layout.fillWidth: true
-            visible: !root.recorder || root.recorder.recent.length === 0
-            text: "Nothing recorded in " + (root.recorder ? root.recorder.folder : "")
-            elide: Text.ElideMiddle
-            color: StyleTokens.textDim
-            font.family: root.textFontFamily
-            font.pixelSize: 12
-        }
-
-        Repeater {
-            model: root.recorder ? root.recorder.recent : []
-
-            delegate: Rectangle {
-                id: item
-                required property var modelData
-                Layout.fillWidth: true
-                Layout.preferredHeight: 34
-                radius: 12
-                color: itemArea.containsMouse ? Qt.alpha(StyleTokens.textPrimary, 0.08) : StyleTokens.transparent
-
-                Behavior on color { ColorAnimation { duration: 100 } }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 10
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: item.modelData.name
-                        elide: Text.ElideMiddle
-                        color: StyleTokens.textPrimary
-                        font.family: root.textFontFamily
-                        font.pixelSize: 13
-                    }
-
-                    Text {
-                        text: item.modelData.sizeMb + " MB  \u00b7  " + item.modelData.when
-                        color: StyleTokens.textDim
-                        font.family: root.textFontFamily
-                        font.pixelSize: 11
-                    }
-                }
-
-                MouseArea {
-                    id: itemArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: if (root.recorder) root.recorder.openPath(item.modelData.path)
-                }
-            }
         }
 
         Item { Layout.fillHeight: true }
