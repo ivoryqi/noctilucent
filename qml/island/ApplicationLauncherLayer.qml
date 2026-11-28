@@ -26,9 +26,9 @@ FocusScope {
     property string favoriteDragSourceId: ""
     property int favoriteDragSourceIndex: -1
     property int favoriteDragTargetIndex: -1
-    property real favoriteDragStartContentX: 0
-    property real favoriteDragTranslationX: 0
-    property real favoriteDragPointerX: 0
+    property real favoriteDragStartContentY: 0
+    property real favoriteDragTranslationY: 0
+    property real favoriteDragPointerY: 0
     property string suppressedLaunchId: ""
 
     readonly property int visibleApplicationCount: filteredApplications.length
@@ -86,18 +86,18 @@ FocusScope {
         root.favoriteDragSourceId = String(entry.id);
         root.favoriteDragSourceIndex = index;
         root.favoriteDragTargetIndex = index;
-        root.favoriteDragStartContentX = appGrid.contentX;
-        root.favoriteDragTranslationX = 0;
-        root.favoriteDragPointerX = 0;
+        root.favoriteDragStartContentY = appGrid.contentY;
+        root.favoriteDragTranslationY = 0;
+        root.favoriteDragPointerY = 0;
         root.suppressedLaunchId = root.favoriteDragSourceId;
     }
 
-    function updateFavoriteDrag(translationX, pointerX) {
+    function updateFavoriteDrag(translationY, pointerY) {
         if (!root.favoriteDragActive)
             return;
 
-        root.favoriteDragTranslationX = translationX;
-        root.favoriteDragPointerX = pointerX;
+        root.favoriteDragTranslationY = translationY;
+        root.favoriteDragPointerY = pointerY;
         root.refreshFavoriteDragTarget();
     }
 
@@ -109,9 +109,9 @@ FocusScope {
         if (favoriteCount <= 0)
             return;
 
-        const contentDelta = appGrid.contentX - root.favoriteDragStartContentX;
+        const contentDelta = appGrid.contentY - root.favoriteDragStartContentY;
         const columnDelta = Math.round(
-            (root.favoriteDragTranslationX + contentDelta) / appGrid.cellWidth);
+            (root.favoriteDragTranslationY + contentDelta) / appGrid.cellHeight);
         root.favoriteDragTargetIndex = Math.max(0, Math.min(
             favoriteCount - 1, root.favoriteDragSourceIndex + columnDelta));
     }
@@ -123,12 +123,12 @@ FocusScope {
         if (root.favoriteDragSourceIndex < root.favoriteDragTargetIndex
                 && index > root.favoriteDragSourceIndex
                 && index <= root.favoriteDragTargetIndex)
-            return -appGrid.cellWidth;
+            return -appGrid.cellHeight;
 
         if (root.favoriteDragSourceIndex > root.favoriteDragTargetIndex
                 && index >= root.favoriteDragTargetIndex
                 && index < root.favoriteDragSourceIndex)
-            return appGrid.cellWidth;
+            return appGrid.cellHeight;
 
         return 0;
     }
@@ -136,8 +136,8 @@ FocusScope {
     function favoriteDragVisualOffset() {
         if (!root.favoriteDragActive)
             return 0;
-        return root.favoriteDragTranslationX
-            + appGrid.contentX - root.favoriteDragStartContentX;
+        return root.favoriteDragTranslationY
+            + appGrid.contentY - root.favoriteDragStartContentY;
     }
 
     function finishFavoriteDrag() {
@@ -333,7 +333,7 @@ FocusScope {
             return;
         appGrid.currentIndex = root.selectedIndex;
         if (root.selectedIndex >= 0)
-            appGrid.positionViewAtIndex(root.selectedIndex, GridView.Beginning);
+            appGrid.positionViewAtIndex(root.selectedIndex, ListView.Beginning);
     }
 
     function grabKeyboardFocus() {
@@ -348,7 +348,7 @@ FocusScope {
 
         root.selectedIndex = (root.selectedIndex + offset + count) % count;
         appGrid.currentIndex = root.selectedIndex;
-        appGrid.positionViewAtIndex(root.selectedIndex, GridView.Contain);
+        appGrid.positionViewAtIndex(root.selectedIndex, ListView.Contain);
     }
 
     function launchApplication(entry) {
@@ -449,18 +449,18 @@ FocusScope {
 
         onTriggered: {
             const edgeSize = 48;
-            const minimumContentX = appGrid.originX;
-            const maximumContentX = minimumContentX
-                + Math.max(0, appGrid.contentWidth - appGrid.width);
-            let nextContentX = appGrid.contentX;
+            const minimumContentY = appGrid.originY;
+            const maximumContentY = minimumContentY
+                + Math.max(0, appGrid.contentHeight - appGrid.height);
+            let nextContentY = appGrid.contentY;
 
-            if (root.favoriteDragPointerX < edgeSize)
-                nextContentX = Math.max(minimumContentX, nextContentX - 10);
-            else if (root.favoriteDragPointerX > appGrid.width - edgeSize)
-                nextContentX = Math.min(maximumContentX, nextContentX + 10);
+            if (root.favoriteDragPointerY < edgeSize)
+                nextContentY = Math.max(minimumContentY, nextContentY - 10);
+            else if (root.favoriteDragPointerY > appGrid.height - edgeSize)
+                nextContentY = Math.min(maximumContentY, nextContentY + 10);
 
-            if (nextContentX !== appGrid.contentX) {
-                appGrid.contentX = nextContentX;
+            if (nextContentY !== appGrid.contentY) {
+                appGrid.contentY = nextContentY;
                 root.refreshFavoriteDragTarget();
             }
         }
@@ -477,138 +477,143 @@ FocusScope {
 
     Column {
         anchors.fill: parent
-        anchors.topMargin: 15
+        anchors.topMargin: 16
         anchors.bottomMargin: 12
-        anchors.leftMargin: 22
-        anchors.rightMargin: 22
-        spacing: 10
+        anchors.leftMargin: 14
+        anchors.rightMargin: 14
+        spacing: 8
 
-        Item {
+        // Search row (same surface as the clipboard search field).
+        Rectangle {
+            id: searchField
             width: parent.width
-            height: 46
+            height: 40
+            radius: 12
+            color: Qt.alpha(StyleTokens.textPrimary, searchInput.activeFocus ? 0.09 : 0.06)
+            border.width: searchInput.activeFocus ? 1 : 0
+            border.color: Qt.alpha(StyleTokens.textPrimary, 0.16)
 
-            Rectangle {
-                id: searchField
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.min(650, parent.width - 120)
-                height: parent.height
-                radius: 17
-                color: searchInput.activeFocus ? StyleTokens.module : StyleTokens.panel
-                border.width: 1
-                border.color: searchInput.activeFocus ? StyleTokens.inputBorder : StyleTokens.cardFillActive
+            Behavior on color { ColorAnimation { duration: 140 } }
+            Behavior on border.color { ColorAnimation { duration: 140 } }
 
-                Behavior on color { ColorAnimation { duration: 140 } }
-                Behavior on border.color { ColorAnimation { duration: 140 } }
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.verticalCenter: parent.verticalCenter
+                text: "\uf002"
+                color: Qt.alpha(StyleTokens.textPrimary, searchInput.activeFocus ? 0.65 : 0.38)
+                font.family: root.iconFontFamily
+                font.pixelSize: 14
+            }
+
+            TextInput {
+                id: searchInput
+                anchors.left: parent.left
+                anchors.leftMargin: 40
+                anchors.right: parent.right
+                anchors.rightMargin: root.query === "" ? 14 : 40
+                anchors.verticalCenter: parent.verticalCenter
+                color: StyleTokens.textPrimaryBright
+                selectionColor: StyleTokens.accent
+                selectedTextColor: StyleTokens.textPrimaryBright
+                font.family: root.textFontFamily
+                font.pixelSize: 14
+                clip: true
+                selectByMouse: true
+                text: ""
 
                 Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "\uf002"
-                    color: searchInput.activeFocus ? StyleTokens.textSecondary : StyleTokens.textMuted
-                    font.family: root.iconFontFamily
-                    font.pixelSize: 15
-                }
-
-                TextInput {
-                    id: searchInput
-                    anchors.left: parent.left
-                    anchors.leftMargin: 45
-                    anchors.right: parent.right
-                    anchors.rightMargin: root.query === "" ? 16 : 42
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: StyleTokens.textPrimary
-                    selectionColor: StyleTokens.accent
-                    selectedTextColor: StyleTokens.textPrimaryBright
-                    font.family: root.textFontFamily
-                    font.pixelSize: 15
-                    clip: true
-                    selectByMouse: true
-                    text: ""
-
-                    onTextChanged: {
-                        if (root.query !== text)
-                            root.query = text;
-                        root.rebuildApplications();
-                    }
-
-                    Keys.onPressed: event => {
-                        if (event.key === Qt.Key_Escape) {
-                            root.closeRequested();
-                            event.accepted = true;
-                        } else if (root.launchFavoriteShortcut(event)) {
-                            event.accepted = true;
-                        } else if (event.key === Qt.Key_Right && text === "") {
-                            root.moveSelection(1);
-                            event.accepted = true;
-                        } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab) {
-                            root.moveSelection(1);
-                            event.accepted = true;
-                        } else if (event.key === Qt.Key_Left && text === "") {
-                            root.moveSelection(-1);
-                            event.accepted = true;
-                        } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab) {
-                            root.moveSelection(-1);
-                            event.accepted = true;
-                        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                            root.launchSelected();
-                            event.accepted = true;
-                        }
-                    }
-                }
-
-                Rectangle {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 11
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: root.query !== ""
-                    width: 24
-                    height: 24
-                    radius: 12
-                    color: clearSearchArea.containsMouse ? StyleTokens.cardFillActive : StyleTokens.moduleHover
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "\uf00d"
-                        color: StyleTokens.textMuted
-                        font.family: root.iconFontFamily
-                        font.pixelSize: 10
-                    }
-
-                    MouseArea {
-                        id: clearSearchArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            searchInput.text = "";
-                            searchInput.forceActiveFocus();
-                        }
-                    }
-                }
-
-                MouseArea {
                     anchors.fill: parent
-                    z: -1
-                    onClicked: searchInput.forceActiveFocus()
+                    verticalAlignment: Text.AlignVCenter
+                    visible: searchInput.text === ""
+                    text: "Search..."
+                    color: Qt.alpha(StyleTokens.textPrimary, 0.38)
+                    font: searchInput.font
+                }
+
+                onTextChanged: {
+                    if (root.query !== text)
+                        root.query = text;
+                    root.rebuildApplications();
+                }
+
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Escape) {
+                        root.closeRequested();
+                        event.accepted = true;
+                    } else if (root.launchFavoriteShortcut(event)) {
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab) {
+                        root.moveSelection(1);
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab) {
+                        root.moveSelection(-1);
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        root.launchSelected();
+                        event.accepted = true;
+                    }
                 }
             }
 
+            Rectangle {
+                anchors.right: parent.right
+                anchors.rightMargin: 9
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.query !== ""
+                width: 22
+                height: 22
+                radius: 11
+                color: clearSearchArea.containsMouse
+                    ? Qt.alpha(StyleTokens.textPrimary, 0.12) : "transparent"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "\uf00d"
+                    color: StyleTokens.textMuted
+                    font.family: root.iconFontFamily
+                    font.pixelSize: 10
+                }
+
+                MouseArea {
+                    id: clearSearchArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        searchInput.text = "";
+                        searchInput.forceActiveFocus();
+                    }
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                z: -1
+                onClicked: searchInput.forceActiveFocus()
+            }
         }
 
-        GridView {
+        Rectangle {
+            width: parent.width
+            height: 1
+            color: Qt.alpha(StyleTokens.textPrimary, 0.08)
+        }
+
+        ListView {
             id: appGrid
             width: parent.width
             height: parent.height - y
             model: root.filteredApplications
-            cellWidth: 126
-            cellHeight: height
-            flow: GridView.FlowTopToBottom
+            spacing: 2
             clip: true
             interactive: !root.favoriteDragActive
             boundsBehavior: Flickable.StopAtBounds
             flickDeceleration: 1800
             keyNavigationEnabled: false
+
+            // Row height plus spacing, used by the favorite drag-to-reorder maths.
+            readonly property real cellHeight: 58
 
             delegate: Item {
                 id: appDelegate
@@ -620,38 +625,41 @@ FocusScope {
                 readonly property bool favorite: root.isFavorite(entry)
                 readonly property int favoriteNumber: root.favoriteShortcutNumber(entry)
                 readonly property bool favoriteDraggable: root.canDragFavorite(entry, index)
+                readonly property string subtitle: String(entry.genericName || entry.comment || "")
 
-                width: appGrid.cellWidth
-                height: appGrid.cellHeight
+                width: appGrid.width
+                height: 56
                 z: root.favoriteDragActive
                     && root.favoriteDragSourceId === String(entry.id) ? 10 : 0
 
-                Item {
+                Rectangle {
                     id: appCard
-
                     z: 2
-                    anchors.centerIn: parent
-                    anchors.verticalCenterOffset: 8
-                    width: parent.width - 10
-                    height: 124
-                    scale: favoriteDrag.active ? 1.07
-                        : appArea.pressed ? 0.95
-                        : (appDelegate.selected || appArea.containsMouse ? 1.035 : 1)
+                    anchors.fill: parent
+                    radius: 12
+                    scale: favoriteDrag.active ? 1.03 : (appArea.pressed ? 0.985 : 1)
+                    color: appDelegate.selected
+                        ? Qt.alpha(StyleTokens.textPrimary, 0.11)
+                        : (appArea.containsMouse
+                            ? Qt.alpha(StyleTokens.textPrimary, 0.06) : "transparent")
+                    border.width: appDelegate.selected ? 1 : 0
+                    border.color: Qt.alpha(StyleTokens.textPrimary, 0.12)
 
+                    Behavior on color { ColorAnimation { duration: 110 } }
                     Behavior on scale {
                         NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
                     }
 
                     transform: [
                         Translate {
-                            x: root.favoriteDragActive
+                            y: root.favoriteDragActive
                                 && root.favoriteDragSourceId === String(appDelegate.entry.id)
                                 ? root.favoriteDragVisualOffset() : 0
                         },
                         Translate {
-                            x: root.favoriteShiftForIndex(appDelegate.index)
+                            y: root.favoriteShiftForIndex(appDelegate.index)
 
-                            Behavior on x {
+                            Behavior on y {
                                 NumberAnimation {
                                     duration: 150
                                     easing.type: Easing.OutCubic
@@ -660,18 +668,35 @@ FocusScope {
                         }
                     ]
 
-                    Item {
+                    // Left accent bar on the selected row.
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 3
+                        height: 22
+                        radius: 1.5
+                        color: StyleTokens.accent
+                        opacity: appDelegate.selected ? 1 : 0
+
+                        Behavior on opacity { NumberAnimation { duration: 110 } }
+                    }
+
+                    Rectangle {
                         id: iconArea
-                        anchors.top: parent.top
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: 76
-                        height: 76
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 40
+                        height: 40
+                        radius: 10
+                        color: Qt.alpha(StyleTokens.textPrimary, 0.07)
 
                         IconImage {
                             id: appIcon
                             anchors.centerIn: parent
-                            width: 64
-                            height: 64
+                            width: 28
+                            height: 28
                             source: Quickshell.iconPath(appDelegate.entry.icon, true)
                             asynchronous: true
                             mipmap: true
@@ -679,51 +704,68 @@ FocusScope {
 
                         Text {
                             anchors.centerIn: parent
-                            z: 100
                             visible: appIcon.source.toString() === ""
                             text: String(appDelegate.entry.name).charAt(0).toLocaleUpperCase()
                             color: StyleTokens.textPrimaryBright
                             font.family: root.textFontFamily
-                            font.pixelSize: 24
+                            font.pixelSize: 18
+                            font.weight: Font.DemiBold
+                        }
+                    }
+
+                    Column {
+                        anchors.left: iconArea.right
+                        anchors.leftMargin: 12
+                        anchors.right: rightInfo.left
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
+
+                        Text {
+                            width: parent.width
+                            text: appDelegate.entry.name
+                            color: appDelegate.selected
+                                ? StyleTokens.textPrimaryBright : StyleTokens.textPrimary
+                            elide: Text.ElideRight
+                            font.family: root.textFontFamily
+                            font.pixelSize: 14
                             font.weight: Font.DemiBold
                         }
 
                         Text {
-                            anchors.top: parent.top
-                            anchors.topMargin: -2
-                            anchors.left: parent.left
-                            anchors.leftMargin: -2
-                            visible: appDelegate.favoriteNumber > 0
-                            text: appDelegate.favoriteNumber
+                            width: parent.width
+                            visible: appDelegate.subtitle !== ""
+                            text: appDelegate.subtitle
                             color: StyleTokens.textMuted
+                            elide: Text.ElideRight
                             font.family: root.textFontFamily
-                            font.pixelSize: 12
-                            font.weight: Font.DemiBold
+                            font.pixelSize: 11
                         }
                     }
 
-                    Text {
-                        anchors.top: iconArea.bottom
-                        anchors.topMargin: 10
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: parent.width - 8
-                        text: appDelegate.entry.name
-                        color: appDelegate.selected ? StyleTokens.textPrimary : StyleTokens.textSecondary
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                        font.family: root.textFontFamily
-                        font.pixelSize: 12
-                        font.weight: appDelegate.selected ? Font.Medium : Font.Normal
-                    }
+                    Row {
+                        id: rightInfo
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
 
-                    FavoriteStar {
-                        anchors.top: iconArea.top
-                        anchors.topMargin: -2
-                        anchors.right: iconArea.right
-                        anchors.rightMargin: -4
-                        active: appDelegate.favorite
-                        hovered: delegateHover.hovered
-                        onToggleRequested: root.toggleFavorite(appDelegate.entry)
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: appDelegate.favoriteNumber > 0
+                            text: appDelegate.favoriteNumber
+                            color: StyleTokens.textDim
+                            font.family: root.textFontFamily
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                        }
+
+                        FavoriteStar {
+                            anchors.verticalCenter: parent.verticalCenter
+                            active: appDelegate.favorite
+                            hovered: delegateHover.hovered
+                            onToggleRequested: root.toggleFavorite(appDelegate.entry)
+                        }
                     }
                 }
 
@@ -760,15 +802,15 @@ FocusScope {
                     enabled: appDelegate.favoriteDraggable
                     target: null
                     acceptedButtons: Qt.LeftButton
-                    xAxis.enabled: true
-                    yAxis.enabled: false
+                    xAxis.enabled: false
+                    yAxis.enabled: true
 
                     onActiveChanged: {
                         if (active) {
                             root.beginFavoriteDrag(appDelegate.entry, appDelegate.index);
                             const point = appDelegate.mapToItem(
                                 appGrid, centroid.position.x, centroid.position.y);
-                            root.updateFavoriteDrag(activeTranslation.x, point.x);
+                            root.updateFavoriteDrag(activeTranslation.y, point.y);
                         } else if (root.favoriteDragSourceId === String(appDelegate.entry.id)) {
                             root.finishFavoriteDrag();
                         }
@@ -778,7 +820,7 @@ FocusScope {
                             return;
                         const point = appDelegate.mapToItem(
                             appGrid, centroid.position.x, centroid.position.y);
-                        root.updateFavoriteDrag(activeTranslation.x, point.x);
+                        root.updateFavoriteDrag(activeTranslation.y, point.y);
                     }
                 }
             }
