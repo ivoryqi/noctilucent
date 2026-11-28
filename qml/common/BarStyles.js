@@ -17,7 +17,7 @@
 var styles = [
     {
         id: "tide",
-        name: "Tide Island",
+        name: "Noctilucent",
         subtitle: "Black pill with clock, panels grow from the top",
         swatches: [
             ["accent", 1.0],
