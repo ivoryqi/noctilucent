@@ -1252,6 +1252,10 @@ PanelWindow {
                 || styleBarLayer.cavaWanted
 
             onTransientRequested: function(icon, progress, text) {
+                // Volume and brightness (progress >= 0) go to the optional slider pill when it is on.
+                if (progress >= 0 && root.shellRootController && root.shellRootController.osdPopup
+                        && root.shellRootController.osdPopup.active)
+                    return;
                 islandContainer.showTransientCapsule(icon, progress, text);
             }
         }
