@@ -504,6 +504,11 @@ void UserConfigBackend::loadConfig()
             readSize(QStringLiteral("panelWidth_") + panel, panel + QStringLiteral("_w"), 100, 2400);
             readSize(QStringLiteral("panelHeight_") + panel, panel + QStringLiteral("_h"), 50, 1600);
         }
+        // Same map also carries per-panel background opacity ("<panel>_o", percent)
+        // and the shared animation speed ("speed", percent).
+        readSize(QStringLiteral("animationSpeed"), QStringLiteral("speed"), 50, 200);
+        for (const QString &panel : sizePanels + QStringList{QStringLiteral("notification")})
+            readSize(QStringLiteral("panelOpacity_") + panel, panel + QStringLiteral("_o"), 0, 100);
         updateField(this, m_panelSizes, sizes, &UserConfigBackend::panelSizesChanged);
     }
     // Keep the last usable lock appearance if an external edit is incomplete.
