@@ -862,7 +862,8 @@ FocusScope {
                 currentIndex: root.selectedIndex
                 highlightFollowsCurrentItem: false
                 visible: !root.imgFullPreview && listModel.count > 0
-                spacing: 6
+                // Optional user row gap (Appearance > Spacing); unset keeps 6.
+                spacing: UserConfig.panelSizes.clipboard_gap !== undefined ? UserConfig.panelSizes.clipboard_gap : 6
                 boundsBehavior: Flickable.StopAtBounds
 
                 NumberAnimation {
