@@ -34,6 +34,11 @@ Scope {
     }
     readonly property var weatherService: globalWeatherService
 
+    RecorderService {
+        id: globalRecorderService
+    }
+    readonly property var recorderService: globalRecorderService
+
     LockScreenController {
         id: lockScreenController
         weatherService: globalWeatherService
@@ -385,6 +390,43 @@ Scope {
         function refresh() {
             if (shellRoot.weatherService)
                 shellRoot.weatherService.refresh();
+        }
+    }
+
+    // Recorder. Bind e.g. toggleRecording for start/stop, toggle for the panel.
+    IpcHandler {
+        target: "recorder"
+
+        function toggle() {
+            shellRoot.forFocusedWindow((window) => window.toggleRecorderWindow());
+        }
+
+        function show() {
+            shellRoot.forFocusedWindow((window) => window.showRecorderWindow ? window.showRecorderWindow() : window.toggleRecorderWindow());
+        }
+
+        function open() {
+            shellRoot.forFocusedWindow((window) => window.showRecorderWindow ? window.showRecorderWindow() : window.toggleRecorderWindow());
+        }
+
+        function close() {
+            shellRoot.forFocusedWindow((window) => window.closeRecorderWindow ? window.closeRecorderWindow() : window.toggleRecorderWindow());
+        }
+
+        function toggleRecording() {
+            shellRoot.recorderService.toggleRecording();
+        }
+
+        function start() {
+            shellRoot.recorderService.start();
+        }
+
+        function stop() {
+            shellRoot.recorderService.stop();
+        }
+
+        function pause() {
+            shellRoot.recorderService.togglePause();
         }
     }
 
