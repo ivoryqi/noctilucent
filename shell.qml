@@ -37,6 +37,20 @@ Scope {
     RecorderService {
         id: globalRecorderService
     }
+
+    // Optional volume/brightness slider pill (Settings > On-screen display). Off by default.
+    OsdPopup {
+        id: globalOsdPopup
+        controller: shellRoot
+    }
+    readonly property var osdPopup: globalOsdPopup
+
+    // Screen of the focused monitor, or the first one.
+    function focusedScreen() {
+        let result = null;
+        shellRoot.forFocusedWindow((window) => { result = window.screen; });
+        return result;
+    }
     readonly property var recorderService: globalRecorderService
 
     LockScreenController {
