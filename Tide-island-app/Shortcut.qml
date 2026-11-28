@@ -1,8 +1,11 @@
 import QtQuick
 import TideIsland 1.0
 
-PagePanel {
+SettingsPage {
     id: root
+    title: "Shortcuts"
+    subtitle: "Keyboard binds for island actions and ready-to-paste config."
+    iconPath: "M2 6h20v12H2z M6 10h.01 M10 10h.01 M14 10h.01 M18 10h.01 M7 14h10"
 
     property int shortcutRevision: 0
     property int captureIndex: -1
@@ -584,158 +587,89 @@ PagePanel {
 
     Component.onCompleted: loadShortcutBindings()
 
-    Flickable {
-        id: scroller
+    SettingsSectionLabel { text: "Island actions" }
 
-        anchors.fill: parent
-        clip: true
-        contentWidth: width
-        contentHeight: content.height
-        boundsBehavior: Flickable.StopAtBounds
-        boundsMovement: Flickable.StopAtBounds
-        interactive: false
+    SettingsCard {
+        width: parent.width
 
-        WheelHandler {
-            target: null
-            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-
-            onWheel: function(event) {
-                const rawDelta = event.pixelDelta.y !== 0 ? event.pixelDelta.y : event.angleDelta.y / 120 * 80
-                const maxY = Math.max(0, scroller.contentHeight - scroller.height)
-                scroller.contentY = Math.max(0, Math.min(maxY, scroller.contentY - rawDelta))
-                event.accepted = true
-            }
+        Text {
+            width: parent.width
+            text: supportsTideWorkspaceOverview
+                ? "Current desktop: " + compositorName + ". Workspace overview shortcuts are available here."
+                : "Current desktop: " + compositorName + ". Workspace overview is hidden here; use the compositor's own overview or your compositor config."
+            color: Theme.subtleTextColor
+            wrapMode: Text.WordWrap
+            font.family: Theme.textFontFamily
+            font.pixelSize: 12
         }
 
-        Item {
-            id: content
+        Text {
+            width: parent.width
+            text: "Island shortcuts call Quickshell IPC and can be reused in shell scripts. To disable an action, click its shortcut field and press Enter without entering any keys."
+            color: Theme.subtleTextColor
+            wrapMode: Text.WordWrap
+            font.family: Theme.textFontFamily
+            font.pixelSize: 12
+        }
 
-            width: scroller.width
-            height: pageColumn.implicitHeight + 100
+        Text {
+            width: parent.width
+            visible: hiddenLegacyOverviewShortcut
+            text: "A saved Workspace overview shortcut exists from another compositor. It is hidden and will not be written to the current shortcut config."
+            color: Theme.subtleTextColor
+            wrapMode: Text.WordWrap
+            font.family: Theme.textFontFamily
+            font.pixelSize: 12
+        }
+    }
 
-            Column {
-                id: pageColumn
+    SettingsSectionLabel { text: "Shortcuts" }
 
-                x: 30
-                y: 50
-                width: Math.max(260, parent.width - 70)
-                spacing: 34
+    SettingsCard {
+        width: parent.width
 
-                Text {
-                    text: "Shortcut"
-                    color: Theme.textColor
-                    font.family: Theme.titleFontFamily
-                    font.pixelSize: 30
-                }
+        Repeater {
+            model: root.shortcuts
 
-                Text {
-                    text: "Supported shortcuts"
-                    color: Theme.textColor
-                    font.family: Theme.titleFontFamily
-                    font.pixelSize: 23
-                    font.weight: Font.Normal
-                }
-
-                Text {
-                    width: parent.width
-                    text: supportsTideWorkspaceOverview
-                        ? "Current desktop: " + compositorName + ". Tide workspace overview shortcuts are available here."
-                        : "Current desktop: " + compositorName + ". Tide workspace overview is hidden here; use the compositor native overview or your own compositor config."
-                    color: Theme.subtleTextColor
-                    wrapMode: Text.WordWrap
-                    font.family: Theme.textFontFamily
-                    font.pixelSize: 14
-                }
-
-                Text {
-                    width: parent.width
-                    text: "Island shortcuts call Quickshell IPC and can be reused in shell scripts; the default island action is toggle."
-                    color: Theme.subtleTextColor
-                    wrapMode: Text.WordWrap
-                    font.family: Theme.textFontFamily
-                    font.pixelSize: 14
-                }
-
-                Text {
-                    width: parent.width
-                    text: "To disable an action, click its shortcut field and press Enter without entering any keys."
-                    color: Theme.subtleTextColor
-                    wrapMode: Text.WordWrap
-                    font.family: Theme.textFontFamily
-                    font.pixelSize: 14
-                }
-
-                Text {
-                    width: parent.width
-                    visible: hiddenLegacyOverviewShortcut
-                    text: "A saved Workspace overview shortcut exists from another compositor. It is hidden and will not be written to the current shortcut config."
-                    color: Theme.subtleTextColor
-                    wrapMode: Text.WordWrap
-                    font.family: Theme.textFontFamily
-                    font.pixelSize: 14
-                }
-
-                Rectangle {
-                    width: parent.width
-                    height: shortcutColumn.implicitHeight + 30
-                    radius: 16
-                    color: Theme.cardBgColor
-                    border.width: 1
-                    border.color: Theme.splitLineColor
-
-                    Column {
-                        id: shortcutColumn
-
-                        anchors.top: parent.top
-                        anchors.topMargin: 15
-                        anchors.left: parent.left
-                        anchors.leftMargin: 18
-                        anchors.right: parent.right
-                        anchors.rightMargin: 18
-                        spacing: 12
-
-                        Repeater {
-                            model: root.shortcuts
-
-                            ShortcutRow {
-                                width: parent.width
-                                shortcutIndex: index
-                                action: modelData.action
-                                showSeparator: index < root.shortcuts.length - 1
-                            }
-                        }
-                    }
-                }
-
-                CopyBox {
-                    width: parent.width
-                    visible: supportsHyprlandShortcutSnippets
-                    title: "Hyprland.conf"
-                    pathLabel: "~/.config/hypr/hyprland.conf"
-                    description: "Paste these binds there, or reuse the island toggle command in your own scripts."
-                    code: root.hyprlandConfCommands()
-                }
-
-                CopyBox {
-                    width: parent.width
-                    visible: supportsNiriShortcutSnippets
-                    title: "Niri config.kdl"
-                    pathLabel: "~/.config/noctil/niri-shortcuts.kdl"
-                    description: "Tide includes this file from ~/.config/niri/config.kdl after niri validate succeeds."
-                    code: root.niriConfigCommands()
-                }
-
-                CopyBox {
-                    width: parent.width
-                    visible: supportsHyprlandShortcutSnippets
-                    title: "Lua"
-                    pathLabel: "~/.config/hypr/hyprland.lua"
-                    description: "Use this variant when your Hyprland bindings are generated from Lua."
-                    code: root.hyprlandLuaCommands()
-                }
-
+            ShortcutRow {
+                width: parent.width
+                shortcutIndex: index
+                action: modelData.action
+                showSeparator: index < root.shortcuts.length - 1
             }
         }
+    }
+
+    SettingsSectionLabel {
+        text: "Config snippets"
+        visible: supportsHyprlandShortcutSnippets || supportsNiriShortcutSnippets
+    }
+
+    CopyBox {
+        width: parent.width
+        visible: supportsHyprlandShortcutSnippets
+        title: "Hyprland.conf"
+        pathLabel: "~/.config/hypr/hyprland.conf"
+        description: "Paste these binds there, or reuse the island toggle command in your own scripts."
+        code: root.hyprlandConfCommands()
+    }
+
+    CopyBox {
+        width: parent.width
+        visible: supportsNiriShortcutSnippets
+        title: "Niri config.kdl"
+        pathLabel: "~/.config/noctil/niri-shortcuts.kdl"
+        description: "Noctilucent includes this file from ~/.config/niri/config.kdl after niri validate succeeds."
+        code: root.niriConfigCommands()
+    }
+
+    CopyBox {
+        width: parent.width
+        visible: supportsHyprlandShortcutSnippets
+        title: "Lua"
+        pathLabel: "~/.config/hypr/hyprland.lua"
+        description: "Use this variant when your Hyprland bindings are generated from Lua."
+        code: root.hyprlandLuaCommands()
     }
 
     component ShortcutRow: Item {
