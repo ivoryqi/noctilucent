@@ -98,7 +98,7 @@ PanelWindow {
 
         InsetBlurRegion {
             surface: mainCapsule
-            active: mainCapsule.opacity > 0.01 && mainCapsule.backgroundOpacityPercent > 0
+            active: mainCapsule.opacity > 0.01 && mainCapsule.blurAllowed && mainCapsule.backgroundOpacityPercent > 0
                 && mainCapsule.backgroundOpacityPercent < 100
             surfaceRadius: mainCapsule.radius
         }
@@ -1960,7 +1960,8 @@ PanelWindow {
         }
         Timer {
             id: hoverExpandDelayTimer
-            interval: 350
+            // Optional user delay (Motion > Hover delay); unset keeps 350 ms.
+            interval: userConfig.panelSizes.hover !== undefined ? userConfig.panelSizes.hover : 350
             repeat: false
             onTriggered: {
                 if (!capsuleMouseArea.containsMouse) return;
@@ -2026,7 +2027,7 @@ PanelWindow {
                 return speed === undefined ? 280 : Math.round(280 * 100 / Math.max(50, Math.min(200, speed)));
             }
             // Background opacity for the current panel; unset falls back to General > Background Transparency.
-            readonly property real backgroundOpacityPercent: {
+            readonly property string panelKey: {
                 let key = "";
                 switch (islandContainer.islandState) {
                 case "control_center":
@@ -2043,11 +2044,20 @@ PanelWindow {
                 case "notification": key = islandContainer.notificationExpanded ? "notification" : ""; break;
                 default: break;
                 }
-                const own = key.length > 0 ? userConfig.panelSizes[key + "_o"] : undefined;
+                return key;
+            }
+            readonly property real backgroundOpacityPercent: {
+                const own = panelKey.length > 0 ? userConfig.panelSizes[panelKey + "_o"] : undefined;
                 return own !== undefined ? own : userConfig.islandBackgroundOpacity;
             }
+            // Optional per-panel border width and blur switch (Appearance > Panel borders and blur).
+            readonly property real borderWidthPx: {
+                const own = userConfig.panelSizes[(panelKey.length > 0 ? panelKey : "island") + "_b"];
+                return own !== undefined ? own : 1;
+            }
+            readonly property bool blurAllowed: userConfig.panelSizes[(panelKey.length > 0 ? panelKey : "island") + "_blur"] !== false
             readonly property bool notificationHistorySurface: islandContainer.islandState === "notification_center"
-            property real outlineWidth: 1
+            property real outlineWidth: borderWidthPx
             property color outlineColor: root.overviewContentVisible
                 ? root.overviewCapsuleBorderColor
                 : StyleTokens.surfaceBorder
