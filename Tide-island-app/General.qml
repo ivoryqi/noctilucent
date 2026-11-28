@@ -99,41 +99,9 @@ SettingsPage {
         }
     }
 
-    SettingsSectionLabel { text: "Clock" }
-
-    SettingsCard {
-        width: parent.width
-
-        ConfigChoiceRow {
-            width: parent.width
-            title: "Clock format"
-            description: "12-hour or 24-hour time"
-            keyName: "clockFormat"
-            fallbackValue: "12"
-            options: [
-                { value: "12", label: "12 hour" },
-                { value: "24", label: "24 hour" }
-            ]
-        }
-    }
-
     SettingsSectionLabel { text: "Custom page" }
 
     CustomPage {
-        width: parent.width
-        height: implicitHeight
-    }
-
-    SettingsSectionLabel { text: "Power profiles" }
-
-    TlpSettings {
-        width: parent.width
-        height: implicitHeight
-    }
-
-    SettingsSectionLabel { text: "Weather" }
-
-    WeatherSettings {
         width: parent.width
         height: implicitHeight
     }
