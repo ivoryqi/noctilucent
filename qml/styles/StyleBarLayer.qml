@@ -33,12 +33,14 @@ Item {
     property bool isMuted: false
     property bool wifiConnected: false
     property bool musicPlaying: false
+    // User option (Media settings): hide the audio-reactive dots capsule entirely.
+    property bool cavaDotsEnabled: true
     property var cavaLevels: []
 
     readonly property bool musicOn: barStyle === "music"
     readonly property bool minimalOn: barStyle === "minimal"
     // The window turns the cava feed on only while it is needed.
-    readonly property bool cavaWanted: (musicOn || minimalOn) && musicPlaying && restingState
+    readonly property bool cavaWanted: cavaDotsEnabled && (musicOn || minimalOn) && musicPlaying && restingState
     readonly property real gap: 6
     readonly property color capColor: Qt.rgba(StyleTokens.panel.r, StyleTokens.panel.g,
         StyleTokens.panel.b, bgOpacity / 100.0)
@@ -129,7 +131,7 @@ Item {
 
             // Cava dots, minimal style only, while music plays.
             SwipeCavaBars {
-                visible: root.minimalOn && root.musicPlaying
+                visible: root.cavaDotsEnabled && root.minimalOn && root.musicPlaying
                 anchors.verticalCenter: parent.verticalCenter
                 levels: root.shownLevels
                 barCount: 5
@@ -176,7 +178,7 @@ Item {
     Rectangle {
         id: mediaCap
 
-        readonly property bool wanted: root.musicOn && root.musicPlaying
+        readonly property bool wanted: root.cavaDotsEnabled && root.musicOn && root.musicPlaying
             && root.restingState && root.islandShown > 0.5
         readonly property real fullWidth: mediaBars.implicitWidth + 28
 
