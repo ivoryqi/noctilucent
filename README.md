@@ -45,6 +45,7 @@ Layout, animations, keybinds and IPC commands are upstream's. Nothing structural
 | Selected row and cards | `#26272b` | `#2a2d2e` |
 | Accent | iOS blue `#0a84ff` | periwinkle `#78a3f2` |
 | Search and input fields | `#323236` | `#121316` |
+| Default island width | `140` | `100` (height stays `38`) |
 
 Plus:
 
@@ -54,6 +55,10 @@ Plus:
 - **Installer script.** `install-tide-island-black.sh` walks through dependencies, build, autostart
   and matugen, asking before each step.
 - **This README.** Upstream's is written for upstream; this one is written for this fork.
+
+The narrower default island width only applies when `~/.config/tide-island/userconfig.json` has no
+`islandWidth` entry. If you already ran upstream, that file has `"islandWidth": 140` in it and the
+saved value wins; change it to `100` (or delete the key) to pick up the new default.
 
 The settings app and the lock screen were left as upstream has them.
 
