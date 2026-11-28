@@ -913,15 +913,15 @@ FocusScope {
                         if (isSelected)
                             return Qt.alpha(StyleTokens.textPrimary, 0.11);
                         if (rowMouse.containsMouse)
-                            return Qt.alpha(StyleTokens.textPrimary, 0.08);
-                        return Qt.alpha(StyleTokens.textPrimary, 0.05);
+                            return Qt.alpha(StyleTokens.textPrimary, 0.06);
+                        return "transparent";
                     }
 
                     border.color: {
                         if (isDeleting)
                             return Qt.alpha(StyleTokens.danger, 0.45);
                         if (isSelected)
-                            return Qt.alpha(StyleTokens.textPrimary, 0.16);
+                            return Qt.alpha(StyleTokens.textPrimary, 0.12);
                         return "transparent";
                     }
                     border.width: isSelected || isDeleting ? 1 : 0
@@ -950,9 +950,23 @@ FocusScope {
                         }
                     }
 
+                    // Left accent bar on the selected row.
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 3
+                        height: 22
+                        radius: 1.5
+                        color: StyleTokens.accent
+                        opacity: rowDelegate.isSelected ? 1 : 0
+
+                        Behavior on opacity { NumberAnimation { duration: 110 } }
+                    }
+
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 11
+                        anchors.leftMargin: 14
                         anchors.rightMargin: 8
                         spacing: 10
 
@@ -1099,8 +1113,8 @@ FocusScope {
                                     : rowDelegate.model.label
                                 color: rowDelegate.isSelected ? StyleTokens.textPrimaryBright : StyleTokens.textPrimary
                                 font.family: root.textFontFamily
-                                font.pixelSize: 12
-                                font.weight: rowDelegate.isSelected ? Font.Medium : Font.Normal
+                                font.pixelSize: 13
+                                font.weight: Font.DemiBold
                                 elide: Text.ElideRight
                                 maximumLineCount: 1
                                 wrapMode: Text.NoWrap
@@ -1109,9 +1123,9 @@ FocusScope {
                             Text {
                                 width: parent.width
                                 text: root.getClipMeta(rowDelegate.model)
-                                color: StyleTokens.textDim
+                                color: StyleTokens.textMuted
                                 font.family: root.textFontFamily
-                                font.pixelSize: 10
+                                font.pixelSize: 11
                                 font.weight: Font.Normal
                                 elide: Text.ElideRight
                                 maximumLineCount: 1
