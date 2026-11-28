@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
+import IslandBackend
 
 Item {
     id: root
@@ -212,7 +213,7 @@ Item {
         bottomLeftRadius: root.bottomLeftRadius
         bottomRightRadius: root.bottomRightRadius
         border.width: 1
-        border.color: root.hovered ? "#77ffffff" : "#33ffffff"
+        border.color: root.hovered ? Qt.alpha(StyleTokens.textPrimary, 0.47) : Qt.alpha(StyleTokens.textPrimary, 0.2)
 
         // Hyprland 0.57 captures a window at its current (animated) size and fails any
         // in-flight frame once that size changes, so every retile (a window moved into or
@@ -254,10 +255,10 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: root.draggingActive
-                ? "#14ffffff"
+                ? Qt.alpha(StyleTokens.textPrimary, 0.08)
                 : (root.pressed
-                    ? "#26000000"
-                    : (root.hovered ? "#10ffffff" : "transparent"))
+                    ? Qt.alpha(StyleTokens.black, 0.15)
+                    : (root.hovered ? Qt.alpha(StyleTokens.textPrimary, 0.06) : "transparent"))
         }
 
         Image {
