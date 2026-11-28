@@ -17,14 +17,14 @@ Item {
     }
     readonly property bool custom: stored >= 0
     readonly property real shared: {
-        if (keyName === "cornerRadius_island") return -1
+        if (keyName === "cornerRadius_island" || keyName === "cornerRadius") return -1
         const v = Number(ConfigStore.value("cornerRadius", -1))
         return isNaN(v) ? -1 : v
     }
 
     SettingsSlider {
         anchors.fill: parent
-        label: row.title + (row.custom ? "" : (row.shared >= 0 ? "  (style)" : "  (default)"))
+        label: row.title + (row.custom ? "" : (row.shared >= 0 ? "  (shared)" : "  (default)"))
         unit: "px"
         from: 0
         to: row.maximum
