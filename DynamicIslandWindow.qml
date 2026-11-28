@@ -1036,9 +1036,31 @@ PanelWindow {
         readonly property bool canShowSideSwipe: false
         readonly property real rightSwipeProgress: Math.max(0, swipeTransitionProgress)
         readonly property var customLeftItems: systemState.customLeftItems
-        readonly property bool hasCustomLeftItems: false
-        readonly property bool customSwipeVisible: false
-        readonly property bool lyricsSwipeVisible: false
+        readonly property bool hasCustomLeftItems: systemState.hasCustomLeftItems
+        readonly property bool customSwipeVisible: !root.overviewVisible
+            && hasCustomLeftItems
+            && (
+                capsuleMouseArea.sideSwipeInteractive
+                ? swipeTransitionProgress < 0
+                : (
+                    islandState === "custom"
+                    || (islandState === "normal" && swipeTransitionProgress < 0)
+                    || (islandState === "split" && splitOriginSide === "left")
+                    || (islandState === "long_capsule"
+                        && (workspaceOriginSide === "left" || swipeTransitionProgress < 0))
+                )
+            )
+        readonly property bool lyricsSwipeVisible: !root.overviewVisible && (
+            capsuleMouseArea.sideSwipeInteractive
+            ? swipeTransitionProgress >= 0
+            : (
+                islandState === "lyrics"
+                || (islandState === "normal" && swipeTransitionProgress >= 0)
+                || (islandState === "split" && splitOriginSide === "right")
+                || (islandState === "long_capsule"
+                    && (workspaceOriginSide === "right" || swipeTransitionProgress > 0))
+            )
+        )
         readonly property bool expandedLayerVisible: !root.overviewVisible && islandState === "expanded"
         readonly property bool bluetoothExpandedLayerVisible: !root.overviewVisible && islandState === "bluetooth_expanded"
         readonly property bool notificationLayerVisible: !root.overviewVisible && islandState === "notification"
@@ -1356,6 +1378,8 @@ PanelWindow {
         }
 
         function normalizeRestingState(nextState) {
+            if (nextState === "lyrics") return "lyrics";
+            if (nextState === "custom" && hasCustomLeftItems) return "custom";
             return "normal";
         }
 
