@@ -68,12 +68,13 @@ ClippingRectangle {
         }
     }
 
-    // Style "split": three floating capsules along the top.
+    // Style "split": workspaces | clock | battery, one centred group.
     Rectangle {
         visible: root.styleId === "split"
-        x: 6
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: -Math.round(parent.width * 0.2)
         y: 7
-        width: Math.round(parent.width * 0.26)
+        width: Math.round(parent.width * 0.16)
         height: 15
         radius: 7.5
         color: StyleTokens.panel
@@ -81,8 +82,7 @@ ClippingRectangle {
         Row {
             anchors.centerIn: parent
             spacing: 3
-            Rectangle { width: 10; height: 4; radius: 2; color: StyleTokens.accent; anchors.verticalCenter: parent.verticalCenter }
-            Rectangle { width: 4; height: 4; radius: 2; color: Qt.alpha(StyleTokens.textPrimary, 0.4); anchors.verticalCenter: parent.verticalCenter }
+            Rectangle { width: 9; height: 4; radius: 2; color: StyleTokens.accent; anchors.verticalCenter: parent.verticalCenter }
             Rectangle { width: 4; height: 4; radius: 2; color: Qt.alpha(StyleTokens.textPrimary, 0.4); anchors.verticalCenter: parent.verticalCenter }
         }
     }
@@ -91,7 +91,7 @@ ClippingRectangle {
         visible: root.styleId === "split"
         anchors.horizontalCenter: parent.horizontalCenter
         y: 7
-        width: Math.round(parent.width * 0.26)
+        width: Math.round(parent.width * 0.22)
         height: 15
         radius: 7.5
         color: StyleTokens.panel
@@ -108,20 +108,20 @@ ClippingRectangle {
 
     Rectangle {
         visible: root.styleId === "split"
-        anchors.right: parent.right
-        anchors.rightMargin: 6
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: Math.round(parent.width * 0.2)
         y: 7
-        width: Math.round(parent.width * 0.26)
+        width: Math.round(parent.width * 0.16)
         height: 15
         radius: 7.5
         color: StyleTokens.panel
 
-        Row {
+        Rectangle {
             anchors.centerIn: parent
-            spacing: 4
-            Rectangle { width: 6; height: 6; radius: 3; color: StyleTokens.textPrimaryBright; anchors.verticalCenter: parent.verticalCenter }
-            Rectangle { width: 6; height: 6; radius: 3; color: StyleTokens.textPrimaryBright; anchors.verticalCenter: parent.verticalCenter }
-            Rectangle { width: 10; height: 5; radius: 1.5; color: StyleTokens.textPrimaryBright; anchors.verticalCenter: parent.verticalCenter }
+            width: 10
+            height: 5
+            radius: 1.5
+            color: StyleTokens.textPrimaryBright
         }
     }
 
