@@ -3259,7 +3259,7 @@ PanelWindow {
                     ctx.lineWidth = lineWidth;
 
                     ctx.beginPath();
-                    ctx.strokeStyle = "#303036";
+                    ctx.strokeStyle = StyleTokens.cardFillActive;
                     ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
                     ctx.stroke();
 
@@ -3279,7 +3279,7 @@ PanelWindow {
                         ctx.stroke();
                     } else if (progress > 0) {
                         ctx.beginPath();
-                        ctx.strokeStyle = "#ffcc00";
+                        ctx.strokeStyle = StyleTokens.warning;
                         ctx.arc(centerX, centerY, radius, startAngle, endAngle, true);
                         ctx.stroke();
                     }
@@ -3290,7 +3290,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: -1
                 text: "󰔛"
-                color: "white"
+                color: StyleTokens.textPrimaryBright
                 font.pixelSize: root.iconFontSize - 1
                 font.family: root.iconFontFamily
                 font.weight: Font.DemiBold
