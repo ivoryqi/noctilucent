@@ -89,7 +89,7 @@ void updateField(Owner *owner, T &field, T nextValue, Signal signal)
 
 UserConfigBackend::UserConfigBackend(QObject *parent)
     : QObject(parent)
-    , m_userConfigPath(configHome() + QStringLiteral("/tide-island/userconfig.json"))
+    , m_userConfigPath(configHome() + QStringLiteral("/noctil/userconfig.json"))
     , m_dynamicIslandLeftSwipeItems(defaultDynamicIslandLeftSwipeItems())
 {
     m_reloadTimer.setSingleShot(true);
