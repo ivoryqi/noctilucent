@@ -10,6 +10,7 @@ Item {
     readonly property var userConfig: UserConfig
 
     property var notificationModel: null
+    property string emptySubtitle: ""
     property string iconFontFamily: userConfig.iconFontFamily
     property string textFontFamily: userConfig.textFontFamily
     property string heroFontFamily: userConfig.heroFontFamily
@@ -105,15 +106,31 @@ Item {
         anchors.bottom: parent.bottom
         clip: true
 
-        Text {
+        Column {
             visible: !root.hasNotifications
             anchors.centerIn: parent
-            text: "No notifications"
-            textFormat: Text.PlainText
-            color: "#6f6f74"
-            font.pixelSize: 10
-            font.family: root.textFontFamily
-            font.weight: Font.Medium
+            spacing: 3
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "All caught up"
+                textFormat: Text.PlainText
+                color: "#a1a1a8"
+                font.pixelSize: 13
+                font.family: root.textFontFamily
+                font.weight: Font.DemiBold
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.emptySubtitle.length > 0
+                text: root.emptySubtitle
+                textFormat: Text.PlainText
+                color: "#6f6f74"
+                font.pixelSize: 10
+                font.family: root.textFontFamily
+                font.weight: Font.Medium
+            }
         }
 
         ListView {
