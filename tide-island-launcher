@@ -1,14 +1,29 @@
 #!/bin/bash
-# Launcher for Tide Island Quickshell component
+# Launcher for Noctilucent (Quickshell component)
+
+# One-time migration of the old tide-island config and cache directories.
+# Copies only when the new directory does not exist yet; the old one is kept.
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+cache_home="${XDG_CACHE_HOME:-$HOME/.cache}"
+if [[ ! -e "$config_home/noctil" && -d "$config_home/tide-island" ]]; then
+  if cp -a -- "$config_home/tide-island" "$config_home/noctil"; then
+    for f in "$config_home"/noctil/*.conf "$config_home"/noctil/*.kdl; do
+      [[ -f "$f" ]] && sed -i -e 's|/usr/share/tide-island|/usr/share/noctil|g' -e 's| call tide | call noctil |g' "$f"
+    done
+  fi
+fi
+if [[ ! -e "$cache_home/noctil" && -d "$cache_home/tide-island" ]]; then
+  cp -a -- "$cache_home/tide-island" "$cache_home/noctil" || true
+fi
 
 # Resolve resources relative to the installed launcher. This keeps system
 # installs under /usr and unprivileged installs under ~/.local self-contained.
 LAUNCHER_PATH="$(readlink -f "$0")"
 INSTALL_PREFIX="$(dirname "$(dirname "$LAUNCHER_PATH")")"
-QML_PATH="${TIDE_ISLAND_QML_PATH:-$INSTALL_PREFIX/share/tide-island}"
-CONFIG_APP="${TIDE_ISLAND_CONFIG_APP:-$INSTALL_PREFIX/bin/tide-island-config-app}"
+QML_PATH="${TIDE_ISLAND_QML_PATH:-$INSTALL_PREFIX/share/noctil}"
+CONFIG_APP="${TIDE_ISLAND_CONFIG_APP:-$INSTALL_PREFIX/bin/noctil-config-app}"
 QML_MODULE_PATH="$INSTALL_PREFIX/@CMAKE_INSTALL_LIBDIR@/qt6/qml"
-SERVICE_NAME="tide-island.service"
+SERVICE_NAME="noctil.service"
 
 export QML_IMPORT_PATH="$QML_MODULE_PATH${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
 export QUICKSHELL_LYRICS_BACKEND="${QUICKSHELL_LYRICS_BACKEND:-$QML_PATH/bin/lyricsmpris}"
