@@ -59,8 +59,8 @@ PagePanel {
                 InfoBlock {
                     title: "Current desktop"
                     body: root.supportsTideWorkspaceOverview
-                        ? root.compositorName + " has the full Tide Island experience, including Tide workspace overview."
-                        : root.compositorName + " uses all Tide Island features except Tide workspace overview. Use the compositor native overview or your own compositor config."
+                        ? root.compositorName + " has the full Noctilucent experience, including Tide workspace overview."
+                        : root.compositorName + " uses all Noctilucent features except Tide workspace overview. Use the compositor native overview or your own compositor config."
                 }
 
                 InfoBlock {
