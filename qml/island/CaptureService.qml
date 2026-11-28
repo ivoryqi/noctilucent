@@ -52,8 +52,15 @@ Item {
     }
 
     function shot(mode) {
-        if (!flag("captureEnabled", true) || busy)
+        console.log("capture: shot " + mode);
+        if (!flag("captureEnabled", true)) {
+            root.notify("Screenshots are off", "Turn them on in Settings > Tools");
             return;
+        }
+        if (busy) {
+            root.notify("Screenshot already running", "Finish or cancel the current one first");
+            return;
+        }
         const fmt = String(opt("captureFormat", "png")) === "jpeg" ? "jpeg" : "png";
         const stamp = Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss");
         const out = root.folder + "/Noctilucent_" + stamp + "." + (fmt === "jpeg" ? "jpg" : "png");
@@ -63,7 +70,12 @@ Item {
     }
 
     function pick() {
-        if (!flag("pickerEnabled", true) || busy)
+        console.log("capture: pick");
+        if (!flag("pickerEnabled", true)) {
+            root.notify("Color picker is off", "Turn it on in Settings > Tools");
+            return;
+        }
+        if (busy)
             return;
         root.busy = true;
         pickProc.running = true;
@@ -114,6 +126,7 @@ Item {
         interval: 200
         onTriggered: {
             const code = shotProc.exitCode;
+            console.log("capture: shot exited " + code + " " + shotErr.text.trim());
             root.busy = false;
             if (code === 0) {
                 const path = shotOut.text.trim();
@@ -145,6 +158,7 @@ Item {
         interval: 200
         onTriggered: {
             const code = pickProc.exitCode;
+            console.log("capture: pick exited " + code + " " + pickErr.text.trim());
             root.busy = false;
             if (code === 0) {
                 const text = root.formatColor(pickOut.text.trim(), String(root.opt("pickerFormat", "hex")));
@@ -153,6 +167,8 @@ Item {
                 root.notify("Color copied", text);
             } else if (code === 127) {
                 root.notify("Color picker failed", pickErr.text.trim() || "hyprpicker is not installed");
+            } else if (code !== 3) {
+                root.notify("Color picker failed", pickErr.text.trim() || "hyprpicker exited with an error");
             }
         }
     }
