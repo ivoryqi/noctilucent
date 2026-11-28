@@ -21,9 +21,9 @@ Rectangle {
         anchors.margins: 1
         radius: Math.max(0, root.radius - 1)
         gradient: Gradient {
-            GradientStop { position: 0; color: "#00ffffff" }
-            GradientStop { position: 0.45; color: "#00ffffff" }
-            GradientStop { position: 1; color: "#00000000" }
+            GradientStop { position: 0; color: StyleTokens.transparent }
+            GradientStop { position: 0.45; color: StyleTokens.transparent }
+            GradientStop { position: 1; color: StyleTokens.transparent }
         }
     }
 }
