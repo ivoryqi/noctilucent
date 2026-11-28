@@ -28,18 +28,6 @@ var styles = [
         ]
     },
     {
-        id: "split",
-        name: "Split Bar",
-        subtitle: "Workspaces left, clock center, status right",
-        swatches: [
-            ["accent", 1.0],
-            ["textPrimaryBright", 1.0],
-            ["textPrimaryBright", 0.6],
-            ["textMuted", 1.0],
-            ["accent", 0.4]
-        ]
-    },
-    {
         id: "music",
         name: "Music Capsule",
         subtitle: "Clock pill, plus a cava capsule when music plays",
