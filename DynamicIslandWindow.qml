@@ -240,6 +240,7 @@ PanelWindow {
     exclusiveZone: Math.ceil(root.baseExclusiveZone * root.exclusiveZoneProgress)
     WlrLayershell.layer: islandContainer.wallpaperPickerLayerVisible
         || islandContainer.applicationLauncherLayerVisible
+        || islandContainer.barSwitcherLayerVisible
         || islandContainer.fileShelfLayerVisible
         || islandContainer.clipboardLayerVisible
         || islandContainer.weatherLayerVisible
@@ -251,6 +252,7 @@ PanelWindow {
                 || islandContainer.notificationCenterLayerVisible
                 || islandContainer.wallpaperPickerLayerVisible
                 || islandContainer.applicationLauncherLayerVisible
+                || islandContainer.barSwitcherLayerVisible
                 || islandContainer.clipboardLayerVisible
                 || islandContainer.weatherLayerVisible
                 || islandContainer.calendarLayerVisible)
@@ -688,6 +690,13 @@ PanelWindow {
             islandContainer.showApplicationLauncher();
     }
 
+    function toggleBarSwitcherWindow() {
+        if (islandContainer.islandState === "bar_switcher")
+            islandContainer.smartRestoreState();
+        else
+            islandContainer.showBarSwitcher();
+    }
+
     function toggleFileShelfWindow() {
         if (islandContainer.islandState === "file_shelf")
             islandContainer.smartRestoreState();
@@ -842,6 +851,12 @@ PanelWindow {
             applicationLauncherLoader.item.grabKeyboardFocus();
     }
 
+    function focusBarSwitcher() {
+        islandContainer.forceActiveFocus();
+        if (barSwitcherLoader.item && barSwitcherLoader.item.grabKeyboardFocus)
+            barSwitcherLoader.item.grabKeyboardFocus();
+    }
+
     function focusFileShelf() {
         islandContainer.forceActiveFocus();
         if (fileShelfLoader.item && fileShelfLoader.item.grabKeyboardFocus)
@@ -951,6 +966,7 @@ PanelWindow {
             || notificationCenterLayerVisible
             || wallpaperPickerLayerVisible
             || applicationLauncherLayerVisible
+            || barSwitcherLayerVisible
             || fileShelfLayerVisible
             || clipboardLayerVisible
             || weatherLayerVisible
@@ -1023,6 +1039,7 @@ PanelWindow {
             || islandState === "notification"
             || islandState === "wallpaper_picker"
             || islandState === "application_launcher"
+            || islandState === "bar_switcher"
             || islandState === "file_shelf"
             || islandState === "clipboard"
             || islandState === "weather"
@@ -1068,6 +1085,7 @@ PanelWindow {
         readonly property bool notificationCenterLayerVisible: !root.overviewVisible && islandState === "notification_center"
         readonly property bool wallpaperPickerLayerVisible: !root.overviewVisible && islandState === "wallpaper_picker"
         readonly property bool applicationLauncherLayerVisible: !root.overviewVisible && islandState === "application_launcher"
+        readonly property bool barSwitcherLayerVisible: !root.overviewVisible && islandState === "bar_switcher"
         readonly property bool fileShelfLayerVisible: !root.overviewVisible && islandState === "file_shelf"
         readonly property bool clipboardLayerVisible: !root.overviewVisible && islandState === "clipboard"
         readonly property bool weatherLayerVisible: !root.overviewVisible && islandState === "weather"
@@ -1123,6 +1141,13 @@ PanelWindow {
                 syncCustomCapsuleWidth();
             }
         }
+
+        // Selected bar style (persisted in ~/.config/tide-island/bar-style.json).
+        // Style specific look or behavior should key off this.
+        BarStyleStore {
+            id: barStyleStore
+        }
+        readonly property string barStyle: barStyleStore.styleId
 
         IslandMprisController {
             id: mediaController
@@ -1789,6 +1814,15 @@ PanelWindow {
             stopAutoHideTimer();
         }
 
+        function showBarSwitcher() {
+            cancelSideSwipeSettle();
+            abortSideTransientMode();
+            clearTransientCapsule();
+            islandState = "bar_switcher";
+            mainCapsule.displayedWidth = mainCapsule.baseTargetWidth;
+            stopAutoHideTimer();
+        }
+
         function showFileShelf(manuallyOpened) {
             const manual = manuallyOpened === true;
             if (islandState === "file_shelf") {
@@ -1984,6 +2018,8 @@ PanelWindow {
                     return 900;
                 case "application_launcher":
                     return 520;
+                case "bar_switcher":
+                    return 520;
                 case "clipboard":
                     return 520;
                 case "weather":
@@ -2018,6 +2054,8 @@ PanelWindow {
                     return 216;
                 case "application_launcher":
                     return 420;
+                case "bar_switcher":
+                    return barSwitcherLoader.item ? Math.round(barSwitcherLoader.item.preferredHeight) : 200;
                 case "clipboard":
                     return clipboardLoader.item && clipboardLoader.item.imgFullPreview ? 400 : 350;
                 case "weather":
@@ -2046,6 +2084,7 @@ PanelWindow {
                     return 28;
                 case "wallpaper_picker":
                 case "application_launcher":
+                case "bar_switcher":
                 case "file_shelf":
                 case "clipboard":
                 case "weather":
@@ -2685,6 +2724,29 @@ PanelWindow {
                         textFontFamily: root.textFontFamily
                         showCondition: islandContainer.applicationLauncherLayerVisible
                         onCloseRequested: islandContainer.smartRestoreState()
+                    }
+                }
+            }
+
+            Loader {
+                id: barSwitcherLoader
+                anchors.fill: parent
+                active: islandContainer.barSwitcherLayerVisible
+                asynchronous: false
+                visible: islandContainer.barSwitcherLayerVisible
+                onLoaded: root.focusBarSwitcher()
+
+                sourceComponent: Component {
+                    BarSwitcherLayer {
+                        iconFontFamily: root.iconFontFamily
+                        textFontFamily: root.textFontFamily
+                        showCondition: islandContainer.barSwitcherLayerVisible
+                        activeStyleId: islandContainer.barStyle
+                        onCloseRequested: islandContainer.smartRestoreState()
+                        onStyleChosen: function(styleId) {
+                            barStyleStore.setStyle(styleId);
+                            islandContainer.smartRestoreState();
+                        }
                     }
                 }
             }
