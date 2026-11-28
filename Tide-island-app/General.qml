@@ -197,7 +197,7 @@ PagePanel {
                                     width: 18
                                     height: 18
                                     radius: 9
-                                    color: "#ffffff"
+                                    color: StyleTokens.textPrimaryBright
                                     Behavior on x {
                                         NumberAnimation { duration: 100; easing.type: Easing.OutCubic }
                                     }
