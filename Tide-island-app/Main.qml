@@ -56,6 +56,8 @@ ApplicationWindow {
             return recorderPage
         case 11:
             return osdPage
+        case 12:
+            return capturePage
         default:
             return null
         }
@@ -134,6 +136,7 @@ ApplicationWindow {
             { page: 9, label: "Media", path: "M9 18V5l12-2v13 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" },
             { page: 10, label: "Recorder", path: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" },
             { page: 11, label: "On-screen display", path: "M3 5h18v14H3z M7 12h10 M13 9v6" },
+            { page: 12, label: "Capture", path: "M4 8V5a1 1 0 0 1 1-1h3 M16 4h3a1 1 0 0 1 1 1v3 M20 16v3a1 1 0 0 1-1 1h-3 M8 20H5a1 1 0 0 1-1-1v-3 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" },
             { page: 2, label: "Clock & Date", path: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 3" },
             { page: 3, label: "Appearance", path: "M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4a3.6 3.6 0 0 0 3.6-3.6C21 6.6 17 3 12 3z" },
             { page: 4, label: "Motion", path: "M4 4l7 17 2.5-7.5L21 11z" },
@@ -481,6 +484,13 @@ ApplicationWindow {
 
         OsdSettings {
             id: osdPage
+            anchors.fill: parent
+            visible: false
+            opacity: 0
+        }
+
+        CaptureSettings {
+            id: capturePage
             anchors.fill: parent
             visible: false
             opacity: 0
