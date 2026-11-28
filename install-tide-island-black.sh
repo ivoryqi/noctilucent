@@ -2,7 +2,7 @@
 # tide-island-black installer.
 #
 # Builds and installs this fork of Tide Island, then offers to wire up
-# autostart and the matugen palette. Every step that changes your system asks
+# the matugen palette. Every step that changes your system asks
 # first; pressing Enter skips that step.
 #
 # Usage: bash install-tide-island-black.sh [--yes] [--dry-run] [--uninstall]
@@ -89,8 +89,8 @@ tide-island-black installer
   --uninstall  remove the installed files (keeps your config)
   --help       show this message
 
-Without flags it walks through: dependencies, build and install, autostart,
-and matugen, asking before each step.
+Without flags it walks through: dependencies, build and install, and matugen,
+asking before each step. It does not edit your Hyprland config.
 USAGE
 }
 
@@ -217,125 +217,6 @@ build_and_install() {
     fi
 }
 
-service_installed() {
-    [[ -f /usr/lib/systemd/user/tide-island.service || -f "$HOME/.config/systemd/user/tide-island.service" ]]
-}
-
-autostart() {
-    step "Autostart"
-
-    local lua_config="$CONFIG_DIR/hypr/hyprland.lua"
-    local conf_config="$CONFIG_DIR/hypr/hyprland.conf"
-
-    say "  1) systemd user service (recommended)"
-    say "  2) Hyprland config"
-    say "  3) skip"
-
-    local choice=""
-    if (( ASSUME_YES )); then
-        choice="1"
-    else
-        printf '  choose [1-3]: '
-        read -r choice <&3 || choice="3"
-    fi
-
-    case "$choice" in
-        1)
-            if service_installed; then
-                run systemctl --user enable --now tide-island.service
-            else
-                warn "tide-island.service is not installed; run the build step first"
-            fi
-            ;;
-        2)
-            if [[ -f "$lua_config" ]]; then
-                say "  Hyprland reads $lua_config (Lua config)"
-                if grep -q 'exec_cmd("tide-island")' "$lua_config"; then
-                    say "  tide-island is already started from there"
-                elif confirm "Add a hyprland.start hook that starts tide-island?"; then
-                    wire_hyprland_lua "$lua_config"
-                else
-                    say "  skipped"
-                fi
-            elif [[ -f "$conf_config" ]]; then
-                warn "found hyprland.conf but no hyprland.lua; current Hyprland (0.57+) reads hyprland.lua"
-                if grep -qE '^[[:space:]]*exec-once[[:space:]]*=[[:space:]]*tide-island[[:space:]]*$' "$conf_config"; then
-                    say "  exec-once for tide-island is already in there"
-                elif confirm "Add exec-once = tide-island to $conf_config anyway?"; then
-                    wire_hyprland_conf "$conf_config"
-                else
-                    say "  skipped"
-                fi
-            else
-                warn "no Hyprland config in $CONFIG_DIR/hypr"
-            fi
-            ;;
-        *)
-            say "  skipped"
-            ;;
-    esac
-}
-
-wire_hyprland_lua() {
-    local path="$1"
-
-    if grep -q 'exec_cmd("tide-island")' "$path"; then
-        say "  tide-island is already started from $path"
-        return 0
-    fi
-
-    say "  will append to $path:"
-    say '    hl.on("hyprland.start", function() hl.exec_cmd("tide-island") end)'
-    if ! confirm "Append it?"; then
-        say "  skipped"
-        return 0
-    fi
-
-    if (( ! DRY_RUN )); then
-        cp -- "$path" "$path.bak.$(date +%Y%m%d%H%M%S)"
-        {
-            printf '\n-- tide-island-black\n'
-            printf 'hl.on("hyprland.start", function() hl.exec_cmd("tide-island") end)\n'
-        } >>"$path"
-    fi
-
-    if (( DRY_RUN )); then
-        say "  would append it"
-    else
-        say "  appended (backup kept next to the config)"
-    fi
-}
-
-wire_hyprland_conf() {
-    local path="$1"
-
-    if grep -qE '^[[:space:]]*exec-once[[:space:]]*=[[:space:]]*tide-island[[:space:]]*$' "$path"; then
-        say "  exec-once for tide-island is already in $path"
-        return 0
-    fi
-
-    say "  will append to $path:"
-    say "    exec-once = tide-island"
-    if ! confirm "Append it?"; then
-        say "  skipped"
-        return 0
-    fi
-
-    if (( ! DRY_RUN )); then
-        cp -- "$path" "$path.bak.$(date +%Y%m%d%H%M%S)"
-        {
-            printf '\n# tide-island-black\n'
-            printf 'exec-once = tide-island\n'
-        } >>"$path"
-    fi
-
-    if (( DRY_RUN )); then
-        say "  would append it"
-    else
-        say "  appended (backup kept next to the config)"
-    fi
-}
-
 wire_matugen() {
     step "Matugen palette"
 
@@ -433,7 +314,7 @@ uninstall_all() {
         return 0
     fi
     run sudo "$SCRIPT_DIR/install.sh" --uninstall
-    say "  left in place: $TIDE_CONFIG_DIR, the matugen template block, any Hyprland exec-once line"
+    say "  left in place: $TIDE_CONFIG_DIR, the matugen template block"
 }
 
 main() {
@@ -451,7 +332,6 @@ main() {
     preflight
     install_dependencies
     build_and_install
-    autostart
     wire_matugen
     finish
 }
