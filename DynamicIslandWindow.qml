@@ -2130,9 +2130,10 @@ PanelWindow {
                     return 420;
                 case "notification_center":
                     return 410;
-                case "wallpaper_picker":
                 case "file_shelf":
                     return 1100;
+                case "wallpaper_picker":
+                    return 900;
                 case "application_launcher":
                     return 520;
                 case "clipboard":
@@ -2163,9 +2164,10 @@ PanelWindow {
                     return controlCenterLoader.item && controlCenterLoader.item.powerViewActive
                         ? 150
                         : 320 + (controlCenterLoader.item ? controlCenterLoader.item.controlCenterExtraHeight : 32);
-                case "wallpaper_picker":
                 case "file_shelf":
                     return 260;
+                case "wallpaper_picker":
+                    return 230;
                 case "application_launcher":
                     return 420;
                 case "clipboard":
