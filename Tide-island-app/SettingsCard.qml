@@ -8,7 +8,13 @@ Rectangle {
     property int padding: 16
 
     color: Theme.cardBgColor
-    radius: 18
+    // Optional user override (Appearance > Corners); unset keeps 18.
+    radius: {
+        const own = Number(ConfigStore.value("cornerRadius_settingsCards", -1))
+        if (!isNaN(own) && own >= 0) return own
+        const all = Number(ConfigStore.value("cornerRadius", -1))
+        return !isNaN(all) && all >= 0 ? all : 18
+    }
     border.width: 1
     border.color: Theme.splitLineColor
     implicitHeight: column.implicitHeight + padding * 2
