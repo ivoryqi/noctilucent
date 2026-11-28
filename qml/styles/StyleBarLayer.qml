@@ -5,8 +5,8 @@ import "../island"
 // Extra capsules for the alternative bar styles, drawn in the island window
 // next to the island's own pill (which stays the real bar). It fills the island
 // window and draws up to three capsules (leftCap, rightCap, mediaCap). Which ones show, and where, depends on barStyle:
-//   music    artist capsule left of the pill, cava dots capsule right,
-//            both only while music plays
+//   music    workspaces capsule left of the pill (always), cava dots
+//            capsule right while music plays
 //   minimal  workspaces left, cava dots + battery right, always shown
 // The island window adds the caps to its input mask.
 Item {
@@ -33,7 +33,6 @@ Item {
     property bool isMuted: false
     property bool wifiConnected: false
     property bool musicPlaying: false
-    property string artistText: ""
     property var cavaLevels: []
 
     readonly property bool musicOn: barStyle === "music"
@@ -43,14 +42,14 @@ Item {
     readonly property real gap: 6
     readonly property color capColor: Qt.rgba(StyleTokens.panel.r, StyleTokens.panel.g,
         StyleTokens.panel.b, bgOpacity / 100.0)
-    // minimal: workspaces and status capsules are always shown beside the pill.
-    readonly property bool sidesShown: minimalOn && restingState && islandShown > 0.5
+    // minimal and music: the workspaces capsule is always shown left of the pill
+    // (minimal also shows the status capsule on the right).
+    readonly property bool sidesShown: (minimalOn || musicOn) && restingState && islandShown > 0.5
 
     // Exposed for the input mask.
     readonly property alias leftCapItem: leftCap
     readonly property alias rightCapItem: rightCap
     readonly property alias mediaCapItem: mediaCap
-    readonly property alias artistCapItem: artistCap
 
     signal clockClicked()
     signal statusClicked()
@@ -106,7 +105,7 @@ Item {
     Rectangle {
         id: rightCap
 
-        readonly property bool wanted: root.sidesShown
+        readonly property bool wanted: root.minimalOn && root.sidesShown
 
         height: root.barHeight
         width: rightRow.implicitWidth + 28
@@ -170,56 +169,6 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: root.statusClicked()
-        }
-    }
-
-    // ── Artist capsule (music style): left of the clock pill ────────────
-    Rectangle {
-        id: artistCap
-
-        readonly property bool wanted: root.musicOn && root.musicPlaying
-            && root.restingState && root.islandShown > 0.5 && root.artistText !== ""
-        readonly property real textW: Math.min(190, Math.ceil(artistMetrics.advanceWidth))
-
-        height: root.barHeight
-        width: wanted ? textW + 32 : 0
-        radius: height / 2
-        y: root.topMargin
-        x: root.mainX - root.gap - width
-        color: root.capColor
-        border.width: 1
-        border.color: Qt.alpha(StyleTokens.textPrimary, 0.08)
-        opacity: wanted ? 1 : 0
-        visible: width > 1 && opacity > 0.01
-        clip: true
-
-        Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: 200 } }
-
-        TextMetrics {
-            id: artistMetrics
-            font.pixelSize: 12
-            font.weight: Font.Medium
-            font.family: root.textFontFamily
-            text: root.artistText
-        }
-
-        Text {
-            anchors.centerIn: parent
-            width: artistCap.textW
-            text: root.artistText
-            color: StyleTokens.textPrimaryBright
-            elide: Text.ElideRight
-            horizontalAlignment: Text.AlignHCenter
-            font.pixelSize: 12
-            font.weight: Font.Medium
-            font.family: root.textFontFamily
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.mediaClicked()
         }
     }
 
