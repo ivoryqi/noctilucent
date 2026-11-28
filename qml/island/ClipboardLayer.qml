@@ -124,6 +124,22 @@ FocusScope {
         }
     }
 
+    function smoothScrollTo(view, anim, index) {
+        // Animate to the position positionViewAtIndex would jump to.
+        const from = view.contentY;
+        view.positionViewAtIndex(index, ListView.Contain);
+        const to = view.contentY;
+        anim.stop();
+        if (Math.abs(to - from) < 1) {
+            view.contentY = to;
+            return;
+        }
+        view.contentY = from;
+        anim.from = from;
+        anim.to = to;
+        anim.start();
+    }
+
     function copySelected() {
         if (listModel.count === 0 || selectedIndex < 0 || selectedIndex >= listModel.count)
             return;
@@ -577,7 +593,7 @@ FocusScope {
                         if (event.key === Qt.Key_Down) {
                             if (listModel.count > 0) {
                                 root.selectedIndex = (root.selectedIndex + 1) % listModel.count;
-                                listView.positionViewAtIndex(root.selectedIndex, ListView.Contain);
+                                root.smoothScrollTo(listView, listScrollAnim, root.selectedIndex);
                             }
                             event.accepted = true;
                         } else if (event.key === Qt.Key_Up) {
@@ -585,7 +601,7 @@ FocusScope {
                                 root.selectedIndex = root.selectedIndex <= 0
                                     ? listModel.count - 1
                                     : root.selectedIndex - 1;
-                                listView.positionViewAtIndex(root.selectedIndex, ListView.Contain);
+                                root.smoothScrollTo(listView, listScrollAnim, root.selectedIndex);
                             }
                             event.accepted = true;
                         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -849,6 +865,16 @@ FocusScope {
                 visible: !root.imgFullPreview && listModel.count > 0
                 spacing: 6
                 boundsBehavior: Flickable.StopAtBounds
+
+                NumberAnimation {
+                    id: listScrollAnim
+                    target: listView
+                    property: "contentY"
+                    duration: 150
+                    easing.type: Easing.OutCubic
+                }
+
+                onMovementStarted: listScrollAnim.stop()
 
                 ScrollBar.vertical: ScrollBar {
                     id: vbar
