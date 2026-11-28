@@ -36,6 +36,7 @@ Scope {
 
     RecorderService {
         id: globalRecorderService
+        controller: shellRoot
     }
 
     CaptureService {
