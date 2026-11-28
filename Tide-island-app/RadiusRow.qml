@@ -8,6 +8,7 @@ Item {
     property string keyName: "cornerRadius"
     property int defaultValue: 28
     property int maximum: 60
+    property string unit: "px"
 
     height: 52
 
@@ -25,7 +26,7 @@ Item {
     SettingsSlider {
         anchors.fill: parent
         label: row.title + (row.custom ? "" : (row.shared >= 0 ? "  (shared)" : "  (default)"))
-        unit: "px"
+        unit: row.unit
         from: 0
         to: row.maximum
         value: row.custom ? row.stored : (row.shared >= 0 ? row.shared : row.defaultValue)
