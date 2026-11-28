@@ -178,6 +178,7 @@ install_dependencies() {
         qt6-connectivity qt6-svg
         wireplumber pipewire dbus xdg-utils libpulse
         brightnessctl upower bluez bluez-utils cliphist wl-clipboard
+        cava
     )
 
     say "  packages: ${packages[*]}"
