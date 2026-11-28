@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Shapes
 import TideIsland 1.0
 
 ApplicationWindow {
@@ -92,29 +93,33 @@ ApplicationWindow {
         }
     }
 
-    Item{
+    Item {
         id: outline
         width: mainSplitLine.x
-        height:window.height
+        height: window.height
 
-        Text{
+        readonly property bool compact: width < 130
+        readonly property var navItems: [
+            { page: 1, label: "General", path: "M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6" },
+            { page: 2, label: "Wallpaper", path: "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3 M21 15l-5-5L5 21" },
+            { page: 3, label: "Font", path: "M4 7V4h16v3 M9 20h6 M12 4v16" },
+            { page: 4, label: "Shortcut", path: "M2 6h20v12H2z M6 10h.01 M10 10h.01 M14 10h.01 M18 10h.01 M7 14h10" },
+            { page: 5, label: "Interaction", path: "M4 4l7 17 2.5-7.5L21 11z" },
+            { page: 6, label: "Lock screen", path: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4" }
+        ]
+
+        Text {
             id: title
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 80
+            y: 34
             color: Theme.textColor
-            text: tideIslandText.width > mainSplitLine.x ? "T" : "Tide Island"
-            font.pixelSize: 23
+            text: outline.compact ? "T" : "Tide Island"
+            font.pixelSize: 20
             font.family: Theme.titleFontFamily
 
-            TextMetrics {
-                id: tideIslandText
-                font: islandButton.font
-                text: "Tide Island"
-            }
+            Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
 
-            Behavior on color {ColorAnimation{ duration:Theme.animationDuration}}
-
-            MouseArea{
+            MouseArea {
                 hoverEnabled: true
                 anchors.fill: parent
                 onEntered: title.color = Theme.selectedColor
@@ -123,181 +128,171 @@ ApplicationWindow {
             }
         }
 
-        Text{
-            id: islandButton
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 210
-            color: currentPage === 1 ? Theme.selectedColor : Theme.textColor
-            text: islandButtonText.width > mainSplitLine.x ? "G" : "General"
-            font.family: Theme.titleFontFamily
-            font.pixelSize: 23
+        Column {
+            anchors.top: parent.top
+            anchors.topMargin: 90
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            spacing: 4
 
-            TextMetrics {
-                id: islandButtonText
-                font: islandButton.font
-                text: "General"
-            }
+            Repeater {
+                model: outline.navItems
 
-            Behavior on color {ColorAnimation{ duration:Theme.animationDuration}}
+                delegate: Rectangle {
+                    id: navRow
+                    required property var modelData
+                    readonly property bool picked: window.currentPage === modelData.page
 
-            MouseArea{
-                anchors.fill:parent
+                    width: parent.width
+                    height: 40
+                    radius: 12
+                    color: picked ? Qt.alpha(Theme.textColor, 0.09)
+                                  : (navMouse.containsMouse ? Qt.alpha(Theme.textColor, 0.05) : "transparent")
 
-                onClicked: {
-                    selectPage(1)
+                    Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
+
+                    Rectangle {
+                        id: navDot
+                        anchors.left: parent.left
+                        anchors.leftMargin: outline.compact ? (parent.width - width) / 2 : 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 26
+                        height: 26
+                        radius: 13
+                        color: navRow.picked ? Theme.selectedColor : Qt.alpha(Theme.textColor, 0.08)
+
+                        Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
+
+                        Item {
+                            anchors.centerIn: parent
+                            width: 14
+                            height: 14
+
+                            Item {
+                                width: 24
+                                height: 24
+                                scale: 14 / 24
+                                transformOrigin: Item.TopLeft
+
+                                Shape {
+                                    anchors.fill: parent
+                                    preferredRendererType: Shape.CurveRenderer
+
+                                    ShapePath {
+                                        fillColor: "transparent"
+                                        strokeColor: navRow.picked ? Theme.buttonTextColor : Theme.textColor
+                                        strokeWidth: 2
+                                        capStyle: ShapePath.RoundCap
+                                        joinStyle: ShapePath.RoundJoin
+                                        PathSvg { path: navRow.modelData.path }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Text {
+                        visible: !outline.compact
+                        anchors.left: navDot.right
+                        anchors.leftMargin: 12
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: navRow.modelData.label
+                        color: Theme.textColor
+                        elide: Text.ElideRight
+                        font.family: Theme.textFontFamily
+                        font.pixelSize: 14
+                        font.weight: navRow.picked ? Font.DemiBold : Font.Normal
+                    }
+
+                    MouseArea {
+                        id: navMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: window.selectPage(navRow.modelData.page)
+                    }
                 }
             }
         }
 
-        Text{
-            id: wallpaperButton
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 265
-            color: currentPage === 2 ? Theme.selectedColor : Theme.textColor
-            text: wallpaperButtonText.width > mainSplitLine.x ? "W" : "Wallpaper"
-            font.family: Theme.titleFontFamily
-            font.pixelSize: 23
-
-            TextMetrics {
-                id: wallpaperButtonText
-                font: wallpaperButton.font
-                text: "Wallpaper"
-            }
-
-            Behavior on color {ColorAnimation{ duration:Theme.animationDuration}}
-
-            MouseArea{
-                anchors.fill:parent
-
-                onClicked: {
-                    selectPage(2)
-                }
-            }
-        }
-
-        Text{
-            id: fontButton
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 320
-            color: currentPage === 3 ? Theme.selectedColor : Theme.textColor
-            text: fontButtonText.width > mainSplitLine.x ? "F" : "Font"
-            font.family: Theme.titleFontFamily
-            font.pixelSize: 23
-
-            TextMetrics {
-                id: fontButtonText
-                font: fontButton.font
-                text: "Font"
-            }
-
-            Behavior on color {ColorAnimation{ duration:Theme.animationDuration}}
-
-            MouseArea{
-                anchors.fill:parent
-
-                onClicked: {
-                    selectPage(3)
-                }
-            }
-        }
-
-        Text{
-            id: shortcutButton
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 375
-            color: currentPage === 4 ? Theme.selectedColor : Theme.textColor
-            text: shortcutButtonText.width > mainSplitLine.x ? "S" : "Shortcut"
-            font.family: Theme.titleFontFamily
-            font.pixelSize: 23
-
-            TextMetrics {
-                id: shortcutButtonText
-                font: shortcutButton.font
-                text: "Shortcut"
-            }
-
-            Behavior on color {ColorAnimation{ duration:Theme.animationDuration}}
-
-            MouseArea{
-                anchors.fill:parent
-
-                onClicked: {
-                    selectPage(4)
-                }
-            }
-        }
-
-        Text{
-            id: interactionButton
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 430
-            color: currentPage === 5 ? Theme.selectedColor : Theme.textColor
-            text: interactionButtonText.width > mainSplitLine.x ? "I" : "Interaction"
-            font.family: Theme.titleFontFamily
-            font.pixelSize: 23
-
-            TextMetrics {
-                id: interactionButtonText
-                font:interactionButton.font
-                text: "Interaction"
-            }
-
-            Behavior on color {ColorAnimation{ duration:Theme.animationDuration}}
-
-            MouseArea{
-                anchors.fill:parent
-
-                onClicked: {
-                    selectPage(5)
-                }
-            }
-        }
-
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 485
-            color: currentPage === 6 ? Theme.selectedColor : Theme.textColor
-            text: mainSplitLine.x < 130 ? "L" : "Lock screen"
-            font.family: Theme.titleFontFamily
-            font.pixelSize: 23
-            Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
-            MouseArea {
-                anchors.fill: parent
-                anchors.margins: -8
-                cursorShape: Qt.PointingHandCursor
-                onClicked: selectPage(6)
-            }
-        }
-
-        Text {
+        Rectangle {
             id: appearanceButton
-
-            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 42
-            text: Theme.darkMode ? "Dark" : "Light"
-            color: Theme.textColor
-            font.family: Theme.titleFontFamily
-            font.pixelSize: 23
+            anchors.bottomMargin: 36
+            height: 40
+            radius: 12
+            color: appearanceMouse.containsMouse ? Qt.alpha(Theme.textColor, 0.05) : "transparent"
 
-            Behavior on color {
-                ColorAnimation { duration: Theme.animationDuration }
+            Rectangle {
+                id: modeDot
+                anchors.left: parent.left
+                anchors.leftMargin: outline.compact ? (parent.width - width) / 2 : 8
+                anchors.verticalCenter: parent.verticalCenter
+                width: 26
+                height: 26
+                radius: 13
+                color: Qt.alpha(Theme.textColor, 0.08)
+
+                Item {
+                    anchors.centerIn: parent
+                    width: 14
+                    height: 14
+
+                    Item {
+                        width: 24
+                        height: 24
+                        scale: 14 / 24
+                        transformOrigin: Item.TopLeft
+
+                        Shape {
+                            anchors.fill: parent
+                            preferredRendererType: Shape.CurveRenderer
+
+                            ShapePath {
+                                fillColor: "transparent"
+                                strokeColor: Theme.textColor
+                                strokeWidth: 2
+                                capStyle: ShapePath.RoundCap
+                                joinStyle: ShapePath.RoundJoin
+                                PathSvg {
+                                    path: Theme.darkMode
+                                        ? "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"
+                                        : "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M6.34 17.66l-1.41 1.41 M19.07 4.93l-1.41 1.41"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Text {
+                visible: !outline.compact
+                anchors.left: modeDot.right
+                anchors.leftMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                text: Theme.darkMode ? "Dark" : "Light"
+                color: Theme.textColor
+                font.family: Theme.textFontFamily
+                font.pixelSize: 14
             }
 
             MouseArea {
+                id: appearanceMouse
                 anchors.fill: parent
-                anchors.margins: -10
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onEntered: appearanceButton.color = Theme.selectedColor
-                onExited: appearanceButton.color = Theme.textColor
                 onClicked: backend.setColorScheme(Theme.darkMode ? "light" : "dark")
             }
         }
-
     }
-
-
 
     Item{
         id: page
