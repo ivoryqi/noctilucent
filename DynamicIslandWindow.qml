@@ -213,7 +213,6 @@ PanelWindow {
         ? Math.ceil(userConfig.islandTopMargin + root.overviewCapsuleHeight + 8)
         : 0
     readonly property real requestedWindowHeight: Math.max(
-        root.notificationCenterWindowHeight,
         root.capsuleWindowHeight,
         root.connectivityDetailWindowHeight,
         root.overviewWindowHeight,
@@ -357,9 +356,6 @@ PanelWindow {
         ? userConfig.islandTopMargin + 320 + root.controlCenterMaximumExtraHeight + 12
         : 0
 
-    readonly property real notificationCenterWindowHeight: islandContainer.notificationCenterLayerVisible
-        ? userConfig.islandTopMargin + (notificationCenterLoader.item ? notificationCenterLoader.item.contentHeight : 400) + 6
-        : 0
     readonly property real connectivityDetailGap: 16
     readonly property int connectivityDetailAnimationDuration: 360
     readonly property string overviewWallpaperSource: overviewWallpaperCache.effectiveSource
@@ -720,10 +716,7 @@ PanelWindow {
     }
 
     function toggleNotificationCenterWindow() {
-        if (islandContainer.islandState === "notification_center")
-            islandContainer.smartRestoreState();
-        else
-            islandContainer.showNotificationCenter();
+        toggleControlCenterWindow();
     }
 
     function toggleWallpaperPickerWindow() {
@@ -1357,16 +1350,16 @@ PanelWindow {
                     smartRestoreState();
                 return;
             case "toggleNotificationCenter":
-                if (islandState === "notification_center")
+                if (islandState === "control_center")
                     smartRestoreState();
                 else
-                    showNotificationCenter();
+                    showControlCenter();
                 return;
             case "openNotificationCenter":
-                showNotificationCenter();
+                showControlCenter();
                 return;
             case "closeNotificationCenter":
-                if (islandState === "notification_center")
+                if (islandState === "control_center")
                     smartRestoreState();
                 return;
             case "toggleControlCenter":
@@ -1912,15 +1905,6 @@ PanelWindow {
             stopAutoHideTimer();
         }
 
-        function showNotificationCenter() {
-            cancelSideSwipeSettle();
-            abortSideTransientMode();
-            clearTransientCapsule();
-            islandState = "notification_center";
-            mainCapsule.displayedWidth = mainCapsule.baseTargetWidth;
-            stopAutoHideTimer();
-        }
-
 
         function showWallpaperPicker() {
             cancelSideSwipeSettle();
@@ -2177,8 +2161,6 @@ PanelWindow {
                     return controlCenterLoader.item && controlCenterLoader.item.powerViewActive
                         ? 150
                         : 320 + (controlCenterLoader.item ? controlCenterLoader.item.controlCenterExtraHeight : 32);
-                case "notification_center":
-                    return notificationCenterLoader.item ? notificationCenterLoader.item.contentHeight : 200;
                 case "wallpaper_picker":
                 case "application_launcher":
                 case "file_shelf":
@@ -2823,30 +2805,9 @@ PanelWindow {
                             root.setConnectivityDetailVisible(kind, open);
                         }
                         weatherService: root.weatherService
+                        notificationModel: islandContainer.notificationHistoryModel
                         onWeatherRequested: islandContainer.showWeather()
                         onCalendarRequested: islandContainer.showCalendar()
-                    }
-                }
-            }
-
-            Loader {
-                id: notificationCenterLoader
-                anchors.fill: parent
-                active: islandContainer.notificationCenterLayerVisible
-                asynchronous: false
-                visible: active
-                onLoaded: islandContainer.forceActiveFocus()
-
-                sourceComponent: Component {
-                    NotificationCenterLayer {
-                        notificationModel: islandContainer.notificationHistoryModel
-                        iconFontFamily: root.iconFontFamily
-                        textFontFamily: root.textFontFamily
-                        heroFontFamily: root.heroFontFamily
-
-                        onClearAllRequested: {
-                            islandContainer.notificationHistoryModel.clear();
-                        }
                     }
                 }
             }
