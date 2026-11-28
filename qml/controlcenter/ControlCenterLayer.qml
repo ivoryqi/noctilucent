@@ -116,7 +116,6 @@ Item {
     readonly property color buttonFill: StyleTokens.buttonFill
     readonly property color buttonFillHover: StyleTokens.buttonFillHover
     readonly property color buttonFillPressed: StyleTokens.buttonFillPressed
-    readonly property var batteryModeGlyphs: ["", "", ""]
     readonly property real batteryDrawerHandleHeight: 20
     readonly property real batteryDrawerContentGap: 8
     readonly property real batteryModeCardHeight: 80
@@ -124,8 +123,8 @@ Item {
     readonly property real roundToggleButtonGap: 18
     // Content is header 28 + 4 tiles/sliders rows + notifications 218 + gaps,
     // minus the 320 the window already reserves.
-    readonly property real controlCenterExtraHeight: 266
-    readonly property real controlCenterMaximumExtraHeight: 266
+    readonly property real controlCenterExtraHeight: 290
+    readonly property real controlCenterMaximumExtraHeight: 290
     readonly property bool bluetoothAvailable: !!bluetoothAdapter
     readonly property var bluetoothAdapter: Bluetooth.defaultAdapter
     readonly property var bluetoothDeviceValues: bluetoothAdapter ? bluetoothAdapter.devices.values : []
@@ -1497,7 +1496,7 @@ Item {
 
                 Text {
                     text: batteryCapacity + "%"
-                    color: StyleTokens.white
+                    color: StyleTokens.textPrimaryBright
                     font.pixelSize: 13
                     font.family: textFontFamily
                     font.weight: Font.DemiBold
@@ -1507,7 +1506,7 @@ Item {
                 ControlIcon {
                     kind: "bolt"
                     size: 13
-                    color: StyleTokens.white
+                    color: StyleTokens.textPrimaryBright
                     visible: isCharging
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -1535,7 +1534,7 @@ Item {
                             color: {
                                 if (batteryCapacity <= 10 && !isCharging) return StyleTokens.danger;
                                 if (batteryCapacity <= 20 && !isCharging) return StyleTokens.warning;
-                                return StyleTokens.white;
+                                return StyleTokens.textPrimaryBright;
                             }
 
                             Behavior on width {
@@ -1638,7 +1637,7 @@ Item {
         ControlSliderCard {
             id: brightnessCard
             width: parent.width
-            height: 64
+            height: 76
             title: "Display"
             iconKind: "sun"
             textFontFamily: controlCenter.textFontFamily
@@ -1671,7 +1670,7 @@ Item {
         ControlSliderCard {
             id: volumeCard
             width: parent.width
-            height: 64
+            height: 76
             title: "Sound"
             iconKind: "speaker"
             textFontFamily: controlCenter.textFontFamily
@@ -1745,22 +1744,22 @@ Item {
 
             Repeater {
                 model: [
-                    { glyph: "\uf023", action: "triggerLock" },
-                    { glyph: "\uf186", action: "triggerSleep" },
-                    { glyph: "\uf021", action: "triggerRestart" },
-                    { glyph: "\uf011", action: "triggerShutdown" }
+                    { icon: "lock", action: "triggerLock" },
+                    { icon: "moon", action: "triggerSleep" },
+                    { icon: "restart", action: "triggerRestart" },
+                    { icon: "power", action: "triggerShutdown" }
                 ]
 
                 delegate: Item {
                     width: 56
                     height: 56
 
-                    Text {
+                    ControlIcon {
                         anchors.centerIn: parent
-                        text: modelData.glyph
+                        kind: modelData.icon
+                        size: 36
+                        strokeWidth: 1.8
                         color: StyleTokens.textPrimary
-                        font.pixelSize: 38
-                        font.family: controlCenter.iconFontFamily
                     }
 
                     MouseArea {
