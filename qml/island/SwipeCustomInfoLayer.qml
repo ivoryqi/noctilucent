@@ -143,7 +143,7 @@ Item {
                             anchors.fill: parent
                             gradient: Gradient {
                                 GradientStop { position: 0; color: "#a56e5a" }
-                                GradientStop { position: 1; color: "#493b43" }
+                                GradientStop { position: 1; color: StyleTokens.inputBorder }
                             }
                         }
 
@@ -165,7 +165,7 @@ Item {
                             anchors.leftMargin: 5
                             anchors.bottomMargin: 5
                             radius: 1
-                            color: "#b8ffffff"
+                            color: Qt.alpha(StyleTokens.textPrimary, 0.72)
                         }
 
                         Rectangle {
@@ -173,7 +173,7 @@ Item {
                             radius: root.albumCoverRadius
                             color: "transparent"
                             border.width: 1
-                            border.color: "#2effffff"
+                            border.color: Qt.alpha(StyleTokens.textPrimary, 0.18)
                         }
                     }
                 }
@@ -191,7 +191,7 @@ Item {
                         anchors.verticalCenterOffset: root.iconVerticalOffset
                         visible: parent.parent.hasIcon && !parent.parent.isBattery && !parent.parent.isWeather
                         text: modelData.icon || ""
-                        color: "white"
+                        color: StyleTokens.textPrimaryBright
                         font.pixelSize: root.iconPixelSize
                         font.family: root.iconFontFamily
                     }
@@ -220,10 +220,10 @@ Item {
                             if (charging)
                                 return "white";
                             if (level <= 20)
-                                return "#ff3b30";
+                                return StyleTokens.danger;
                             return "white";
                         }
-                        readonly property color emptyColor: Qt.rgba(1, 1, 1, 0.56)
+                        readonly property color emptyColor: Qt.alpha(StyleTokens.textPrimary, 0.56)
 
                         Rectangle {
                             id: batteryBody
@@ -270,7 +270,7 @@ Item {
 
                                 Text {
                                     text: batteryShape.level + ""
-                                    color: "black"
+                                    color: StyleTokens.panel
                                     font.pixelSize: root.batteryFontSizeCharging
                                     font.family: root.textFontFamily
                                     font.weight: Font.DemiBold
@@ -280,7 +280,7 @@ Item {
 
                                 Text {
                                     text: root.chargingIconGlyph
-                                    color: "#242424"
+                                    color: StyleTokens.moduleHover
                                     font.pixelSize: root.batteryBoltSize
                                     font.family: root.iconFontFamily
                                     verticalAlignment: Text.AlignVCenter
@@ -326,7 +326,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.boundedTextWidth
                     text: modelData.text || ""
-                    color: "white"
+                    color: StyleTokens.textPrimaryBright
                     font.pixelSize: root.textPixelSize
                     font.family: root.textFontFamily
                     font.weight: Font.Bold
@@ -355,7 +355,7 @@ Item {
         width: textWidth
         anchors.verticalCenter: parent.verticalCenter
         text: timeText
-        color: "white"
+        color: StyleTokens.textPrimaryBright
         opacity: 1 - clampedProgress
         font.pixelSize: root.textPixelSize + 1
         font.family: timeFontFamily
