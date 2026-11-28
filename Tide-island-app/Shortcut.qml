@@ -23,7 +23,7 @@ PagePanel {
                 "action": "Lock screen",
                 "mods": "SUPER",
                 "key": "L",
-                "target": "tide",
+                "target": "noctil",
                 "method": "lockScreen"
             },
             {
@@ -37,98 +37,98 @@ PagePanel {
                 "action": "Next island view",
                 "mods": "SUPER",
                 "key": "right",
-                "target": "tide",
+                "target": "noctil",
                 "method": "swipeRight"
             },
             {
                 "action": "Previous island view",
                 "mods": "SUPER",
                 "key": "left",
-                "target": "tide",
+                "target": "noctil",
                 "method": "swipeLeft"
             },
             {
                 "action": "Clock view",
                 "mods": "SUPER",
                 "key": "down",
-                "target": "tide",
+                "target": "noctil",
                 "method": "showClock"
             },
             {
                 "action": "Timer",
                 "mods": "SUPER",
                 "key": "T",
-                "target": "tide",
+                "target": "noctil",
                 "method": "showTimer"
             },
             {
                 "action": "Music player",
                 "mods": "SUPER",
                 "key": "M",
-                "target": "tide",
+                "target": "noctil",
                 "method": "togglePlayer"
             },
             {
                 "action": "Control center",
                 "mods": "SUPER",
                 "key": "C",
-                "target": "tide",
+                "target": "noctil",
                 "method": "toggleControlCenter"
             },
             {
                 "action": "Power menu",
                 "mods": "SUPER",
                 "key": "P",
-                "target": "tide",
+                "target": "noctil",
                 "method": "togglePowerMenu"
             },
             {
                 "action": "Notification history",
                 "mods": "SUPER",
                 "key": "N",
-                "target": "tide",
+                "target": "noctil",
                 "method": "toggleNotificationCenter"
             },
             {
                 "action": "Wallpaper library",
                 "mods": "SUPER",
                 "key": "W",
-                "target": "tide",
+                "target": "noctil",
                 "method": "toggleWallpaperPicker"
             },
             {
                 "action": "Application launcher",
                 "mods": "SUPER",
                 "key": "slash",
-                "target": "tide",
+                "target": "noctil",
                 "method": "toggleApplicationLauncher"
             },
             {
                 "action": "File shelf",
                 "mods": "SUPER",
                 "key": "O",
-                "target": "tide",
+                "target": "noctil",
                 "method": "toggleFileShelf"
             },
             {
                 "action": "Clipboard manager",
                 "mods": "SUPER",
                 "key": "V",
-                "target": "tide",
+                "target": "noctil",
                 "method": "toggleClipboard"
             },
             {
                 "action": "Weather",
                 "mods": "SUPER",
                 "key": "E",
-                "target": "tide",
+                "target": "noctil",
                 "method": "toggleWeather"
             },
             {
                 "action": "Calendar",
                 "mods": "SUPER",
                 "key": "K",
-                "target": "tide",
+                "target": "noctil",
                 "method": "toggleCalendar"
             },
             {
@@ -245,7 +245,7 @@ PagePanel {
     }
 
     function shortcutCommand(shortcut) {
-        return "/usr/bin/quickshell ipc --any-display -p /usr/share/tide-island call "
+        return "/usr/bin/quickshell ipc --any-display -p /usr/share/noctil call "
             + shortcut.target + " " + shortcut.method
     }
 
@@ -720,7 +720,7 @@ PagePanel {
                     width: parent.width
                     visible: supportsNiriShortcutSnippets
                     title: "Niri config.kdl"
-                    pathLabel: "~/.config/tide-island/niri-shortcuts.kdl"
+                    pathLabel: "~/.config/noctil/niri-shortcuts.kdl"
                     description: "Tide includes this file from ~/.config/niri/config.kdl after niri validate succeeds."
                     code: root.niriConfigCommands()
                 }
