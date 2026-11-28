@@ -1,5 +1,5 @@
 post_install() {
-  echo ":: Tide Island has been installed."
+  echo ":: Noctilucent has been installed."
   echo ":: To start the island and enable it on login, run:"
   echo "   systemctl --user enable --now tide-island"
   echo ""
@@ -8,7 +8,7 @@ post_install() {
 }
 
 post_upgrade() {
-  echo ":: Tide Island has been updated."
+  echo ":: Noctilucent has been updated."
   echo ":: Restarting the service..."
   systemctl --user daemon-reload
   if systemctl --user is-active --quiet tide-island; then
