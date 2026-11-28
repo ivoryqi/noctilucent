@@ -193,12 +193,18 @@ Item {
         command: ["bash", root.scriptPath, "stop"]
         running: false
         onExited: (code, status) => {
-            root.notify("Recording saved", root.outputPath.substring(root.outputPath.lastIndexOf("/") + 1));
+            console.log("recorder: stop exited " + code);
+            if (code === 0)
+                root.notify("Recording saved", root.outputPath.substring(root.outputPath.lastIndexOf("/") + 1));
+            else
+                root.notify("Recording not saved", "The recorder did not finish cleanly. Check the log with: journalctl --user -f");
             root.busy = false;
-            root.recording = false;
-            root.paused = false;
-            root.elapsedSeconds = 0;
-            root.statusText = "";
+            if (code === 0) {
+                root.recording = false;
+                root.paused = false;
+                root.elapsedSeconds = 0;
+                root.statusText = "";
+            }
             root.refresh();
         }
     }
