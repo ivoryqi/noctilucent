@@ -18,22 +18,26 @@
 > Original work: [Tide Island](https://github.com/enhaoswen/Tide-island) by
 > [enhaoswen](https://github.com/enhaoswen), licensed GPL-3.0.
 > This fork is licensed GPL-3.0 too, and the original `LICENSE` file is unchanged.
-> Changes made on 2026-11-28: colour tokens and panel surface, an optional palette file read at
-> runtime, a matugen template, an installer script, and this README.
-> Everything that makes the island work is upstream's work. Bugs introduced by the restyle are mine,
+> Changes made on 2026-11-28: restyled colour tokens and panel surface, a palette file read at
+> runtime, a matugen template, an installer script, a reworked settings app, a few optional extras
+> (listed below) and this README.
+> Everything that makes the island work is upstream's work. Bugs introduced by my changes are mine,
 > not his.
+
+> [!WARNING]
+> **Untested.** None of this has been compiled or run yet. Expect build errors and rough edges, and
+> read the code before you install it on a machine you care about.
 
 ---
 
 ## What this is
 
 Noctilucent is a small widget that sits at the top of the screen as a pill and opens into panels:
-clock, music, control centre, app launcher, clipboard history, calendar, wallpaper picker, power
-menu, notification centre, workspace overview, lock screen. This fork keeps all of that and changes
-how it looks: solid black surfaces, cool near-white text, one periwinkle accent, and a palette that
-can be regenerated from the wallpaper.
+clock, music, control centre with notifications, app launcher, clipboard history, calendar, wallpaper
+picker, power menu, workspace overview and lock screen. It also ships a settings app.
 
-Layout, animations, keybinds and IPC commands are upstream's. Nothing structural was rewritten.
+The fork changes how it looks: solid black surfaces, one periwinkle accent, and a palette that can be
+regenerated from the wallpaper. Layout, animations and the existing IPC commands are upstream's.
 
 ## Renamed: tide-island is now noctil
 
@@ -63,42 +67,48 @@ hand. To update, run the install command again.
 
 ## What changed from upstream
 
-| | Upstream | Here |
-| --- | --- | --- |
-| Panel surface | translucent charcoal `#202125` with a glass sheen | solid black `#000000` |
-| Primary text | `#f5f5f7` | `#e2e4ec` |
-| Secondary text | `#b6b6bf` | `#98959a` |
-| Selected row and cards | `#26272b` | `#2a2d2e` |
-| Accent | iOS blue `#0a84ff` | periwinkle `#78a3f2` |
-| Search and input fields | `#323236` | `#121316` |
-| Default island width | `140` | `100` (height stays `38`) |
-| Workspace-change pop-up, charging / discharging pop-up | shown | removed |
-| Control center | Wi-Fi/Bluetooth cards, battery profile drawer, Silent/Night toggles, light sliders, Nerd Font icons | 2x2 tiles (Wi-Fi, Focus, Bluetooth, Night Light), accent sliders, notifications built in, header shows time and battery only, icons drawn natively (no Nerd Font needed here) |
-| Notification panel | separate panel | merged into the control center |
+- **Look.** Every colour comes from a palette (`StyleTokens`), with solid black panels by default.
+- **Palette file.** Colours load from `~/.config/noctil/palette.json` and reload while the shell
+  runs, so a new wallpaper repaints the island without a restart.
+- **Matugen template.** `matugen/tide-island.json` maps Material You roles onto the palette tokens.
+- **Control center.** 2x2 tiles (Wi-Fi, Focus, Bluetooth, Night Light), accent sliders, notifications
+  built in (the separate notification panel is gone), a header with time and battery, and icons drawn
+  natively in QML, so no Nerd Font is needed there.
+- **Island.** Default width `100` instead of `140` (height stays `38`). The workspace-change and
+  charging pop-ups are removed. Bar styles (tide, music, minimal) follow the transparency and blur
+  settings.
+- **Settings app.** Restyled, with pages regrouped: Tools (capture, volume/brightness pill,
+  recorder), Media inside General, and a new Notifications page.
+- **Fonts.** Default text fonts are SF Pro, see [Fonts](#fonts).
+- **Installer script.** `install-tide-island-black.sh` walks through dependencies, build and matugen,
+  asking before each step. It does not touch your Hyprland config.
 
-Plus:
+Optional additions, all off or inert until you use them, with defaults unchanged:
 
-- **Palette file.** Colours can be loaded from `~/.config/noctil/palette.json` and reloaded
-  while the shell is running, so changing the wallpaper repaints the island without a restart.
-- **Matugen template.** `matugen/tide-island.json` maps Material You roles onto the island's tokens.
-- **Installer script.** `install-tide-island-black.sh` walks through dependencies, build and
-  matugen, asking before each step. It does not touch your Hyprland config.
-- **This README.** Upstream's is written for upstream; this one is written for this fork.
+- **Screen recorder.** An island panel driven by `scripts/recorder.sh` (gpu-screen-recorder). IPC
+  target `recorder`: `toggle`, `toggleRecording`, `start`, `stop`, `pause`, `show`, `open`, `close`.
+- **Screenshot and colour picker.** `scripts/capture.sh` (grim, slurp, hyprpicker). IPC target
+  `capture`: `region`, `screen`, `window`, `pick`.
+- **Volume and brightness pill.** A slider pill, off by default (`osdEnabled`, `osdPosition`,
+  `osdTimeout`). The island's own indicator stays as it was unless you turn this on.
+- **Notification options.** `notificationPopups` and `notificationTimeout`.
+
+No keybinds are added or changed. The bind form is the one shown above, for example
+`... call capture region` or `... call recorder toggle`.
 
 The narrower default island width only applies when `~/.config/noctil/userconfig.json` has no
 `islandWidth` entry. If you already ran upstream, that file has `"islandWidth": 140` in it and the
-saved value wins; change it to `100` (or delete the key) to pick up the new default.
-
-The removed pop-ups also took the "Show Workspace Change" switch out of the settings app. An old
-`islandShowWorkspaceOnAutoHide` entry in `userconfig.json` is ignored.
-
-The settings app and the lock screen were left as upstream has them.
+saved value wins; change it to `100` (or delete the key) to pick up the new default. An old
+`islandShowWorkspaceOnAutoHide` entry is ignored.
 
 ## Requirements
 
 - Hyprland or niri on Wayland
 - Quickshell 0.3.0 or newer
 - Qt 6.6 or newer, plus a C++ toolchain (CMake, Ninja, a compiler)
+- Optional, for the extras: `grim`, `slurp`, `hyprpicker`, `jq` (capture), `gpu-screen-recorder`
+  (recorder), `matugen` (palette from wallpaper)
+- Optional: SF Pro, see [Fonts](#fonts)
 
 On Arch the dependencies are:
 
@@ -267,6 +277,29 @@ The tokens that carry most of the look:
 The full list is the set of colour properties in `backend/StyleTokensBackend.h`; radii and animation
 durations stay fixed.
 
+## Fonts
+
+The default text, hero and time fonts are SF Pro (`SF Pro Text` for body text, `SF Pro Display` for
+headings and the clock). If a family is not installed the shell falls back to `SF Pro`, then
+`Inter`, then the system sans. The icon font (`JetBrainsMono Nerd Font` by default) is a separate
+setting and is not affected.
+
+SF Pro is Apple's font and is **not included** in this repository. Its licence does not allow
+redistribution, so install it yourself. On Arch the AUR package `apple-fonts` downloads it from Apple:
+
+```bash
+yay -S apple-fonts
+fc-cache -f
+```
+
+Its PKGBUILD installs the SF Pro, SF Compact, SF Mono and New York files into `/usr/share/fonts`.
+The family names come from Apple's SF Pro files and are `SF Pro Display`, `SF Pro Text`, `SF Pro`
+and `SF Pro Rounded`; check yours with `fc-list | grep "SF Pro"`. I have not run the package.
+
+Fonts you already saved in `~/.config/noctil/userconfig.json` (`textFontFamily`, `heroFontFamily`,
+`timeFontFamily`, `iconFontFamily`) are kept as they are. The new defaults only apply where no value
+is set. You can change any of them on the settings app's Fonts page.
+
 ## Updating
 
 ```bash
@@ -305,7 +338,7 @@ Upstream is no longer actively maintained and has a rewrite in progress at
 - **Tide Island** by [enhaoswen](https://github.com/enhaoswen) and its contributors: the design,
   the QML, the C++ backends, the docs and the installer this fork builds on.
 - **This fork's changes**: colour tokens, panel surface, palette loading, matugen template, installer
-  script and README, 2026-11-28.
+  script, settings app rework, optional extras and README, 2026-11-28.
 - **License**: GNU General Public License v3.0, the same as upstream. The original `LICENSE` file is
   unchanged. Source is available in this repository, which is what the license requires.
 
