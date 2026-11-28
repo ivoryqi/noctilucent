@@ -45,6 +45,8 @@ Layout, animations, keybinds and IPC commands are upstream's. Nothing structural
 | Selected row and cards | `#26272b` | `#2a2d2e` |
 | Accent | iOS blue `#0a84ff` | periwinkle `#78a3f2` |
 | Search and input fields | `#323236` | `#121316` |
+| Default island width | `140` | `100` (height stays `38`) |
+| Workspace-change pop-up, charging / discharging pop-up | shown | removed |
 
 Plus:
 
@@ -54,6 +56,13 @@ Plus:
 - **Installer script.** `install-tide-island-black.sh` walks through dependencies, build and
   matugen, asking before each step. It does not touch your Hyprland config.
 - **This README.** Upstream's is written for upstream; this one is written for this fork.
+
+The narrower default island width only applies when `~/.config/tide-island/userconfig.json` has no
+`islandWidth` entry. If you already ran upstream, that file has `"islandWidth": 140` in it and the
+saved value wins; change it to `100` (or delete the key) to pick up the new default.
+
+The removed pop-ups also took the "Show Workspace Change" switch out of the settings app. An old
+`islandShowWorkspaceOnAutoHide` entry in `userconfig.json` is ignored.
 
 The settings app and the lock screen were left as upstream has them.
 
