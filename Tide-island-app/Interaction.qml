@@ -228,6 +228,15 @@ SettingsPage {
         AutoHideRow { width: parent.width }
         SettingsDivider { width: parent.width }
         HideDelayRow { width: parent.width }
+        SettingsDivider { width: parent.width }
+        RadiusRow {
+            width: parent.width
+            title: "Hover expand delay"
+            keyName: "hoverExpandDelay"
+            defaultValue: 350
+            maximum: 1500
+            unit: "ms"
+        }
     }
 
     SettingsSectionLabel { text: "Player" }
