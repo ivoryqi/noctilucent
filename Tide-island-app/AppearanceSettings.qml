@@ -216,6 +216,68 @@ SettingsPage {
         }
     }
 
+    SettingsSectionLabel { text: "Panel opacity" }
+
+    SettingsCard {
+        width: parent.width
+
+        OpacityRow {
+            width: parent.width
+            title: "Control Center"
+            keyName: "panelOpacity_controlCenter"
+        }
+        SettingsDivider { width: parent.width }
+        OpacityRow {
+            width: parent.width
+            title: "Music player"
+            keyName: "panelOpacity_player"
+        }
+        SettingsDivider { width: parent.width }
+        OpacityRow {
+            width: parent.width
+            title: "Launcher"
+            keyName: "panelOpacity_launcher"
+        }
+        SettingsDivider { width: parent.width }
+        OpacityRow {
+            width: parent.width
+            title: "Wallpaper switcher"
+            keyName: "panelOpacity_wallpaper"
+        }
+        SettingsDivider { width: parent.width }
+        OpacityRow {
+            width: parent.width
+            title: "Clipboard"
+            keyName: "panelOpacity_clipboard"
+        }
+        SettingsDivider { width: parent.width }
+        OpacityRow {
+            width: parent.width
+            title: "Calendar"
+            keyName: "panelOpacity_calendar"
+        }
+        SettingsDivider { width: parent.width }
+        OpacityRow {
+            width: parent.width
+            title: "Weather"
+            keyName: "panelOpacity_weather"
+        }
+        SettingsDivider { width: parent.width }
+        OpacityRow {
+            width: parent.width
+            title: "Notification panel"
+            keyName: "panelOpacity_notification"
+        }
+        Text {
+            width: parent.width
+            text: "Untouched panels follow General > Background Transparency. Move a slider to give one panel its own opacity; Reset returns it."
+            color: Theme.subtleTextColor
+            wrapMode: Text.WordWrap
+            font.family: Theme.textFontFamily
+            font.pixelSize: 12
+        }
+    }
+
     SettingsSectionLabel { text: "Families" }
 
     SettingsCard {
