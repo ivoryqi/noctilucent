@@ -12,8 +12,7 @@ Rectangle {
 
     property string title: ""
     property string subtitle: ""
-    property string glyph: ""
-    property string iconFontFamily: ""
+    property string iconKind: ""
     property string textFontFamily: ""
     property bool active: false
     property bool toggleEnabled: true
@@ -63,12 +62,11 @@ Rectangle {
             ColorAnimation { duration: StyleTokens.durationFast }
         }
 
-        Text {
+        ControlIcon {
             anchors.centerIn: parent
-            text: root.glyph
+            kind: root.iconKind
+            size: 20
             color: root.active ? "#0b0c10" : StyleTokens.textSecondary
-            font.pixelSize: 18
-            font.family: root.iconFontFamily
         }
 
         MouseArea {
