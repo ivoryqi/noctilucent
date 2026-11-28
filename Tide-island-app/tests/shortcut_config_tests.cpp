@@ -38,9 +38,6 @@ class ShortcutConfigTests : public QObject {
 
 private slots:
     void hyprlandDefaultsIncludeWorkspaceOverview();
-    void defaultsCycleIslandViewsWithArrowKeys();
-    void legacyArrowShortcutsMigrateToBidirectionalCycle();
-    void defaultsIncludeTimer();
     void defaultsIncludePowerMenu();
     void defaultsIncludeNotificationHistory();
     void defaultsIncludeApplicationLauncher();
@@ -102,34 +99,6 @@ void ShortcutConfigTests::hyprlandDefaultsIncludeWorkspaceOverview()
     QVERIFY(foundOverview);
 }
 
-void ShortcutConfigTests::defaultsCycleIslandViewsWithArrowKeys()
-{
-    QTemporaryDir configHome;
-    QVERIFY(configHome.isValid());
-    qputenv("XDG_CONFIG_HOME", configHome.path().toLocal8Bit());
-    qputenv("TIDE_ISLAND_COMPOSITOR", "hyprland");
-
-    Backend backend;
-    bool foundNextView = false;
-    bool foundPreviousView = false;
-    for (const QVariant &value : backend.shortcutBindings()) {
-        const QVariantMap binding = value.toMap();
-        foundNextView = foundNextView
-            || (binding.value(QStringLiteral("mods")).toString() == QStringLiteral("SUPER")
-                && binding.value(QStringLiteral("key")).toString() == QStringLiteral("right")
-                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("tide")
-                && binding.value(QStringLiteral("method")).toString() == QStringLiteral("swipeRight"));
-        foundPreviousView = foundPreviousView
-            || (binding.value(QStringLiteral("mods")).toString() == QStringLiteral("SUPER")
-                && binding.value(QStringLiteral("key")).toString() == QStringLiteral("left")
-                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("tide")
-                && binding.value(QStringLiteral("method")).toString() == QStringLiteral("swipeLeft"));
-    }
-
-    QVERIFY(foundNextView);
-    QVERIFY(foundPreviousView);
-}
-
 void ShortcutConfigTests::defaultsIncludeFileShelf()
 {
     QTemporaryDir configHome;
@@ -144,7 +113,7 @@ void ShortcutConfigTests::defaultsIncludeFileShelf()
         foundFileShelf = foundFileShelf
             || (binding.value(QStringLiteral("mods")).toString() == QStringLiteral("SUPER")
                 && binding.value(QStringLiteral("key")).toString() == QStringLiteral("O")
-                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("tide")
+                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("noctil")
                 && binding.value(QStringLiteral("method")).toString() == QStringLiteral("toggleFileShelf"));
     }
 
@@ -165,7 +134,7 @@ void ShortcutConfigTests::defaultsIncludeClipboard()
         foundClipboard = foundClipboard
             || (binding.value(QStringLiteral("mods")).toString() == QStringLiteral("SUPER")
                 && binding.value(QStringLiteral("key")).toString() == QStringLiteral("V")
-                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("tide")
+                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("noctil")
                 && binding.value(QStringLiteral("method")).toString() == QStringLiteral("toggleClipboard"));
     }
 
@@ -186,7 +155,7 @@ void ShortcutConfigTests::defaultsIncludeWeather()
         foundWeather = foundWeather
             || (binding.value(QStringLiteral("mods")).toString() == QStringLiteral("SUPER")
                 && binding.value(QStringLiteral("key")).toString() == QStringLiteral("E")
-                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("tide")
+                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("noctil")
                 && binding.value(QStringLiteral("method")).toString() == QStringLiteral("toggleWeather"));
     }
 
@@ -207,32 +176,11 @@ void ShortcutConfigTests::defaultsIncludeCalendar()
         foundCalendar = foundCalendar
             || (binding.value(QStringLiteral("mods")).toString() == QStringLiteral("SUPER")
                 && binding.value(QStringLiteral("key")).toString() == QStringLiteral("K")
-                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("tide")
+                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("noctil")
                 && binding.value(QStringLiteral("method")).toString() == QStringLiteral("toggleCalendar"));
     }
 
     QVERIFY(foundCalendar);
-}
-
-void ShortcutConfigTests::defaultsIncludeTimer()
-{
-    QTemporaryDir configHome;
-    QVERIFY(configHome.isValid());
-    qputenv("XDG_CONFIG_HOME", configHome.path().toLocal8Bit());
-    qputenv("TIDE_ISLAND_COMPOSITOR", "hyprland");
-
-    Backend backend;
-    bool foundTimer = false;
-    for (const QVariant &value : backend.shortcutBindings()) {
-        const QVariantMap binding = value.toMap();
-        foundTimer = foundTimer
-            || (binding.value(QStringLiteral("mods")).toString() == QStringLiteral("SUPER")
-                && binding.value(QStringLiteral("key")).toString() == QStringLiteral("T")
-                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("tide")
-                && binding.value(QStringLiteral("method")).toString() == QStringLiteral("showTimer"));
-    }
-
-    QVERIFY(foundTimer);
 }
 
 void ShortcutConfigTests::defaultsIncludePowerMenu()
@@ -249,53 +197,11 @@ void ShortcutConfigTests::defaultsIncludePowerMenu()
         foundPowerMenu = foundPowerMenu
             || (binding.value(QStringLiteral("mods")).toString() == QStringLiteral("SUPER")
                 && binding.value(QStringLiteral("key")).toString() == QStringLiteral("P")
-                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("tide")
+                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("noctil")
                 && binding.value(QStringLiteral("method")).toString() == QStringLiteral("togglePowerMenu"));
     }
 
     QVERIFY(foundPowerMenu);
-}
-
-void ShortcutConfigTests::legacyArrowShortcutsMigrateToBidirectionalCycle()
-{
-    QTemporaryDir configHome;
-    QVERIFY(configHome.isValid());
-    qputenv("XDG_CONFIG_HOME", configHome.path().toLocal8Bit());
-    qputenv("TIDE_ISLAND_COMPOSITOR", "hyprland");
-
-    Backend backend;
-    QVariantMap config;
-    config.insert(QStringLiteral("shortcutBindings"), QVariantList{
-        QVariantMap{
-            {QStringLiteral("mods"), QStringLiteral("SUPER")},
-            {QStringLiteral("key"), QStringLiteral("right")},
-            {QStringLiteral("target"), QStringLiteral("tide")},
-            {QStringLiteral("method"), QStringLiteral("showLyrics")},
-        },
-        QVariantMap{
-            {QStringLiteral("mods"), QStringLiteral("SUPER")},
-            {QStringLiteral("key"), QStringLiteral("left")},
-            {QStringLiteral("target"), QStringLiteral("tide")},
-            {QStringLiteral("method"), QStringLiteral("showCustom")},
-        },
-    });
-    QVERIFY(backend.save(config));
-
-    Backend reloaded;
-    bool migratedRight = false;
-    bool migratedLeft = false;
-    for (const QVariant &value : reloaded.shortcutBindings()) {
-        const QVariantMap binding = value.toMap();
-        migratedRight = migratedRight
-            || (binding.value(QStringLiteral("key")).toString() == QStringLiteral("right")
-                && binding.value(QStringLiteral("method")).toString() == QStringLiteral("swipeRight"));
-        migratedLeft = migratedLeft
-            || (binding.value(QStringLiteral("key")).toString() == QStringLiteral("left")
-                && binding.value(QStringLiteral("method")).toString() == QStringLiteral("swipeLeft"));
-    }
-
-    QVERIFY(migratedRight);
-    QVERIFY(migratedLeft);
 }
 
 void ShortcutConfigTests::defaultsIncludeNotificationHistory()
@@ -312,7 +218,7 @@ void ShortcutConfigTests::defaultsIncludeNotificationHistory()
         foundNotificationHistory = foundNotificationHistory
             || (binding.value(QStringLiteral("mods")).toString() == QStringLiteral("SUPER")
                 && binding.value(QStringLiteral("key")).toString() == QStringLiteral("N")
-                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("tide")
+                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("noctil")
                 && binding.value(QStringLiteral("method")).toString() == QStringLiteral("toggleNotificationCenter"));
     }
     QVERIFY(foundNotificationHistory);
@@ -332,7 +238,7 @@ void ShortcutConfigTests::defaultsIncludeApplicationLauncher()
         foundApplicationLauncher = foundApplicationLauncher
             || (binding.value(QStringLiteral("mods")).toString() == QStringLiteral("SUPER")
                 && binding.value(QStringLiteral("key")).toString() == QStringLiteral("slash")
-                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("tide")
+                && binding.value(QStringLiteral("target")).toString() == QStringLiteral("noctil")
                 && binding.value(QStringLiteral("method")).toString() == QStringLiteral("toggleApplicationLauncher"));
     }
     QVERIFY(foundApplicationLauncher);
@@ -401,7 +307,7 @@ void ShortcutConfigTests::disabledShortcutPersistsAndIsNotGenerated()
     bool disabledPlayer = false;
     for (QVariant &value : bindings) {
         QVariantMap binding = value.toMap();
-        if (binding.value(QStringLiteral("target")).toString() == QStringLiteral("tide")
+        if (binding.value(QStringLiteral("target")).toString() == QStringLiteral("noctil")
             && binding.value(QStringLiteral("method")).toString() == QStringLiteral("togglePlayer")) {
             binding.insert(QStringLiteral("mods"), QString());
             binding.insert(QStringLiteral("key"), QString());
@@ -419,7 +325,7 @@ void ShortcutConfigTests::disabledShortcutPersistsAndIsNotGenerated()
     bool foundDisabledPlayer = false;
     for (const QVariant &value : reloaded.shortcutBindings()) {
         const QVariantMap binding = value.toMap();
-        if (binding.value(QStringLiteral("target")).toString() == QStringLiteral("tide")
+        if (binding.value(QStringLiteral("target")).toString() == QStringLiteral("noctil")
             && binding.value(QStringLiteral("method")).toString() == QStringLiteral("togglePlayer")) {
             QVERIFY(binding.value(QStringLiteral("mods")).toString().isEmpty());
             QVERIFY(binding.value(QStringLiteral("key")).toString().isEmpty());
@@ -503,7 +409,7 @@ void ShortcutConfigTests::niriDefaultsExcludeWorkspaceOverview()
     Backend backend;
     QVERIFY(!backend.supportsTideWorkspaceOverview());
     QVERIFY(backend.supportsNiriShortcutSnippets());
-    QCOMPARE(backend.shortcutBindings().size(), 16);
+    QCOMPARE(backend.shortcutBindings().size(), 13);
 
     for (const QVariant &value : backend.shortcutBindings()) {
         const QVariantMap binding = value.toMap();
@@ -522,24 +428,18 @@ void ShortcutConfigTests::niriConfigUsesNiriKeyNames()
     const QString config = backend.niriConfigCommands();
     QVERIFY(config.contains(QStringLiteral("binds {")));
     QVERIFY(config.contains(QStringLiteral("\"--any-display\"")));
-    QVERIFY(config.contains(QStringLiteral("Super+Right")));
-    QVERIFY(config.contains(QStringLiteral("\"tide\" \"swipeRight\"")));
-    QVERIFY(config.contains(QStringLiteral("Super+Left")));
-    QVERIFY(config.contains(QStringLiteral("\"tide\" \"swipeLeft\"")));
-    QVERIFY(!config.contains(QStringLiteral("\"tide\" \"showCustom\"")));
-    QVERIFY(!config.contains(QStringLiteral("\"tide\" \"showLyrics\"")));
+    QVERIFY(!config.contains(QStringLiteral("\"noctil\" \"showCustom\"")));
+    QVERIFY(!config.contains(QStringLiteral("\"noctil\" \"showLyrics\"")));
     QVERIFY(config.contains(QStringLiteral("Super+W")));
-    QVERIFY(config.contains(QStringLiteral("\"tide\" \"toggleWallpaperPicker\"")));
+    QVERIFY(config.contains(QStringLiteral("\"noctil\" \"toggleWallpaperPicker\"")));
     QVERIFY(config.contains(QStringLiteral("Super+slash")));
-    QVERIFY(config.contains(QStringLiteral("\"tide\" \"toggleApplicationLauncher\"")));
+    QVERIFY(config.contains(QStringLiteral("\"noctil\" \"toggleApplicationLauncher\"")));
     QVERIFY(config.contains(QStringLiteral("Super+O")));
-    QVERIFY(config.contains(QStringLiteral("\"tide\" \"toggleFileShelf\"")));
+    QVERIFY(config.contains(QStringLiteral("\"noctil\" \"toggleFileShelf\"")));
     QVERIFY(config.contains(QStringLiteral("Super+N")));
-    QVERIFY(config.contains(QStringLiteral("\"tide\" \"toggleNotificationCenter\"")));
-    QVERIFY(config.contains(QStringLiteral("Super+T")));
-    QVERIFY(config.contains(QStringLiteral("\"tide\" \"showTimer\"")));
+    QVERIFY(config.contains(QStringLiteral("\"noctil\" \"toggleNotificationCenter\"")));
     QVERIFY(config.contains(QStringLiteral("Super+P")));
-    QVERIFY(config.contains(QStringLiteral("\"tide\" \"togglePowerMenu\"")));
+    QVERIFY(config.contains(QStringLiteral("\"noctil\" \"togglePowerMenu\"")));
     QVERIFY(!config.contains(QStringLiteral("overview")));
     QVERIFY(!config.contains(QStringLiteral("Super+Tab")));
     QVERIFY(!config.contains(QStringLiteral("SUPER+TAB")));
@@ -576,9 +476,9 @@ void ShortcutConfigTests::niriShortcutBindingsCanBeInstalled()
 
     const QString managedConfig = readTextFile(configHome.path() + QStringLiteral("/tide-island/niri-shortcuts.kdl"));
     QVERIFY(managedConfig.contains(QStringLiteral("Super+W")));
-    QVERIFY(managedConfig.contains(QStringLiteral("\"tide\" \"toggleWallpaperPicker\"")));
+    QVERIFY(managedConfig.contains(QStringLiteral("\"noctil\" \"toggleWallpaperPicker\"")));
     QVERIFY(managedConfig.contains(QStringLiteral("Super+N")));
-    QVERIFY(managedConfig.contains(QStringLiteral("\"tide\" \"toggleNotificationCenter\"")));
+    QVERIFY(managedConfig.contains(QStringLiteral("\"noctil\" \"toggleNotificationCenter\"")));
     QVERIFY(!managedConfig.contains(QStringLiteral("overview")));
 
     const QString installedConfig = readTextFile(niriConfig);
@@ -628,7 +528,7 @@ void ShortcutConfigTests::hyprlandSessionPreconfiguresNiriShortcuts()
 
     const QString managedConfig = readTextFile(configHome.path() + QStringLiteral("/tide-island/niri-shortcuts.kdl"));
     QVERIFY(managedConfig.contains(QStringLiteral("Super+W")));
-    QVERIFY(managedConfig.contains(QStringLiteral("\"tide\" \"toggleWallpaperPicker\"")));
+    QVERIFY(managedConfig.contains(QStringLiteral("\"noctil\" \"toggleWallpaperPicker\"")));
     QVERIFY(!managedConfig.contains(QStringLiteral("overview")));
     QVERIFY(readTextFile(niriConfig).contains(QStringLiteral("niri-shortcuts.kdl")));
     QVERIFY(!backend.niriShortcutBindingsNeedApply());
