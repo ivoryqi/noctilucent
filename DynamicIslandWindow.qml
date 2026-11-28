@@ -2131,9 +2131,10 @@ PanelWindow {
                 case "notification_center":
                     return 410;
                 case "wallpaper_picker":
-                case "application_launcher":
                 case "file_shelf":
                     return 1100;
+                case "application_launcher":
+                    return 520;
                 case "clipboard":
                     return 520;
                 case "weather":
@@ -2162,9 +2163,10 @@ PanelWindow {
                         ? 150
                         : 320 + (controlCenterLoader.item ? controlCenterLoader.item.controlCenterExtraHeight : 32);
                 case "wallpaper_picker":
-                case "application_launcher":
                 case "file_shelf":
                     return 260;
+                case "application_launcher":
+                    return 420;
                 case "clipboard":
                     return clipboardLoader.item && clipboardLoader.item.imgFullPreview ? 400 : 350;
                 case "weather":
