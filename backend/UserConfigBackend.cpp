@@ -509,6 +509,18 @@ void UserConfigBackend::loadConfig()
         readSize(QStringLiteral("animationSpeed"), QStringLiteral("speed"), 50, 200);
         for (const QString &panel : sizePanels + QStringList{QStringLiteral("notification")})
             readSize(QStringLiteral("panelOpacity_") + panel, panel + QStringLiteral("_o"), 0, 100);
+        // Per-panel border width ("<panel>_b", px, 0 = no border) and blur switch ("<panel>_blur").
+        const QStringList borderPanels = sizePanels + QStringList{QStringLiteral("notification"), QStringLiteral("island")};
+        for (const QString &panel : borderPanels) {
+            readSize(QStringLiteral("panelBorder_") + panel, panel + QStringLiteral("_b"), 0, 4);
+            const QJsonValue blur = configObject.value(QStringLiteral("panelBlur_") + panel);
+            if (blur.isBool())
+                sizes.insert(panel + QStringLiteral("_blur"), blur.toBool());
+        }
+        // Hover-expand delay (ms) and list row gaps (px) for the launcher and clipboard.
+        readSize(QStringLiteral("hoverExpandDelay"), QStringLiteral("hover"), 0, 2000);
+        readSize(QStringLiteral("launcherRowSpacing"), QStringLiteral("launcher_gap"), 0, 24);
+        readSize(QStringLiteral("clipboardRowSpacing"), QStringLiteral("clipboard_gap"), 0, 24);
         updateField(this, m_panelSizes, sizes, &UserConfigBackend::panelSizesChanged);
     }
     // Keep the last usable lock appearance if an external edit is incomplete.
