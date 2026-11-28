@@ -38,6 +38,18 @@ var styles = [
             ["textMuted", 1.0],
             ["accent", 0.4]
         ]
+    },
+    {
+        id: "music",
+        name: "Music Capsule",
+        subtitle: "Clock pill, plus a cava capsule when music plays",
+        swatches: [
+            ["accent", 1.0],
+            ["accent", 0.7],
+            ["accent", 0.4],
+            ["textPrimaryBright", 1.0],
+            ["textMuted", 1.0]
+        ]
     }
 ];
 
