@@ -104,6 +104,8 @@ qt_add_qml_module(tide-island-config-app
 )
 
 target_include_directories(tide-island-config-app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../backend)
+# The installed command is noctil-config-app; the CMake target keeps its name.
+set_target_properties(tide-island-config-app PROPERTIES OUTPUT_NAME noctil-config-app)
 
 install(TARGETS tide-island-config-app
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
@@ -114,8 +116,8 @@ install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TideIsland
     PATTERN "*.qrc" EXCLUDE
 )
 
-configure_file(tide-island-config.desktop ${CMAKE_CURRENT_BINARY_DIR}/tide-island-config.desktop @ONLY)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tide-island-config.desktop
+configure_file(tide-island-config.desktop ${CMAKE_CURRENT_BINARY_DIR}/noctil-config.desktop @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/noctil-config.desktop
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
 )
 
