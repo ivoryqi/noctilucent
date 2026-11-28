@@ -353,93 +353,41 @@ FocusScope {
         anchors.margins: 16
         spacing: 8
 
-        // Header
-        RowLayout {
+        // Header: centered month and year, round arrows at the corners.
+        Item {
             Layout.fillWidth: true
             Layout.preferredHeight: 28
-            spacing: 8
 
-            // Calendar icon
-            Shape {
-                Layout.preferredWidth: 15
-                Layout.preferredHeight: 15
-                preferredRendererType: Shape.CurveRenderer
-                Layout.alignment: Qt.AlignVCenter
-
-                ShapePath {
-                    fillColor: StyleTokens.transparent
-                    strokeColor: StyleTokens.textDim
-                    strokeWidth: 1.4
-                    capStyle: ShapePath.RoundCap
-                    joinStyle: ShapePath.RoundJoin
-
-                    PathSvg {
-                        path: "M3 4a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 12 4v8a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 3 12V4zm0 2.5h9M5 1.5v2M10 1.5v2"
-                    }
-                }
-            }
-
-            // Month and year
             Text {
+                anchors.centerIn: parent
                 text: root.monthNames[root.viewMonth] + " " + root.viewYear
                 color: StyleTokens.textPrimary
                 font.family: root.textFontFamily
-                font.pixelSize: 15
+                font.pixelSize: 13
                 font.weight: Font.DemiBold
-                font.letterSpacing: -0.2
-                Layout.alignment: Qt.AlignVCenter
             }
 
-            Item { Layout.fillWidth: true }
-
-            // Today stays available without competing with the selected date.
             Rectangle {
-                Layout.preferredHeight: 24
-                Layout.preferredWidth: todayLabel.implicitWidth + 18
-                radius: 12
-                color: todayMouse.containsMouse
-                    ? Qt.alpha(StyleTokens.textPrimary, 0.13)
-                    : Qt.alpha(StyleTokens.textPrimary, 0.06)
-                border.width: 0
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                width: 26
+                height: 26
+                radius: 13
+                color: Qt.alpha(StyleTokens.textPrimary, prevMouse.containsMouse ? 0.14 : 0.08)
+                scale: prevMouse.pressed ? 0.9 : 1
 
                 Behavior on color { ColorAnimation { duration: 100 } }
-
-                Text {
-                    id: todayLabel
-                    anchors.centerIn: parent
-                    text: "Today"
-                    color: todayMouse.containsMouse ? StyleTokens.textPrimary : StyleTokens.textSecondary
-                    font.family: root.textFontFamily
-                    font.pixelSize: 11
-                    font.weight: Font.DemiBold
-                }
-
-                MouseArea {
-                    id: todayMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.goToToday()
-                }
-            }
-
-            // Previous Month Button
-            Item {
-                Layout.preferredWidth: 24
-                Layout.preferredHeight: 24
-                Layout.alignment: Qt.AlignVCenter
+                Behavior on scale { NumberAnimation { duration: 100 } }
 
                 Shape {
                     anchors.centerIn: parent
                     width: 14
                     height: 14
-                    scale: prevMouse.pressed ? 0.85 : (prevMouse.containsMouse ? 1.08 : 1.0)
                     preferredRendererType: Shape.CurveRenderer
-                    Behavior on scale { NumberAnimation { duration: 100 } }
 
                     ShapePath {
                         fillColor: StyleTokens.transparent
-                        strokeColor: prevMouse.containsMouse ? StyleTokens.textPrimaryBright : StyleTokens.textDim
+                        strokeColor: StyleTokens.textPrimary
                         strokeWidth: 1.5
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
@@ -459,23 +407,27 @@ FocusScope {
                 }
             }
 
-            // Next Month Button
-            Item {
-                Layout.preferredWidth: 24
-                Layout.preferredHeight: 24
-                Layout.alignment: Qt.AlignVCenter
+            Rectangle {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: 26
+                height: 26
+                radius: 13
+                color: Qt.alpha(StyleTokens.textPrimary, nextMouse.containsMouse ? 0.14 : 0.08)
+                scale: nextMouse.pressed ? 0.9 : 1
+
+                Behavior on color { ColorAnimation { duration: 100 } }
+                Behavior on scale { NumberAnimation { duration: 100 } }
 
                 Shape {
                     anchors.centerIn: parent
                     width: 14
                     height: 14
-                    scale: nextMouse.pressed ? 0.85 : (nextMouse.containsMouse ? 1.08 : 1.0)
                     preferredRendererType: Shape.CurveRenderer
-                    Behavior on scale { NumberAnimation { duration: 100 } }
 
                     ShapePath {
                         fillColor: StyleTokens.transparent
-                        strokeColor: nextMouse.containsMouse ? StyleTokens.textPrimaryBright : StyleTokens.textDim
+                        strokeColor: StyleTokens.textPrimary
                         strokeWidth: 1.5
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
@@ -494,13 +446,6 @@ FocusScope {
                     onClicked: root.nextMonth()
                 }
             }
-        }
-
-        // Divider
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 1
-            color: Qt.alpha(StyleTokens.textPrimary, 0.09)
         }
 
         // Weekday labels
@@ -527,12 +472,10 @@ FocusScope {
                     Text {
                         anchors.centerIn: parent
                         text: dayHeaderItem.modelData
-                        color: dayHeaderItem.index >= 5
-                            ? Qt.alpha(StyleTokens.textPrimary, 0.34)
-                            : StyleTokens.textMuted
+                        color: StyleTokens.textDim
                         font.family: root.textFontFamily
-                        font.pixelSize: 11
-                        font.weight: Font.DemiBold
+                        font.pixelSize: 9
+                        font.weight: Font.Medium
                         horizontalAlignment: Text.AlignHCenter
                     }
                 }
@@ -589,20 +532,18 @@ FocusScope {
                         width: Math.min(30, parent.width - 4)
                         height: Math.min(30, parent.height - 2)
                         radius: width / 2
-                        color: cellRect.isToday
-                            ? StyleTokens.textPrimary
-                            : (cellRect.isSelected ? Qt.alpha(StyleTokens.textPrimary, 0.14) : StyleTokens.transparent)
-                        border.width: cellRect.isSelected && !cellRect.isToday ? 1 : 0
-                        border.color: Qt.alpha(StyleTokens.textPrimary, 0.20)
+                        color: cellRect.isSelected ? StyleTokens.accent : StyleTokens.transparent
+                        border.width: cellRect.isToday && !cellRect.isSelected ? 1 : 0
+                        border.color: Qt.alpha(StyleTokens.accent, 0.8)
 
                         Text {
                             anchors.centerIn: parent
                             text: String(cellRect.cellDay)
                             font.family: root.textFontFamily
                             font.pixelSize: 12
-                            font.weight: (cellRect.isToday || cellRect.isSelected) ? Font.DemiBold : Font.Normal
-                            color: cellRect.isToday
-                                ? StyleTokens.panel
+                            font.weight: cellRect.isSelected ? Font.DemiBold : Font.Normal
+                            color: cellRect.isSelected
+                                ? StyleTokens.textPrimaryBright
                                 : (cellRect.isCurMonth ? StyleTokens.textPrimary : StyleTokens.textDim)
                         }
                     }
@@ -626,46 +567,6 @@ FocusScope {
                             root.selectDate(cellRect.cellYear, cellRect.cellMonth, cellRect.cellDay);
                         }
                     }
-                }
-            }
-        }
-
-        // A single quiet detail line replaces the stacked badges.
-        Item {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 28
-
-            Rectangle {
-                anchors.top: parent.top
-                width: parent.width
-                height: 1
-                color: Qt.alpha(StyleTokens.textPrimary, 0.09)
-            }
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 4
-                anchors.rightMargin: 4
-                anchors.topMargin: 3
-                spacing: 8
-
-                Text {
-                    text: root.selectedDateFullText
-                    color: StyleTokens.textSecondary
-                    font.family: root.textFontFamily
-                    font.pixelSize: 11
-                    font.weight: Font.Medium
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: root.relativeDateText + "  ·  W" + root.selectedWeekNumber
-                    color: StyleTokens.textDim
-                    font.family: root.textFontFamily
-                    font.pixelSize: 10
-                    Layout.alignment: Qt.AlignVCenter
                 }
             }
         }
