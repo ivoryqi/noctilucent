@@ -50,9 +50,12 @@ case "${1:-status}" in
             # fork, so $! can be a launcher that is already gone. The child writes its
             # own PID and then execs the recorder, so the PID file holds the real one.
             rm -f "${STATE}.pid"
+            # Record the exact argv in the log so a bad argument (a split token in a
+            # path, for example) can be read back after a failure.
+            { printf 'argv:'; printf ' %q' gpu-screen-recorder "$@" -o "$out"; echo; } > "${STATE}.log"
             set -m
             setsid nohup bash -c 'echo $$ > "$1"; shift; exec "$@"' _ "${STATE}.pid" \
-                gpu-screen-recorder "$@" -o "$out" >/dev/null 2>"${STATE}.log" &
+                gpu-screen-recorder "$@" -o "$out" >/dev/null 2>>"${STATE}.log" &
             set +m
             pid=""
             for _ in $(seq 1 20); do
