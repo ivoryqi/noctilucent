@@ -563,9 +563,12 @@ FocusScope {
     readonly property real labelH: 0
     readonly property real labelGap: 0
 
-    readonly property real cardW: Math.round(slotW * 1.05)
-    readonly property real cardH: Math.round(cardW * 0.62)
-    readonly property real spacing: slotW * 1.0
+    readonly property real cardGap: 12
+    readonly property real cardW: Math.round(slotW * 1.0)
+    readonly property real cardH: Math.round(cardW * 0.72)
+    // Centre-to-centre distance: half of the selected card, half of a side
+    // card (scaled down) and a clear gutter, so cards never touch.
+    readonly property real spacing: cardW * (1 + sideScale) / 2 + cardGap
 
     readonly property real sideScale: 0.8
 
@@ -658,7 +661,7 @@ FocusScope {
                 text: "Search wallpapers..."
                 font.pixelSize: 12
                 font.family: root.textFontFamily
-                color: Qt.alpha(StyleTokens.textPrimary, 0.28)
+                color: Qt.alpha(StyleTokens.textPrimary, 0.5)
                 anchors.left: searchInput.left
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -763,7 +766,7 @@ FocusScope {
                         }
                     }
 
-                    property real op: isCurrent ? 1.0 : onPath ? 0.65 : 0.0
+                    property real op: onPath || isCurrent ? 1.0 : 0.0
                     Behavior on op {
                         NumberAnimation {
                             duration: 180
@@ -801,6 +804,13 @@ FocusScope {
                                 smooth: true
                                 mipmap: false
                                 sourceSize: Qt.size(root.cardW * 2, root.cardH * 2)
+
+                                // Dim the unselected cards so the selected one stands out.
+                                Rectangle {
+                                    anchors.fill: parent
+                                    color: Qt.alpha(StyleTokens.panel, del.isCurrent ? 0 : 0.55)
+                                    Behavior on color { ColorAnimation { duration: 180 } }
+                                }
 
                                 Rectangle {
                                     anchors.fill: parent
