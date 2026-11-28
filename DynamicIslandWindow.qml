@@ -115,12 +115,6 @@ PanelWindow {
             surfaceRadius: styleBarLayer.rightCapItem.radius
         }
         InsetBlurRegion {
-            surface: styleBarLayer.artistCapItem
-            active: styleBarLayer.artistCapItem.visible && userConfig.islandBackgroundOpacity > 0
-                && userConfig.islandBackgroundOpacity < 100
-            surfaceRadius: styleBarLayer.artistCapItem.radius
-        }
-        InsetBlurRegion {
             surface: styleBarLayer.mediaCapItem
             active: styleBarLayer.mediaCapItem.visible && userConfig.islandBackgroundOpacity > 0
                 && userConfig.islandBackgroundOpacity < 100
@@ -209,14 +203,6 @@ PanelWindow {
             y: Math.floor(styleBarLayer.mediaCapItem.y)
             width: styleBarLayer.mediaCapItem.visible ? Math.ceil(styleBarLayer.mediaCapItem.width) : 0
             height: styleBarLayer.mediaCapItem.visible ? Math.ceil(styleBarLayer.mediaCapItem.height) : 0
-        }
-
-        Region {
-            intersection: Intersection.Combine
-            x: Math.floor(styleBarLayer.artistCapItem.x)
-            y: Math.floor(styleBarLayer.artistCapItem.y)
-            width: styleBarLayer.artistCapItem.visible ? Math.ceil(styleBarLayer.artistCapItem.width) : 0
-            height: styleBarLayer.artistCapItem.visible ? Math.ceil(styleBarLayer.artistCapItem.height) : 0
         }
 
         Region {
@@ -2975,7 +2961,6 @@ PanelWindow {
             mainWidth: mainCapsule.width
             islandShown: root.autoHideProgress
             bgOpacity: userConfig.islandBackgroundOpacity
-            artistText: islandContainer.currentArtist
             restingState: !root.overviewVisible
                 && (islandContainer.islandState === "normal"
                     || islandContainer.islandState === "lyrics"
