@@ -104,6 +104,7 @@ qt_add_qml_module(tide-island-config-app
         MediaSettings.qml
         RadiusRow.qml
         ScaleRow.qml
+        OpacityRow.qml
         SizeRow.qml
         AppearanceSettings.qml
         ControlCenterSettings.qml
