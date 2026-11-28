@@ -378,6 +378,9 @@ install(TARGETS lyricsmpris
 install(PROGRAMS scripts/cliphist-helper.sh
     DESTINATION ${CMAKE_INSTALL_DATADIR}/noctil/scripts
 )
+install(PROGRAMS scripts/capture.sh
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/noctil/scripts
+)
 install(PROGRAMS scripts/recorder.sh
     DESTINATION ${CMAKE_INSTALL_DATADIR}/noctil/scripts
 )
