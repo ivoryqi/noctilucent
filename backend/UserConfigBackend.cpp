@@ -10,6 +10,7 @@
 #include <QJsonParseError>
 #include <QJsonValue>
 #include <QSet>
+#include <QStringList>
 #include <QVariant>
 #include <Qt>
 
@@ -465,6 +466,25 @@ void UserConfigBackend::loadConfig()
     }
 
     updateField(this, m_configError, nextConfigError, &UserConfigBackend::configErrorChanged);
+    {
+        // Optional corner radius overrides. Only keys the user set appear in the map,
+        // so an empty map keeps every panel at its built-in radius.
+        static const QStringList radiusPanels = {
+            QStringLiteral("island"), QStringLiteral("controlCenter"), QStringLiteral("launcher"),
+            QStringLiteral("wallpaper"), QStringLiteral("clipboard"), QStringLiteral("calendar"),
+            QStringLiteral("player"), QStringLiteral("notification")
+        };
+        QVariantMap radii;
+        const auto readRadius = [&](const QString &key, const QString &name) {
+            const QJsonValue value = configObject.value(key);
+            if (value.isDouble() && value.toDouble() >= 0)
+                radii.insert(name, qBound(0, int(value.toDouble()), 80));
+        };
+        readRadius(QStringLiteral("cornerRadius"), QStringLiteral("global"));
+        for (const QString &panel : radiusPanels)
+            readRadius(QStringLiteral("cornerRadius_") + panel, panel);
+        updateField(this, m_cornerRadii, radii, &UserConfigBackend::cornerRadiiChanged);
+    }
     // Keep the last usable lock appearance if an external edit is incomplete.
     if (nextConfigError.isEmpty() || m_lockScreen.isEmpty())
         updateField(this, m_lockScreen, LockScreenConfig::normalized(configObject.value("lockScreen").toObject()), &UserConfigBackend::lockScreenChanged);
