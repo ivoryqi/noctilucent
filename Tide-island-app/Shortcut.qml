@@ -37,32 +37,11 @@ SettingsPage {
                 "method": "toggle"
             },
             {
-                "action": "Next island view",
-                "mods": "SUPER",
-                "key": "right",
-                "target": "noctil",
-                "method": "swipeRight"
-            },
-            {
-                "action": "Previous island view",
-                "mods": "SUPER",
-                "key": "left",
-                "target": "noctil",
-                "method": "swipeLeft"
-            },
-            {
                 "action": "Clock view",
                 "mods": "SUPER",
                 "key": "down",
                 "target": "noctil",
                 "method": "showClock"
-            },
-            {
-                "action": "Timer",
-                "mods": "SUPER",
-                "key": "T",
-                "target": "noctil",
-                "method": "showTimer"
             },
             {
                 "action": "Music player",
