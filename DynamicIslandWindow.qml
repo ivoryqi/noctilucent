@@ -103,6 +103,24 @@ PanelWindow {
             surfaceRadius: mainCapsule.radius
         }
         InsetBlurRegion {
+            surface: styleBarLayer.leftCapItem
+            active: styleBarLayer.leftCapItem.visible && userConfig.islandBackgroundOpacity > 0
+                && userConfig.islandBackgroundOpacity < 100
+            surfaceRadius: styleBarLayer.leftCapItem.radius
+        }
+        InsetBlurRegion {
+            surface: styleBarLayer.rightCapItem
+            active: styleBarLayer.rightCapItem.visible && userConfig.islandBackgroundOpacity > 0
+                && userConfig.islandBackgroundOpacity < 100
+            surfaceRadius: styleBarLayer.rightCapItem.radius
+        }
+        InsetBlurRegion {
+            surface: styleBarLayer.mediaCapItem
+            active: styleBarLayer.mediaCapItem.visible && userConfig.islandBackgroundOpacity > 0
+                && userConfig.islandBackgroundOpacity < 100
+            surfaceRadius: styleBarLayer.mediaCapItem.radius
+        }
+        InsetBlurRegion {
             surface: fileShelfBubble
             active: fileShelfBubble.visible && fileShelfBubble.opacity > 0.01
             surfaceRadius: fileShelfBubble.width / 2
@@ -169,14 +187,6 @@ PanelWindow {
             y: Math.floor(styleBarLayer.leftCapItem.y)
             width: styleBarLayer.leftCapItem.visible ? Math.ceil(styleBarLayer.leftCapItem.width) : 0
             height: styleBarLayer.leftCapItem.visible ? Math.ceil(styleBarLayer.leftCapItem.height) : 0
-        }
-
-        Region {
-            intersection: Intersection.Combine
-            x: Math.floor(styleBarLayer.centerCapItem.x)
-            y: Math.floor(styleBarLayer.centerCapItem.y)
-            width: styleBarLayer.centerCapItem.visible ? Math.ceil(styleBarLayer.centerCapItem.width) : 0
-            height: styleBarLayer.centerCapItem.visible ? Math.ceil(styleBarLayer.centerCapItem.height) : 0
         }
 
         Region {
@@ -339,8 +349,7 @@ PanelWindow {
         || !!shellRootController.islandAutoHideRuntimeEnabled
     // Styles that draw their own bar hide the island's resting capsule with
     // the auto-hide machinery. The island still appears for its panels.
-    readonly property bool styleHidesResting: islandContainer.barStyle === "split"
-        || islandContainer.barStyle === "dock"
+    readonly property bool styleHidesResting: islandContainer.barStyle === "dock"
     readonly property bool autoHideEnabled: (userConfig.islandAutoHideEnabled || styleHidesResting)
         && autoHideRuntimeEnabled
     readonly property bool autoHideRestingState: islandContainer.islandState === "normal"
@@ -362,7 +371,6 @@ PanelWindow {
     property real autoHideProgress: autoHideTargetVisible ? 1 : 0
     readonly property bool exclusiveZoneTargetActive: (!autoHideEnabled && autoHideTargetVisible)
         || (autoHideRevealSource === "edge" && autoHideTargetVisible)
-        || islandContainer.barStyle === "split"
         || islandContainer.notificationLayerVisible
     property real exclusiveZoneProgress: exclusiveZoneTargetActive ? 1 : 0
     readonly property real autoHideRevealWidth: Math.min(root.width, Math.max(userConfig.islandWidth + 120, 240))
@@ -2964,6 +2972,7 @@ PanelWindow {
             mainX: mainCapsule.x
             mainWidth: mainCapsule.width
             islandShown: root.autoHideProgress
+            bgOpacity: userConfig.islandBackgroundOpacity
             restingState: islandContainer.islandState === "normal" && !root.overviewVisible
             timeText: timeObj.currentTime
             dateText: timeObj.currentDateLabel
