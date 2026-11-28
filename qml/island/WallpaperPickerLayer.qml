@@ -567,7 +567,7 @@ FocusScope {
     // selection shrink by the factors in scaleTable (index = distance in
     // slots) and are pushed out so the gap between neighbours stays cardGap.
     readonly property real cardGap: 12
-    readonly property real cardW: 180
+    readonly property real cardW: 220
     readonly property real cardH: Math.round(cardW / 1.62)
     readonly property var scaleTable: [1.0, 0.64, 0.50, 0.38, 0.30, 0.24]
     // Distance between PathView slots. Real positions are remapped below.
