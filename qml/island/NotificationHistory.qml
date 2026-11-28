@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Shapes
 import IslandBackend
 import "../controlcenter"
 
@@ -15,8 +14,6 @@ Item {
     property string textFontFamily: userConfig.textFontFamily
     property string heroFontFamily: userConfig.heroFontFamily
 
-    readonly property real headerHeight: 28
-    readonly property real listTopGap: 9
     readonly property real cardHeight: 49
     readonly property real cardRadius: 16
     readonly property real cardGap: 7
@@ -32,75 +29,9 @@ Item {
     )
 
     Item {
-        id: header
-
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: root.headerHeight
-
-        Row {
-            anchors.left: parent.left
-            anchors.leftMargin: 6
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 1
-            spacing: 8
-
-            Item {
-                width: 18
-                height: 18
-
-                Shape {
-                    width: 24
-                    height: 24
-                    scale: 0.75
-                    transformOrigin: Item.TopLeft
-                    preferredRendererType: Shape.CurveRenderer
-
-                    ShapePath {
-                        fillColor: StyleTokens.transparent
-                        strokeColor: "#c5c5c8"
-                        strokeWidth: 1.8
-                        capStyle: ShapePath.RoundCap
-                        joinStyle: ShapePath.RoundJoin
-
-                        PathSvg {
-                            path: "M3.7 8.2V3.9 M3.7 3.9H8 M3.7 3.9l3 3 M4 12a8.3 8.3 0 1 0 2.7-6.1"
-                        }
-                    }
-
-                    ShapePath {
-                        fillColor: StyleTokens.transparent
-                        strokeColor: "#c5c5c8"
-                        strokeWidth: 1.8
-                        capStyle: ShapePath.RoundCap
-                        joinStyle: ShapePath.RoundJoin
-
-                        PathSvg {
-                            path: "M12 7.5V12l3 1.8"
-                        }
-                    }
-                }
-            }
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Notification History"
-                textFormat: Text.PlainText
-                color: "#f7f7f7"
-                font.pixelSize: 15
-                font.family: root.textFontFamily
-                font.weight: Font.Bold
-                font.letterSpacing: 0.1
-            }
-        }
-    }
-
-    Item {
         id: listViewport
 
-        anchors.top: header.bottom
-        anchors.topMargin: root.listTopGap
+        anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
@@ -109,13 +40,21 @@ Item {
         Column {
             visible: !root.hasNotifications
             anchors.centerIn: parent
-            spacing: 3
+            spacing: 6
+
+            ControlIcon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                kind: "bell"
+                size: 26
+                strokeWidth: 1.8
+                color: StyleTokens.textTertiary
+            }
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "All caught up"
                 textFormat: Text.PlainText
-                color: "#a1a1a8"
+                color: StyleTokens.textSecondary
                 font.pixelSize: 13
                 font.family: root.textFontFamily
                 font.weight: Font.DemiBold
@@ -126,7 +65,7 @@ Item {
                 visible: root.emptySubtitle.length > 0
                 text: root.emptySubtitle
                 textFormat: Text.PlainText
-                color: "#6f6f74"
+                color: StyleTokens.textTertiary
                 font.pixelSize: 10
                 font.family: root.textFontFamily
                 font.weight: Font.Medium
@@ -178,7 +117,7 @@ Item {
 
                 contentItem: Rectangle {
                     radius: 1.5
-                    color: "#5b5b60"
+                    color: StyleTokens.textDisabled
                 }
 
                 background: Rectangle {
@@ -222,7 +161,7 @@ Item {
                         height: 18
                         text: delegateItem.titleText
                         textFormat: Text.PlainText
-                        color: "#f7f7f7"
+                        color: StyleTokens.textPrimaryBright
                         font.pixelSize: 15
                         font.family: root.textFontFamily
                         font.weight: Font.Bold
@@ -236,7 +175,7 @@ Item {
                         height: 16
                         text: delegateItem.bodyText
                         textFormat: Text.PlainText
-                        color: "#c8c8cc"
+                        color: StyleTokens.textDim
                         font.pixelSize: 13
                         font.family: root.textFontFamily
                         verticalAlignment: Text.AlignVCenter
