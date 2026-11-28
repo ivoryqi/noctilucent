@@ -620,7 +620,8 @@ FocusScope {
             width: parent.width
             height: parent.height - y
             model: root.filteredApplications
-            spacing: 2
+            // Optional user row gap (Appearance > Spacing); unset keeps 2.
+            spacing: UserConfig.panelSizes.launcher_gap !== undefined ? UserConfig.panelSizes.launcher_gap : 2
             clip: true
             interactive: !root.favoriteDragActive
             boundsBehavior: Flickable.StopAtBounds
