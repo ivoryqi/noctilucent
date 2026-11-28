@@ -218,7 +218,7 @@ FocusScope {
 
         Text {
             Layout.fillWidth: true
-            visible: root.recorder && root.recorder.errorText.length > 0
+            visible: !!root.recorder && root.recorder.errorText.length > 0
             text: root.recorder ? root.recorder.errorText : ""
             wrapMode: Text.WordWrap
             maximumLineCount: 2
