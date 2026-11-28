@@ -351,7 +351,7 @@ Item {
                         Text {
                             width: parent.width
                             text: root.provider ? root.provider.bluetoothPairingMessage : ""
-                            color: "#d2d4da"
+                            color: StyleTokens.textSecondary
                             font.pixelSize: 11
                             font.family: root.textFontFamily
                             wrapMode: Text.Wrap
@@ -783,7 +783,7 @@ Item {
 
                                 Text {
                                     text: signal + "%"
-                                    color: "#f0f0f3"
+                                    color: StyleTokens.textPrimary
                                     font.pixelSize: 11
                                     font.family: root.textFontFamily
                                     visible: signal >= 0
