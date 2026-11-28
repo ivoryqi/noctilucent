@@ -472,7 +472,7 @@ void UserConfigBackend::loadConfig()
         static const QStringList radiusPanels = {
             QStringLiteral("island"), QStringLiteral("controlCenter"), QStringLiteral("launcher"),
             QStringLiteral("wallpaper"), QStringLiteral("clipboard"), QStringLiteral("calendar"),
-            QStringLiteral("player"), QStringLiteral("notification")
+            QStringLiteral("player"), QStringLiteral("notification"), QStringLiteral("recorder")
         };
         QVariantMap radii;
         const auto readRadius = [&](const QString &key, const QString &name) {
@@ -491,7 +491,7 @@ void UserConfigBackend::loadConfig()
         static const QStringList sizePanels = {
             QStringLiteral("controlCenter"), QStringLiteral("player"), QStringLiteral("launcher"),
             QStringLiteral("wallpaper"), QStringLiteral("clipboard"), QStringLiteral("calendar"),
-            QStringLiteral("weather"), QStringLiteral("barSwitcher")
+            QStringLiteral("weather"), QStringLiteral("barSwitcher"), QStringLiteral("recorder")
         };
         QVariantMap sizes;
         const auto readSize = [&](const QString &key, const QString &name, int minimum, int maximum) {
