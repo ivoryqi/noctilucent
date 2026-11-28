@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import IslandBackend
 
 Button {
     id: root
@@ -13,9 +14,9 @@ Button {
     property bool spinning: false
     property real glyphSize: transport ? (glyph === "heart" ? 17 : glyph === "play" || glyph === "pause" ? 22 : 19) : glass ? 18 : 16
     property var styleTokens: null
-    property color accent: styleTokens ? styleTokens.accent : "#0a84ff"
-    property color foreground: styleTokens ? styleTokens.textPrimary : "#f5f5f7"
-    property color danger: styleTokens ? styleTokens.error : "#ff7c72"
+    property color accent: styleTokens ? styleTokens.accent : StyleTokens.accent
+    property color foreground: styleTokens ? styleTokens.textPrimary : StyleTokens.textPrimary
+    property color danger: styleTokens ? styleTokens.error : StyleTokens.error
     implicitWidth: transport ? 36 : 40
     implicitHeight: implicitWidth
     padding: 0
@@ -38,15 +39,15 @@ Button {
         antialiasing: true
         color: {
             if (root.prominent)
-                return root.enabled ? Qt.rgba(1, 1, 1, root.down ? 0.78 : root.hovered ? 1 : 0.92) : Qt.rgba(1, 1, 1, 0.14);
+                return root.enabled ? Qt.alpha(StyleTokens.textPrimary, root.down ? 0.78 : root.hovered ? 1 : 0.92) : Qt.alpha(StyleTokens.textPrimary, 0.14);
             if (root.armed)
                 return Qt.rgba(root.danger.r, root.danger.g, root.danger.b, root.down ? 0.55 : 0.42);
             if (root.glass)
-                return Qt.rgba(1, 1, 1, root.down ? 0.2 : root.hovered ? 0.16 : 0.09);
-            return Qt.rgba(1, 1, 1, root.down ? 0.16 : root.hovered ? 0.09 : 0);
+                return Qt.alpha(StyleTokens.textPrimary, root.down ? 0.2 : root.hovered ? 0.16 : 0.09);
+            return Qt.alpha(StyleTokens.textPrimary, root.down ? 0.16 : root.hovered ? 0.09 : 0);
         }
         border.width: root.glass && !root.armed ? 1 : 0
-        border.color: Qt.rgba(1, 1, 1, 0.12)
+        border.color: Qt.alpha(StyleTokens.textPrimary, 0.12)
         Behavior on color {
             ColorAnimation {
                 duration: 140
@@ -61,7 +62,7 @@ Button {
             height: width
             name: root.spinning ? "spinner" : root.glyph
             stroke: root.prominent ? 2.1 : 1.8
-            ink: root.prominent && root.enabled ? "#141518" : root.foreground
+            ink: root.prominent && root.enabled ? StyleTokens.panel : root.foreground
             filled: !root.spinning && (root.glyph === "heart" ? root.selected : root.transport)
             scale: root.down ? 0.86 : 1
             Behavior on scale {
