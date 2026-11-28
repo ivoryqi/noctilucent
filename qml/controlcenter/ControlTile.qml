@@ -66,7 +66,7 @@ Rectangle {
             anchors.centerIn: parent
             kind: root.iconKind
             size: 20
-            color: root.active ? "#0b0c10" : StyleTokens.textSecondary
+            color: root.active ? StyleTokens.panel : StyleTokens.textSecondary
         }
 
         MouseArea {
@@ -108,16 +108,15 @@ Rectangle {
         }
     }
 
-    Text {
+    ControlIcon {
         id: chevron
         visible: root.showChevron
         anchors.right: parent.right
-        anchors.rightMargin: 14
+        anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
-        text: "\u203a"
-        color: root.detailOpen ? "#c7c9cf" : StyleTokens.textSubtle
-        font.pixelSize: 17
-        font.family: root.textFontFamily
-        font.weight: Font.DemiBold
+        kind: "chevron"
+        size: 16
+        strokeWidth: 2.2
+        color: root.detailOpen ? StyleTokens.textPrimary : StyleTokens.textSubtle
     }
 }
