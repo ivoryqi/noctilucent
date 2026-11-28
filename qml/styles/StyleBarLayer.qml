@@ -2,10 +2,9 @@ import QtQuick
 import IslandBackend
 import "../island"
 
-// Extra bar elements for the alternative bar styles. It fills the island
+// Extra capsules for the alternative bar styles, drawn in the island window
+// next to the island's own pill (which stays the real bar). It fills the island
 // window and draws up to three capsules (leftCap, rightCap, mediaCap). Which ones show, and where, depends on barStyle:
-//   split    workspaces | the island's own clock pill | battery, one
-//            centred group (the pill is the real island capsule)
 //   music    media capsule with cava dots beside the clock pill
 //   minimal  workspaces / battery / media appear beside the pill on hover
 // The island window adds the caps to its input mask.
@@ -35,7 +34,6 @@ Item {
     property bool musicPlaying: false
     property var cavaLevels: []
 
-    readonly property bool splitOn: barStyle === "split"
     readonly property bool musicOn: barStyle === "music"
     readonly property bool minimalOn: barStyle === "minimal"
     // The window turns the cava feed on only while it is needed.
@@ -45,7 +43,6 @@ Item {
     readonly property real gap: 6
     readonly property color capColor: Qt.rgba(StyleTokens.panel.r, StyleTokens.panel.g,
         StyleTokens.panel.b, bgOpacity / 100.0)
-    readonly property bool groupShown: restingState && islandShown > 0.5
     readonly property real hoverReveal: minimalOn && restingState && islandShown > 0.5 && hovered ? 1 : 0
 
     // Exposed for the input mask.
@@ -85,9 +82,7 @@ Item {
     Rectangle {
         id: leftCap
 
-        readonly property bool wanted: root.splitOn
-            ? root.groupShown
-            : root.hoverReveal > 0.5
+        readonly property bool wanted: root.hoverReveal > 0.5
         readonly property bool hovered: capArea.containsMouse
 
         height: root.barHeight
@@ -123,9 +118,7 @@ Item {
     Rectangle {
         id: rightCap
 
-        readonly property bool wanted: root.splitOn
-            ? root.groupShown
-            : root.hoverReveal > 0.5
+        readonly property bool wanted: root.hoverReveal > 0.5
         readonly property bool hovered: rightArea.containsMouse
 
         height: root.barHeight
