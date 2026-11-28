@@ -22,6 +22,8 @@ Item {
 
     property bool showCondition: false
     property string currentArtUrl: ""
+    property string timeText: ""
+    property string dateText: ""
     property string currentTrack: ""
     property string currentArtist: ""
     property string timePlayed: "0:00"
@@ -273,356 +275,173 @@ Item {
                 opacity: 1 - root.clampedPageProgress
                 enabled: opacity > 0.001
 
-                Column {
+                // Clock + now-playing card: big time and date on the left,
+                // track, artist and art on the right, a progress line and
+                // page dots underneath.
+                Item {
                     anchors.fill: parent
-                    anchors.margins: 20
-                    spacing: 10
+                    anchors.leftMargin: 26
+                    anchors.rightMargin: 22
+                    anchors.topMargin: 18
+                    anchors.bottomMargin: 14
 
-                    Item {
-                        width: parent.width
-                        height: 60
+                    Column {
+                        id: clockBlock
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.topMargin: 8
+                        spacing: 6
 
-                        Row {
-                            id: trackHeader
-                            anchors.left: parent.left
-                            anchors.right: trackVisualizer.left
-                            anchors.rightMargin: 16
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 16
-
-                            ClippingRectangle {
-                                width: 60
-                                height: 60
-                                radius: 10
-                                color: StyleTokens.cardFillActive
-                                antialiasing: true
-
-                                Image {
-                                    anchors.fill: parent
-                                    source: currentArtUrl
-                                    fillMode: Image.PreserveAspectCrop
-                                    visible: source.toString() !== ""
-                                    sourceSize: Qt.size(120, 120)
-                                    smooth: true
-                                }
-                            }
-
-                            Column {
-                                width: Math.max(0, trackHeader.width - 60 - trackHeader.spacing)
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: 4
-
-                                Text {
-                                    text: currentTrack
-                                    color: StyleTokens.textPrimaryBright
-                                    font.pixelSize: userConfig.bodyFontSize
-                                    font.family: textFontFamily
-                                    font.weight: Font.DemiBold
-                                    font.letterSpacing: -0.15
-                                    width: parent.width
-                                    elide: Text.ElideRight
-                                }
-
-                                Text {
-                                    text: currentArtist
-                                    color: StyleTokens.textMuted
-                                    font.pixelSize: userConfig.bodyFontSize - 2
-                                    font.family: textFontFamily
-                                    font.weight: Font.Medium
-                                    width: parent.width
-                                    elide: Text.ElideRight
-                                }
-                            }
+                        Text {
+                            text: root.timeText
+                            color: StyleTokens.textPrimaryBright
+                            font.pixelSize: 38
+                            font.family: userConfig.heroFontFamily
+                            font.weight: Font.Bold
+                            font.letterSpacing: -0.6
                         }
 
-                        Item {
-                            id: trackVisualizer
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 32
-                            height: 22
-
-                            Row {
-                                anchors.centerIn: parent
-                                height: parent.height
-                                spacing: 3
-
-                                Repeater {
-                                    model: 5
-
-                                    delegate: Rectangle {
-                                        width: 3
-                                        height: isPlaying
-                                            ? 6 + (parent.height - 6) * visualizerLevel(index)
-                                            : 6 + (parent.height - 6) * pausedVisualizerLevel(index)
-                                        radius: 2
-                                        color: isPlaying ? "#b56cff" : "#5f4b72"
-                                        anchors.verticalCenter: parent.verticalCenter
-
-                                        Behavior on height {
-                                            NumberAnimation {
-                                                duration: isPlaying ? 120 : 260
-                                                easing.type: Easing.InOutQuad
-                                            }
-                                        }
-
-                                        Behavior on color {
-                                            ColorAnimation {
-                                                duration: isPlaying ? 140 : 280
-                                                easing.type: Easing.InOutQuad
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                        Text {
+                            text: root.dateText
+                            color: StyleTokens.textMuted
+                            font.pixelSize: 12
+                            font.family: textFontFamily
+                            font.weight: Font.Medium
                         }
                     }
 
                     Item {
-                        width: parent.width
-                        height: 16
+                        id: nowPlaying
+                        anchors.left: clockBlock.right
+                        anchors.leftMargin: 20
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.topMargin: 4
+                        height: 40
 
-                        Text {
-                            id: timeL
-                            anchors.left: parent.left
-                            text: timePlayed
-                            color: StyleTokens.textMuted
-                            font.pixelSize: userConfig.bodyFontSize - 4
-                            font.family: textFontFamily
-                            font.weight: Font.Medium
-                        }
-
-                        Rectangle {
+                        ClippingRectangle {
+                            id: artTile
+                            anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
-                            anchors.left: timeL.right
-                            anchors.right: timeR.left
-                            anchors.margins: 12
-                            height: 6
-                            radius: 3
+                            width: 38
+                            height: 38
+                            radius: 9
                             color: StyleTokens.cardFillActive
-
-                            Rectangle {
-                                height: parent.height
-                                radius: 3
-                                color: StyleTokens.textPrimaryBright
-                                width: parent.width * trackProgress
-
-                                Behavior on width {
-                                    NumberAnimation {
-                                        duration: 500
-                                        easing.type: Easing.OutCubic
-                                    }
-                                }
-                            }
-                        }
-
-                        Text {
-                            id: timeR
-                            anchors.right: parent.right
-                            text: timeTotal
-                            color: StyleTokens.textMuted
-                            font.pixelSize: userConfig.bodyFontSize - 4
-                            font.family: textFontFamily
-                            font.weight: Font.Medium
-                        }
-                    }
-
-                    Item {
-                        id: playbackControls
-                        width: parent.width
-                        height: 36
-
-                        // Reference layout: transport buttons shifted slightly left,
-                        // with the heart occupying the fourth evenly spaced position.
-                        Item {
-                            x: parent.width * 0.9175 - width / 2
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 32
-                            height: 32
-                            visible: root.spotifyPlayer
-                            opacity: root.favoriteAvailable && !root.favoriteBusy ? 1 : 0.45
-                            scale: favoriteArea.pressed && root.favoriteAvailable && !root.favoriteBusy ? 0.9 : 1
+                            antialiasing: true
+                            scale: artArea.pressed ? 0.92 : 1
 
                             Behavior on scale { NumberAnimation { duration: 100 } }
 
-                            FavoriteHeart {
-                                anchors.centerIn: parent
-                                width: 24
-                                height: 24
-                                active: root.favoriteLiked
-                                animateChanges: root.favoriteAvailable
-                                stateKey: root.spotifyTrackUri
+                            Image {
+                                anchors.fill: parent
+                                source: currentArtUrl
+                                fillMode: Image.PreserveAspectCrop
+                                visible: source.toString() !== ""
+                                sourceSize: Qt.size(96, 96)
+                                smooth: true
                             }
 
                             MouseArea {
-                                id: favoriteArea
+                                id: artArea
                                 anchors.fill: parent
-                                hoverEnabled: true
                                 preventStealing: true
-                                cursorShape: root.favoriteAvailable && !root.favoriteBusy ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                cursorShape: Qt.PointingHandCursor
                                 onPressed: mouse => {
                                     root.controlPressed();
                                     mouse.accepted = true;
                                 }
-                                onClicked: {
-                                    if (root.favoriteAvailable && !root.favoriteBusy)
-                                        root.spotifyFavorites.setFavorite(root.spotifyTrackUri, !root.favoriteLiked);
-                                }
+                                onClicked: root.togglePlayback()
                             }
                         }
 
-                        Row {
-                            x: parent.width * 0.4675 - width / 2
+                        Column {
+                            anchors.left: parent.left
+                            anchors.right: artTile.left
+                            anchors.rightMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: Math.max(12, parent.width * 0.225 - 28)
+                            spacing: 2
 
-                            Item {
-                                width: 28
-                                height: 28
-                                scale: prevArea.pressed ? 0.8 : 1.0
-
-                                Behavior on scale {
-                                    NumberAnimation { duration: 100 }
-                                }
-
-                                Canvas {
-                                    anchors.fill: parent
-                                    property color fillColor: prevArea.pressed ? StyleTokens.textMuted : "white"
-
-                                    onFillColorChanged: requestPaint()
-                                    onPaint: {
-                                        var ctx = getContext("2d");
-                                        ctx.clearRect(0, 0, width, height);
-                                        ctx.fillStyle = fillColor;
-                                        ctx.strokeStyle = fillColor;
-                                        ctx.lineJoin = "round";
-                                        ctx.lineWidth = 2;
-                                        ctx.beginPath();
-                                        ctx.moveTo(13, 5);
-                                        ctx.lineTo(1, 14);
-                                        ctx.lineTo(13, 23);
-                                        ctx.closePath();
-                                        ctx.moveTo(26, 5);
-                                        ctx.lineTo(14, 14);
-                                        ctx.lineTo(26, 23);
-                                        ctx.closePath();
-                                        ctx.fill();
-                                        ctx.stroke();
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: prevArea
-                                    anchors.fill: parent
-                                    anchors.margins: -15
-                                    preventStealing: true
-                                    onPressed: (mouse) => {
-                                        controlPressed();
-                                        mouse.accepted = true;
-                                    }
-                                    onClicked: root.previousRequested()
-                                }
+                            Text {
+                                width: parent.width
+                                horizontalAlignment: Text.AlignRight
+                                text: currentTrack
+                                color: StyleTokens.textPrimaryBright
+                                elide: Text.ElideRight
+                                font.pixelSize: 12
+                                font.family: textFontFamily
+                                font.weight: Font.Bold
+                                font.capitalization: Font.AllUppercase
                             }
 
-                            Item {
-                                width: 28
-                                height: 28
-                                scale: playArea.pressed ? 0.8 : 1.0
-
-                                Behavior on scale {
-                                    NumberAnimation { duration: 100 }
-                                }
-
-                                Row {
-                                    anchors.centerIn: parent
-                                    spacing: 6
-                                    visible: activePlayer && activePlayer.playbackState === MprisPlaybackState.Playing
-
-                                    Rectangle { width: 6; height: 24; radius: 1; color: playArea.pressed ? StyleTokens.textMuted : "white" }
-                                    Rectangle { width: 6; height: 24; radius: 1; color: playArea.pressed ? StyleTokens.textMuted : "white" }
-                                }
-
-                                Canvas {
-                                    anchors.fill: parent
-                                    visible: !activePlayer || activePlayer.playbackState !== MprisPlaybackState.Playing
-                                    property color fillColor: playArea.pressed ? StyleTokens.textMuted : "white"
-
-                                    onFillColorChanged: requestPaint()
-                                    onPaint: {
-                                        var ctx = getContext("2d");
-                                        ctx.clearRect(0, 0, width, height);
-                                        ctx.fillStyle = fillColor;
-                                        ctx.strokeStyle = fillColor;
-                                        ctx.lineJoin = "round";
-                                        ctx.lineWidth = 2;
-                                        ctx.beginPath();
-                                        ctx.moveTo(8, 4);
-                                        ctx.lineTo(24, 14);
-                                        ctx.lineTo(8, 24);
-                                        ctx.closePath();
-                                        ctx.fill();
-                                        ctx.stroke();
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: playArea
-                                    anchors.fill: parent
-                                    anchors.margins: -15
-                                    preventStealing: true
-                                    onPressed: (mouse) => {
-                                        controlPressed();
-                                        mouse.accepted = true;
-                                    }
-                                    onClicked: togglePlayback()
-                                }
+                            Text {
+                                width: parent.width
+                                horizontalAlignment: Text.AlignRight
+                                text: currentArtist
+                                color: StyleTokens.textMuted
+                                elide: Text.ElideRight
+                                font.pixelSize: 10
+                                font.family: textFontFamily
+                                font.weight: Font.Medium
                             }
+                        }
+                    }
 
-                            Item {
-                                width: 28
-                                height: 28
-                                scale: nextArea.pressed ? 0.8 : 1.0
+                    // Progress line.
+                    Rectangle {
+                        id: progressLine
+                        anchors.left: clockBlock.right
+                        anchors.leftMargin: 20
+                        anchors.right: parent.right
+                        anchors.top: nowPlaying.bottom
+                        anchors.topMargin: 12
+                        height: 2
+                        radius: 1
+                        color: Qt.alpha(StyleTokens.textPrimary, 0.16)
 
-                                Behavior on scale {
-                                    NumberAnimation { duration: 100 }
-                                }
+                        Rectangle {
+                            height: parent.height
+                            radius: 1
+                            color: StyleTokens.textPrimary
+                            width: parent.width * Math.max(0, Math.min(1, root.trackProgress))
 
-                                Canvas {
-                                    anchors.fill: parent
-                                    property color fillColor: nextArea.pressed ? StyleTokens.textMuted : "white"
+                            Behavior on width {
+                                NumberAnimation { duration: 500; easing.type: Easing.OutCubic }
+                            }
+                        }
+                    }
 
-                                    onFillColorChanged: requestPaint()
-                                    onPaint: {
-                                        var ctx = getContext("2d");
-                                        ctx.clearRect(0, 0, width, height);
-                                        ctx.fillStyle = fillColor;
-                                        ctx.strokeStyle = fillColor;
-                                        ctx.lineJoin = "round";
-                                        ctx.lineWidth = 2;
-                                        ctx.beginPath();
-                                        ctx.moveTo(2, 5);
-                                        ctx.lineTo(14, 14);
-                                        ctx.lineTo(2, 23);
-                                        ctx.closePath();
-                                        ctx.moveTo(15, 5);
-                                        ctx.lineTo(27, 14);
-                                        ctx.lineTo(15, 23);
-                                        ctx.closePath();
-                                        ctx.fill();
-                                        ctx.stroke();
-                                    }
-                                }
+                    // Page dots.
+                    Row {
+                        id: pageDots
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        spacing: 6
+
+                        Repeater {
+                            model: root.pageCount
+
+                            delegate: Rectangle {
+                                required property int index
+                                readonly property bool activeDot: Math.round(root.clampedPageProgress) === index
+
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: activeDot ? 20 : 5
+                                height: 5
+                                radius: 2.5
+                                color: activeDot ? StyleTokens.accent : Qt.alpha(StyleTokens.textPrimary, 0.28)
+
+                                Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                Behavior on color { ColorAnimation { duration: 160 } }
 
                                 MouseArea {
-                                    id: nextArea
                                     anchors.fill: parent
-                                    anchors.margins: -15
+                                    anchors.margins: -5
                                     preventStealing: true
-                                    onPressed: (mouse) => {
-                                        controlPressed();
+                                    onPressed: mouse => {
+                                        root.controlPressed();
                                         mouse.accepted = true;
                                     }
-                                    onClicked: if (activePlayer) activePlayer.next()
+                                    onClicked: root.showPage(parent.index)
                                 }
                             }
                         }
