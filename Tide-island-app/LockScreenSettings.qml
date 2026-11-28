@@ -171,8 +171,8 @@ PagePanel {
                         onPositionEdited: (key, x, y) => root.savePosition(key, x, y)
                         userName: "Your name"
                         wallpaperPath: String(ConfigStore.value("wallpaperPath", ""))
-                        textFont: String(ConfigStore.value("textFontFamily", "Sans Serif"))
-                        timeFont: String(ConfigStore.value("timeFontFamily", "Sans Serif"))
+                        textFont: String(ConfigStore.value("textFontFamily", "SF Pro Text"))
+                        timeFont: String(ConfigStore.value("timeFontFamily", "SF Pro Display"))
                         trackTitle: "Midnight City"
                         trackArtist: "M83"
                         playing: true
