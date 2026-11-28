@@ -237,7 +237,7 @@ private:
     int m_hoverExpandAction = 1;
     bool m_islandAutoHideEnabled = true;
     int m_islandAutoHideDelayMs = 1000;
-    int m_islandWidth = 140;
+    int m_islandWidth = 100;
     int m_islandBackgroundOpacity = 60;
     bool m_islandBlurEnabled = true;
     int m_islandHeight = 38;
