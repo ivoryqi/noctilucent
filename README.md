@@ -300,6 +300,23 @@ Fonts you already saved in `~/.config/noctil/userconfig.json` (`textFontFamily`,
 `timeFontFamily`, `iconFontFamily`) are kept as they are. The new defaults only apply where no value
 is set. You can change any of them on the settings app's Fonts page.
 
+## Binds do nothing
+
+Binds only work while the shell is running, and the installer script does not start it (it passes
+`--no-service`). Start it first, then check from a terminal:
+
+```bash
+noctil                                              # run in the foreground; QML errors print here
+quickshell list --all                               # the running instance should be listed
+/usr/bin/quickshell ipc --any-display -p /usr/share/noctil show          # lists every target and function
+/usr/bin/quickshell ipc --any-display -p /usr/share/noctil call noctil toggleControlCenter
+```
+
+If the shell exits straight away, the error printed by `noctil` is the cause. If `show` lists the
+targets and the `call` works but the key does nothing, the problem is in the bind. Target names are
+`noctil` (all panel functions), `overview`, `island`, `clipboard`, `weather`, `calendar`, `capture`
+and `recorder`; function names are listed by `show`.
+
 ## Updating
 
 ```bash
