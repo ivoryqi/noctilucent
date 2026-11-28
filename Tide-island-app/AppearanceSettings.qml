@@ -484,7 +484,7 @@ SettingsPage {
         ConfigFieldRow {
             width: parent.width
             title: "Icon font"
-            description: "Font used for island icon glyphs"
+            description: "Icon glyphs only, kept separate from the text fonts"
             keyName: "iconFontFamily"
             fallbackText: "JetBrainsMono Nerd Font"
         }
@@ -492,17 +492,17 @@ SettingsPage {
         ConfigFieldRow {
             width: parent.width
             title: "Text font"
-            description: "Body and paragraph text"
+            description: "Body text. Default SF Pro Text if installed, else Inter, else the system sans"
             keyName: "textFontFamily"
-            fallbackText: "Sans Serif"
+            fallbackText: "SF Pro Text"
         }
         SettingsDivider { width: parent.width }
         ConfigFieldRow {
             width: parent.width
             title: "Hero font"
-            description: "Headings and hero text"
+            description: "Headings and hero text. Default SF Pro Display, same fallbacks"
             keyName: "heroFontFamily"
-            fallbackText: "Sans Serif"
+            fallbackText: "SF Pro Display"
         }
     }
 
