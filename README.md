@@ -47,6 +47,8 @@ Layout, animations, keybinds and IPC commands are upstream's. Nothing structural
 | Search and input fields | `#323236` | `#121316` |
 | Default island width | `140` | `100` (height stays `38`) |
 | Workspace-change pop-up, charging / discharging pop-up | shown | removed |
+| Control center | Wi-Fi/Bluetooth cards, battery profile drawer, Silent/Night toggles, light sliders | 2x2 tiles (Wi-Fi, Focus, Bluetooth, Night Light), accent sliders, notifications built in |
+| Notification panel | separate panel | merged into the control center |
 
 Plus:
 
