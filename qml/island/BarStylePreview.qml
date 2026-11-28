@@ -53,7 +53,7 @@ ClippingRectangle {
         visible: root.styleId === "tide"
         anchors.horizontalCenter: parent.horizontalCenter
         y: 7
-        width: Math.round(parent.width * 0.42)
+        width: Math.round(parent.width * 0.36)
         height: 17
         radius: 8.5
         color: StyleTokens.panel
@@ -69,6 +69,24 @@ ClippingRectangle {
     }
 
     // Style "music": clock pill with a small cava capsule beside it.
+    Rectangle {
+        visible: root.styleId === "music"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: -Math.round(parent.width * 0.36)
+        y: 7
+        width: Math.round(parent.width * 0.16)
+        height: 17
+        radius: 8.5
+        color: StyleTokens.panel
+
+        Row {
+            anchors.centerIn: parent
+            spacing: 3
+            Rectangle { width: 9; height: 4; radius: 2; color: StyleTokens.accent; anchors.verticalCenter: parent.verticalCenter }
+            Rectangle { width: 4; height: 4; radius: 2; color: Qt.alpha(StyleTokens.textPrimary, 0.4); anchors.verticalCenter: parent.verticalCenter }
+        }
+    }
+
     Rectangle {
         visible: root.styleId === "music"
         anchors.horizontalCenter: parent.horizontalCenter
