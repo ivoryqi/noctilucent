@@ -67,6 +67,9 @@ PanelWindow {
             && (userConfig ? userConfig.weatherEnabled : true)
     }
 
+    // Shared recorder state from shell.qml; null when the window runs alone.
+    readonly property var recorderService: root.shellRootController ? root.shellRootController.recorderService : null
+
     readonly property var weatherService: (root.shellRootController && root.shellRootController.weatherService)
         ? root.shellRootController.weatherService
         : fallbackWeatherService
@@ -287,6 +290,7 @@ PanelWindow {
         || islandContainer.fileShelfLayerVisible
         || islandContainer.clipboardLayerVisible
         || islandContainer.weatherLayerVisible
+        || islandContainer.recorderLayerVisible
         || islandContainer.calendarLayerVisible
         ? WlrLayer.Overlay
         : WlrLayer.Top
@@ -298,6 +302,7 @@ PanelWindow {
                 || islandContainer.barSwitcherLayerVisible
                 || islandContainer.clipboardLayerVisible
                 || islandContainer.weatherLayerVisible
+                || islandContainer.recorderLayerVisible
                 || islandContainer.calendarLayerVisible)
             return WlrKeyboardFocus.Exclusive;
         if (islandContainer.fileShelfLayerVisible)
@@ -779,6 +784,22 @@ PanelWindow {
             islandContainer.smartRestoreState();
     }
 
+    function toggleRecorderWindow() {
+        if (islandContainer.islandState === "recorder")
+            islandContainer.smartRestoreState();
+        else
+            islandContainer.showRecorder();
+    }
+
+    function showRecorderWindow() {
+        islandContainer.showRecorder();
+    }
+
+    function closeRecorderWindow() {
+        if (islandContainer.islandState === "recorder")
+            islandContainer.smartRestoreState();
+    }
+
     function toggleCalendarWindow() {
         if (islandContainer.islandState === "calendar")
             islandContainer.smartRestoreState();
@@ -1013,6 +1034,7 @@ PanelWindow {
             || fileShelfLayerVisible
             || clipboardLayerVisible
             || weatherLayerVisible
+            || recorderLayerVisible
             || calendarLayerVisible
             || expandedPlayerKeyboardFocusRequested
             || (root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive))
@@ -1065,6 +1087,8 @@ PanelWindow {
             && (islandState === "clipboard" || islandState === "normal" || islandState === "lyrics" || islandState === "custom")
         readonly property bool weatherLayerInteractive: !root.overviewVisible
             && (islandState === "weather" || islandState === "normal" || islandState === "lyrics" || islandState === "custom")
+        readonly property bool recorderLayerInteractive: !root.overviewVisible
+            && (islandState === "recorder" || islandState === "normal" || islandState === "lyrics" || islandState === "custom")
         readonly property bool calendarLayerInteractive: !root.overviewVisible
             && (islandState === "calendar" || islandState === "normal" || islandState === "lyrics" || islandState === "custom")
         readonly property bool fileShelfOverlayActive: fileShelfLayerInteractive && fileShelfLoader.item && fileShelfLoader.item.hasVisibleCards
@@ -1086,6 +1110,7 @@ PanelWindow {
             || islandState === "file_shelf"
             || islandState === "clipboard"
             || islandState === "weather"
+            || islandState === "recorder"
             || islandState === "calendar"
         readonly property bool splitShowsProgress: islandState === "split" && osdProgress >= 0
         readonly property bool splitShowsText: islandState === "split" && osdProgress < 0 && osdCustomText !== ""
@@ -1132,6 +1157,7 @@ PanelWindow {
         readonly property bool fileShelfLayerVisible: !root.overviewVisible && islandState === "file_shelf"
         readonly property bool clipboardLayerVisible: !root.overviewVisible && islandState === "clipboard"
         readonly property bool weatherLayerVisible: !root.overviewVisible && islandState === "weather"
+        readonly property bool recorderLayerVisible: !root.overviewVisible && islandState === "recorder"
         readonly property bool calendarLayerVisible: !root.overviewVisible && islandState === "calendar"
         readonly property var activePlayer: mediaController.activePlayer
         readonly property string lyricsDisplayText: mediaController.displayText
@@ -1280,6 +1306,12 @@ PanelWindow {
                     return;
                 }
 
+                if (islandContainer.recorderLayerVisible) {
+                    islandContainer.smartRestoreState();
+                    event.accepted = true;
+                    return;
+                }
+
                 if (islandContainer.calendarLayerVisible) {
                     islandContainer.smartRestoreState();
                     event.accepted = true;
@@ -1422,6 +1454,20 @@ PanelWindow {
                 return;
             case "closeWeather":
                 if (islandState === "weather")
+                    smartRestoreState();
+                return;
+            case "toggleRecorder":
+                if (islandState === "recorder")
+                    smartRestoreState();
+                else
+                    showRecorder();
+                return;
+            case "openRecorder":
+            case "showRecorder":
+                showRecorder();
+                return;
+            case "closeRecorder":
+                if (islandState === "recorder")
                     smartRestoreState();
                 return;
             case "toggleCalendar":
@@ -1907,6 +1953,15 @@ PanelWindow {
             stopAutoHideTimer();
         }
 
+        function showRecorder() {
+            cancelSideSwipeSettle();
+            abortSideTransientMode();
+            clearTransientCapsule();
+            islandState = "recorder";
+            mainCapsule.displayedWidth = mainCapsule.baseTargetWidth;
+            stopAutoHideTimer();
+        }
+
         function showCalendar() {
             cancelSideSwipeSettle();
             abortSideTransientMode();
@@ -2039,6 +2094,7 @@ PanelWindow {
                 case "clipboard": key = "clipboard"; break;
                 case "calendar": key = "calendar"; break;
                 case "weather": key = "weather"; break;
+                case "recorder": key = "recorder"; break;
                 case "expanded":
                 case "bluetooth_expanded": key = "player"; break;
                 case "notification": key = islandContainer.notificationExpanded ? "notification" : ""; break;
@@ -2116,6 +2172,8 @@ PanelWindow {
                     return sizeOr("clipboard", "w", 520);
                 case "weather":
                     return sizeOr("weather", "w", 460);
+                case "recorder":
+                    return sizeOr("recorder", "w", 440);
                 case "calendar":
                     return sizeOr("calendar", "w", 420);
                 case "expanded":
@@ -2153,6 +2211,8 @@ PanelWindow {
                         + (clipboardLoader.item && clipboardLoader.item.imgFullPreview ? 50 : 0);
                 case "weather":
                     return sizeOr("weather", "h", 340);
+                case "recorder":
+                    return sizeOr("recorder", "h", 420);
                 case "calendar":
                     return sizeOr("calendar", "h", 310);
                 case "expanded":
@@ -2192,6 +2252,8 @@ PanelWindow {
                 case "clipboard":
                     return radiusOr("clipboard", 28, true);
                 case "weather":
+                case "recorder":
+                    return radiusOr("recorder", 28, true);
                 case "calendar":
                     return radiusOr("calendar", 28, true);
                 case "expanded":
@@ -2912,6 +2974,25 @@ PanelWindow {
                         textFontFamily: root.textFontFamily
                         heroFontFamily: root.heroFontFamily
                         showCondition: islandContainer.weatherLayerVisible
+                        onCloseRequested: islandContainer.smartRestoreState()
+                    }
+                }
+            }
+
+            Loader {
+                id: recorderLoader
+                anchors.fill: parent
+                active: islandContainer.recorderLayerVisible
+                asynchronous: false
+                visible: islandContainer.recorderLayerVisible
+                onLoaded: islandContainer.forceActiveFocus()
+
+                sourceComponent: Component {
+                    RecorderLayer {
+                        recorder: root.recorderService
+                        iconFontFamily: root.iconFontFamily
+                        textFontFamily: root.textFontFamily
+                        showCondition: islandContainer.recorderLayerVisible
                         onCloseRequested: islandContainer.smartRestoreState()
                     }
                 }
