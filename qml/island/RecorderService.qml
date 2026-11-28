@@ -66,13 +66,17 @@ Item {
 
     function gsrArgs() {
         const container = String(opt("recorderContainer", "mp4"));
+        const codec = String(opt("recorderCodec", "auto"));
         const args = [
             "-c", container,
             "-f", String(Math.round(Number(opt("recorderFps", 60)))),
             "-q", String(opt("recorderQuality", "very_high")),
-            "-k", String(opt("recorderCodec", "auto")),
             "-cursor", opt("recorderCursor", true) === false || opt("recorderCursor", true) === "false" ? "no" : "yes"
         ];
+        // "auto" is gpu-screen-recorder's default codec and some builds reject the
+        // word: their usage line lists codec names only. Omit the flag in that case.
+        if (codec !== "" && codec !== "auto")
+            args.push("-k", codec);
         const audio = String(opt("recorderAudio", "system"));
         if (audio !== "none") {
             const sources = audio === "both" ? "default_output|default_input"
