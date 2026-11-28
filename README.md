@@ -1,7 +1,7 @@
-<h1 align="center">🖤 Tide Island Black</h1>
+<h1 align="center">🖤 Noctilucent</h1>
 
 <p align="center">
-  A pure-black restyle of <a href="https://github.com/enhaoswen/Tide-island">Tide Island</a>, the
+  A pure-black restyle (formerly "Tide Island Black") of <a href="https://github.com/enhaoswen/Tide-island">Tide Island</a>, the
   Quickshell dynamic island for Hyprland and niri, with a palette you can drive from your wallpaper.
 </p>
 
@@ -27,13 +27,39 @@
 
 ## What this is
 
-Tide Island is a small widget that sits at the top of the screen as a pill and opens into panels:
+Noctilucent is a small widget that sits at the top of the screen as a pill and opens into panels:
 clock, music, control centre, app launcher, clipboard history, calendar, wallpaper picker, power
 menu, notification centre, workspace overview, lock screen. This fork keeps all of that and changes
 how it looks: solid black surfaces, cool near-white text, one periwinkle accent, and a palette that
 can be regenerated from the wallpaper.
 
 Layout, animations, keybinds and IPC commands are upstream's. Nothing structural was rewritten.
+
+## Renamed: tide-island is now noctil
+
+Noctilucent used to install as `tide-island`. The names you use from the shell changed:
+
+| Before | Now |
+| --- | --- |
+| `/usr/bin/tide-island` | `/usr/bin/noctil` |
+| `/usr/bin/tide-island-config-app` | `/usr/bin/noctil-config-app` |
+| `/usr/bin/tide-island-spotify-setup` | `/usr/bin/noctil-spotify-setup` |
+| `/usr/share/tide-island` | `/usr/share/noctil` |
+| `tide-island.service` | `noctil.service` |
+| `~/.config/tide-island` | `~/.config/noctil` |
+| IPC target `tide` | IPC target `noctil` |
+
+Binds change from `... -p /usr/share/tide-island call tide <function>` to:
+
+```lua
+hl.bind("SUPER + B", hl.dsp.exec_cmd("/usr/bin/quickshell ipc --any-display -p /usr/share/noctil call noctil toggleBarSwitcher"))
+```
+
+The installer stops and disables the old `tide-island.service`, removes the old files after the new
+ones are in place, offers to copy `~/.config/tide-island` to `~/.config/noctil`, and offers to point an
+existing `[templates.tide-island]` matugen block at the new folder. The launcher also copies the old config
+folder once on first start if the new one is missing. Your own hyprland binds are not touched: update them by
+hand. To update, run the install command again.
 
 ## What changed from upstream
 
@@ -52,14 +78,14 @@ Layout, animations, keybinds and IPC commands are upstream's. Nothing structural
 
 Plus:
 
-- **Palette file.** Colours can be loaded from `~/.config/tide-island/palette.json` and reloaded
+- **Palette file.** Colours can be loaded from `~/.config/noctil/palette.json` and reloaded
   while the shell is running, so changing the wallpaper repaints the island without a restart.
 - **Matugen template.** `matugen/tide-island.json` maps Material You roles onto the island's tokens.
 - **Installer script.** `install-tide-island-black.sh` walks through dependencies, build and
   matugen, asking before each step. It does not touch your Hyprland config.
 - **This README.** Upstream's is written for upstream; this one is written for this fork.
 
-The narrower default island width only applies when `~/.config/tide-island/userconfig.json` has no
+The narrower default island width only applies when `~/.config/noctil/userconfig.json` has no
 `islandWidth` entry. If you already ran upstream, that file has `"islandWidth": 140` in it and the
 saved value wins; change it to `100` (or delete the key) to pick up the new default.
 
@@ -118,8 +144,8 @@ It walks through three steps and asks before each one. Pressing Enter skips a st
 1. **Dependencies.** The pacman list above, and quickshell from the AUR if it is missing.
 2. **Build and install.** Runs the project's own `install.sh --skip-deps --force --no-service`,
    which builds with CMake and installs into `/usr` with sudo.
-3. **Matugen.** Copies the palette template to `~/.config/tide-island/matugen-template.json`, adds a
-   `[templates.tide-island]` block to `~/.config/matugen/config.toml`, and can run matugen on a
+3. **Matugen.** Copies the palette template to `~/.config/noctil/matugen-template.json`, adds a
+   `[templates.noctil]` block to `~/.config/matugen/config.toml`, and can run matugen on a
    wallpaper you name.
 
 The script does not edit your Hyprland config. Add the autostart line yourself, see
@@ -137,7 +163,7 @@ yourself and run the build step directly.
 git clone https://github.com/ivoryqi/tide-island-black.git
 cd tide-island-black
 ./install.sh --skip-deps --force
-systemctl --user enable --now tide-island.service
+systemctl --user enable --now noctil.service
 ```
 
 Notes on the manual route:
@@ -157,14 +183,14 @@ Notes on the manual route:
 Use one, not both:
 
 ```bash
-systemctl --user enable --now tide-island.service
+systemctl --user enable --now noctil.service
 ```
 
 or add it to your Hyprland config yourself. Hyprland's config is Lua in current versions
 (`~/.config/hypr/hyprland.lua`), and apps are started from the `hyprland.start` event:
 
 ```lua
-hl.on("hyprland.start", function() hl.exec_cmd("tide-island") end)
+hl.on("hyprland.start", function() hl.exec_cmd("noctil") end)
 ```
 
 Add that line anywhere at the top level of the file and reload (`hyprctl reload`, or log out and back
@@ -173,7 +199,7 @@ in). `hl.exec_cmd` runs the command asynchronously, so no `&` or `disown` is nee
 If you are still on the older `hyprland.conf`, the equivalent line is:
 
 ```conf
-exec-once = tide-island
+exec-once = noctil
 ```
 
 Current Hyprland documentation only describes `hyprland.lua`; `hyprland.conf` is the old format and
@@ -186,9 +212,9 @@ The island reads a flat JSON palette and watches it. Matugen writes that file fr
 Add to `~/.config/matugen/config.toml`:
 
 ```toml
-[templates.tide-island]
-input_path = '~/.config/tide-island/matugen-template.json'
-output_path = '~/.config/tide-island/palette.json'
+[templates.noctil]
+input_path = '~/.config/noctil/matugen-template.json'
+output_path = '~/.config/noctil/palette.json'
 ```
 
 Then run matugen the way you already do, for example:
@@ -197,7 +223,7 @@ Then run matugen the way you already do, for example:
 matugen image ~/wallpapers/forest.png
 ```
 
-`~/.config/tide-island/palette.json` is rewritten and a running island picks the new colours up on
+`~/.config/noctil/palette.json` is rewritten and a running island picks the new colours up on
 its own. The template maps `surface` to panels and rows, `on_surface` and `on_surface_variant` to
 text, `outline` and `outline_variant` to borders and disabled controls, `primary` to the accent,
 `primary_container` to the pressed accent, `error` to destructive controls, `tertiary` to success and
@@ -205,7 +231,7 @@ text, `outline` and `outline_variant` to borders and disabled controls, `primary
 
 ## Palette
 
-Path: `~/.config/tide-island/palette.json`. Set `TIDE_ISLAND_PALETTE` to use a different file.
+Path: `~/.config/noctil/palette.json`. Set `TIDE_ISLAND_PALETTE` to use a different file.
 
 The file is one flat JSON object of token name to colour. Colours are `#RRGGBB` or `#AARRGGBB`. Keys
 the shell does not know are ignored, and tokens the file leaves out keep the built-in black values,
@@ -258,7 +284,7 @@ bash install-tide-island-black.sh --uninstall
 ```
 
 or `sudo ./install.sh --uninstall` from the checkout. Installed files in `/usr` are removed. Your
-`~/.config/tide-island` directory, and the matugen template block
+`~/.config/noctil` directory, and the matugen template block
 are left in place, as is any autostart line you added to your Hyprland config; delete them yourself
 if you want them gone.
 
