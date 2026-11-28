@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell.Io
 import "../common/BarStyles.js" as BarStyles
 
-// Persists the selected bar style in ~/.config/tide-island/bar-style.json.
+// Persists the selected bar style in ~/.config/noctil/bar-style.json.
 // Every island window creates one; watchChanges keeps them in sync, so a
 // change applies live on all screens.
 Item {
@@ -26,7 +26,7 @@ Item {
     FileView {
         id: file
         path: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation)
-            + "/tide-island/bar-style.json"
+            + "/noctil/bar-style.json"
         preload: true
         watchChanges: true
         atomicWrites: true
