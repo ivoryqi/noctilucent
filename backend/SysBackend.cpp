@@ -538,7 +538,7 @@ QString SysBackend::findLyricsBackendExecutable() const {
     const QString pathExecutable = QStandardPaths::findExecutable("lyricsmpris");
     QStringList candidates = {
         envPath,
-        QStringLiteral("/usr/share/tide-island/bin/lyricsmpris"),
+        QStringLiteral("/usr/share/noctil/bin/lyricsmpris"),
         quickshellConfigDir + "/bin/lyricsmpris",
         homeDir + "/.local/bin/lyricsmpris",
         pathExecutable
