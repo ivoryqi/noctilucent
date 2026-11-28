@@ -36,8 +36,12 @@ case "${1:-status}" in
             audio) ;;
             *) set -- -w "$target" "$@" ;;
         esac
+        # Job control gives the recorder its own process group and default signal
+        # handling; a plain background job in a script ignores SIGINT.
+        set -m
         setsid nohup gpu-screen-recorder "$@" -o "$out" >/dev/null 2>"${STATE}.log" &
         pid=$!
+        set +m
         sleep 0.6
         if ! kill -0 "$pid" 2>/dev/null; then
             tail -n 3 "${STATE}.log" >&2
