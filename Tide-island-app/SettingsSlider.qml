@@ -13,6 +13,7 @@ Item {
     property string unit: ""
     property int maxTrackWidth: 360
     signal moved(real value)
+    signal committed()
 
     readonly property real fraction: to > from ? Math.max(0, Math.min(1, (value - from) / (to - from))) : 0
 
@@ -94,6 +95,7 @@ Item {
                 slider.moved(slider.steps > 0 ? v : Math.round(v))
             }
             onPressed: (m) => update(m.x)
+            onReleased: slider.committed()
             onPositionChanged: (m) => { if (pressed) update(m.x) }
         }
     }
