@@ -45,20 +45,15 @@ Layout, animations, keybinds and IPC commands are upstream's. Nothing structural
 | Selected row and cards | `#26272b` | `#2a2d2e` |
 | Accent | iOS blue `#0a84ff` | periwinkle `#78a3f2` |
 | Search and input fields | `#323236` | `#121316` |
-| Default island width | `140` | `100` (height stays `38`) |
 
 Plus:
 
 - **Palette file.** Colours can be loaded from `~/.config/tide-island/palette.json` and reloaded
   while the shell is running, so changing the wallpaper repaints the island without a restart.
 - **Matugen template.** `matugen/tide-island.json` maps Material You roles onto the island's tokens.
-- **Installer script.** `install-tide-island-black.sh` walks through dependencies, build, autostart
-  and matugen, asking before each step.
+- **Installer script.** `install-tide-island-black.sh` walks through dependencies, build and
+  matugen, asking before each step. It does not touch your Hyprland config.
 - **This README.** Upstream's is written for upstream; this one is written for this fork.
-
-The narrower default island width only applies when `~/.config/tide-island/userconfig.json` has no
-`islandWidth` entry. If you already ran upstream, that file has `"islandWidth": 140` in it and the
-saved value wins; change it to `100` (or delete the key) to pick up the new default.
 
 The settings app and the lock screen were left as upstream has them.
 
@@ -106,18 +101,18 @@ cd tide-island-black
 bash install-tide-island-black.sh
 ```
 
-It walks through four steps and asks before each one. Pressing Enter skips a step. Run it with
+It walks through three steps and asks before each one. Pressing Enter skips a step. Run it with
 `bash` (or `chmod +x install-tide-island-black.sh` first if you prefer `./`):
 
 1. **Dependencies.** The pacman list above, and quickshell from the AUR if it is missing.
 2. **Build and install.** Runs the project's own `install.sh --skip-deps --force --no-service`,
    which builds with CMake and installs into `/usr` with sudo.
-3. **Autostart.** Either the systemd user service or a line in your Hyprland config. For the Lua
-   config it appends a `hyprland.start` hook to `~/.config/hypr/hyprland.lua`; if only the older
-   `hyprland.conf` exists it warns first and appends `exec-once = tide-island` there.
-4. **Matugen.** Copies the palette template to `~/.config/tide-island/matugen-template.json`, adds a
+3. **Matugen.** Copies the palette template to `~/.config/tide-island/matugen-template.json`, adds a
    `[templates.tide-island]` block to `~/.config/matugen/config.toml`, and can run matugen on a
    wallpaper you name.
+
+The script does not edit your Hyprland config. Add the autostart line yourself, see
+[Autostart](#autostart).
 
 Flags: `--yes` to answer yes everywhere (needed when there is no terminal), `--dry-run` to print
 commands without running them, `--uninstall` to remove the installed files, `--help` for the list.
@@ -154,7 +149,7 @@ Use one, not both:
 systemctl --user enable --now tide-island.service
 ```
 
-or let Hyprland start it. Hyprland's config is Lua in current versions
+or add it to your Hyprland config yourself. Hyprland's config is Lua in current versions
 (`~/.config/hypr/hyprland.lua`), and apps are started from the `hyprland.start` event:
 
 ```lua
@@ -252,9 +247,9 @@ bash install-tide-island-black.sh --uninstall
 ```
 
 or `sudo ./install.sh --uninstall` from the checkout. Installed files in `/usr` are removed. Your
-`~/.config/tide-island` directory, the matugen template block and any Hyprland hook or `exec-once`
-line are left in place; delete them yourself if you want them gone. A backup of the config the script
-edited sits next to it as `hyprland.lua.bak.<timestamp>`.
+`~/.config/tide-island` directory, and the matugen template block
+are left in place, as is any autostart line you added to your Hyprland config; delete them yourself
+if you want them gone.
 
 ## Upstream documentation
 
