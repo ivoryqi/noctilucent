@@ -10,7 +10,7 @@ ApplicationWindow {
     height: 600
     minimumWidth: 860
     minimumHeight: 600
-    title: "Tide Island Config Application"
+    title: "Noctilucent Settings"
     color: Theme.totalBgColor
     palette.window: Theme.totalBgColor
     palette.windowText: Theme.textColor
@@ -114,7 +114,7 @@ ApplicationWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 34
             color: Theme.textColor
-            text: outline.compact ? "T" : "Tide Island"
+            text: outline.compact ? "N" : "Noctilucent"
             font.pixelSize: 20
             font.family: Theme.titleFontFamily
 
