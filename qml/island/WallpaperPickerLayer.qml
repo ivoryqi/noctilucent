@@ -568,7 +568,7 @@ FocusScope {
     // slots) and are pushed out so the gap between neighbours stays cardGap.
     readonly property real cardGap: 12
     readonly property real cardW: 180
-    readonly property real cardH: Math.round(cardW * 0.68)
+    readonly property real cardH: Math.round(cardW / 1.62)
     readonly property var scaleTable: [1.0, 0.64, 0.50, 0.38, 0.30, 0.24]
     // Distance between PathView slots. Real positions are remapped below.
     readonly property real pathU: 100
@@ -784,8 +784,8 @@ FocusScope {
                     z: 10 - Math.round(dist)
 
                     readonly property real sc: root.scaleAt(dist)
-                    // 0 on the selected card, 0.6 on its neighbours, up to 0.8 further out.
-                    readonly property real dim: Math.min(dist, 1) * 0.6 + Math.max(0, Math.min(dist - 1, 2)) * 0.1
+                    // 0 on the selected card, 0.3 on its neighbours, up to 0.5 further out.
+                    readonly property real dim: Math.min(dist, 1) * 0.3 + Math.max(0, Math.min(dist - 1, 2)) * 0.1
                     // Only the far wrap-around cards fade out.
                     readonly property real op: onPath || isCurrent ? Math.max(0, Math.min(1, (4.6 - dist) / 0.8)) : 0.0
 
