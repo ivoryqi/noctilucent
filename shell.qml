@@ -19,7 +19,7 @@ Scope {
         const candidate = Qt.resolvedUrl("scripts/cliphist-helper.sh").toString();
         return candidate.startsWith("file://")
             ? decodeURIComponent(candidate.substring(7))
-            : "/usr/share/tide-island/scripts/cliphist-helper.sh";
+            : "/usr/share/noctil/scripts/cliphist-helper.sh";
     }
 
     // Keep clipboard history recording for the lifetime of the shell, even
@@ -240,7 +240,7 @@ Scope {
     }
 
     IpcHandler {
-        target: "tide"
+        target: "noctil"
 
         function lockScreen() {
             shellRoot.lockScreen();
