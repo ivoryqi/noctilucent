@@ -307,6 +307,11 @@ bool UserConfigBackend::islandBlurEnabled() const
     return m_islandBlurEnabled;
 }
 
+bool UserConfigBackend::mediaCavaDotsEnabled() const
+{
+    return m_mediaCavaDotsEnabled;
+}
+
 int UserConfigBackend::islandHeight() const
 {
     return m_islandHeight;
@@ -502,6 +507,7 @@ void UserConfigBackend::loadConfig()
     updateField(this, m_islandWidth, jsonInt(configObject, QLatin1String("islandWidth"), 100), &UserConfigBackend::islandWidthChanged);
     updateField(this, m_islandBackgroundOpacity, jsonBoundedInt(configObject, QLatin1String("islandBackgroundOpacity"), 60, 0, 100), &UserConfigBackend::islandBackgroundOpacityChanged);
     updateField(this, m_islandBlurEnabled, jsonBool(configObject, QLatin1String("islandBlurEnabled"), true), &UserConfigBackend::islandBlurEnabledChanged);
+    updateField(this, m_mediaCavaDotsEnabled, jsonBool(configObject, QLatin1String("mediaCavaDotsEnabled"), true), &UserConfigBackend::mediaCavaDotsEnabledChanged);
     updateField(this, m_islandHeight, jsonInt(configObject, QLatin1String("islandHeight"), 38), &UserConfigBackend::islandHeightChanged);
     updateField(this, m_islandExclusiveZone, jsonBoundedInt(configObject, QLatin1String("islandExclusiveZone"), 45, 0, 1000), &UserConfigBackend::islandExclusiveZoneChanged);
     updateField(this, m_islandTopMargin, jsonBoundedInt(configObject, QLatin1String("islandTopMargin"), 4, 0, 1000), &UserConfigBackend::islandTopMarginChanged);
