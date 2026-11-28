@@ -87,7 +87,11 @@ Item {
         if (root.recording || root.busy)
             return;
         const container = String(opt("recorderContainer", "mp4"));
-        const stamp = Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss");
+        // Built by hand so no locale (12 hour clock, AM/PM, spaces) can leak into the file name.
+        const now = new Date();
+        const p2 = n => (n < 10 ? "0" : "") + n;
+        const stamp = now.getFullYear() + "-" + p2(now.getMonth() + 1) + "-" + p2(now.getDate())
+            + "_" + p2(now.getHours()) + "-" + p2(now.getMinutes()) + "-" + p2(now.getSeconds());
         const out = root.folder + "/Noctilucent_" + stamp + "." + container;
         root.errorText = "";
         root.busy = true;
