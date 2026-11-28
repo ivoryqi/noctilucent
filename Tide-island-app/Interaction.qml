@@ -4,7 +4,7 @@ import TideIsland 1.0
 
 SettingsPage {
     id: root
-    title: "Interaction"
+    title: "Motion"
     subtitle: "How the island reacts to clicks, hover and track changes."
     iconPath: "M4 4l7 17 2.5-7.5L21 11z"
 
