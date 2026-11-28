@@ -25,6 +25,10 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: card.padding
-        spacing: 12
+        // Optional row spacing (Appearance > Layout); unset keeps 12.
+        spacing: {
+            const v = Number(ConfigStore.value("settingsSpacing", -1))
+            return !isNaN(v) && v >= 0 ? Math.min(v, 28) : 12
+        }
     }
 }
