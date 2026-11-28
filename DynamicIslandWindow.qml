@@ -7,6 +7,7 @@ import "qml/common"
 import "qml/controlcenter"
 import "qml/connectivity"
 import "qml/island"
+import "qml/styles"
 import "qml/workspace"
 
 PanelWindow {
@@ -164,6 +165,46 @@ PanelWindow {
 
         Region {
             intersection: Intersection.Combine
+            x: Math.floor(styleBarLayer.leftCapItem.x)
+            y: Math.floor(styleBarLayer.leftCapItem.y)
+            width: styleBarLayer.leftCapItem.visible ? Math.ceil(styleBarLayer.leftCapItem.width) : 0
+            height: styleBarLayer.leftCapItem.visible ? Math.ceil(styleBarLayer.leftCapItem.height) : 0
+        }
+
+        Region {
+            intersection: Intersection.Combine
+            x: Math.floor(styleBarLayer.centerCapItem.x)
+            y: Math.floor(styleBarLayer.centerCapItem.y)
+            width: styleBarLayer.centerCapItem.visible ? Math.ceil(styleBarLayer.centerCapItem.width) : 0
+            height: styleBarLayer.centerCapItem.visible ? Math.ceil(styleBarLayer.centerCapItem.height) : 0
+        }
+
+        Region {
+            intersection: Intersection.Combine
+            x: Math.floor(styleBarLayer.rightCapItem.x)
+            y: Math.floor(styleBarLayer.rightCapItem.y)
+            width: styleBarLayer.rightCapItem.visible ? Math.ceil(styleBarLayer.rightCapItem.width) : 0
+            height: styleBarLayer.rightCapItem.visible ? Math.ceil(styleBarLayer.rightCapItem.height) : 0
+        }
+
+        Region {
+            intersection: Intersection.Combine
+            x: Math.floor(styleBarLayer.mediaCapItem.x)
+            y: Math.floor(styleBarLayer.mediaCapItem.y)
+            width: styleBarLayer.mediaCapItem.visible ? Math.ceil(styleBarLayer.mediaCapItem.width) : 0
+            height: styleBarLayer.mediaCapItem.visible ? Math.ceil(styleBarLayer.mediaCapItem.height) : 0
+        }
+
+        Region {
+            intersection: Intersection.Combine
+            x: Math.floor(styleBarLayer.hoverZoneItem.x)
+            y: Math.floor(styleBarLayer.hoverZoneItem.y)
+            width: styleBarLayer.hoverZoneItem.visible ? Math.ceil(styleBarLayer.hoverZoneItem.width) : 0
+            height: styleBarLayer.hoverZoneItem.visible ? Math.ceil(styleBarLayer.hoverZoneItem.height) : 0
+        }
+
+        Region {
+            intersection: Intersection.Combine
             x: Math.floor(fileShelfBubble.x)
             y: Math.floor(fileShelfBubble.y)
             width: fileShelfBubble.visible ? Math.ceil(fileShelfBubble.width) : 0
@@ -296,7 +337,12 @@ PanelWindow {
     readonly property bool autoHideRuntimeEnabled: !shellRootController
         || shellRootController.islandAutoHideRuntimeEnabled === undefined
         || !!shellRootController.islandAutoHideRuntimeEnabled
-    readonly property bool autoHideEnabled: userConfig.islandAutoHideEnabled && autoHideRuntimeEnabled
+    // Styles that draw their own bar hide the island's resting capsule with
+    // the auto-hide machinery. The island still appears for its panels.
+    readonly property bool styleHidesResting: islandContainer.barStyle === "split"
+        || islandContainer.barStyle === "dock"
+    readonly property bool autoHideEnabled: (userConfig.islandAutoHideEnabled || styleHidesResting)
+        && autoHideRuntimeEnabled
     readonly property bool autoHideRestingState: islandContainer.islandState === "normal"
         || islandContainer.islandState === "custom"
         || islandContainer.islandState === "lyrics"
@@ -316,10 +362,11 @@ PanelWindow {
     property real autoHideProgress: autoHideTargetVisible ? 1 : 0
     readonly property bool exclusiveZoneTargetActive: (!autoHideEnabled && autoHideTargetVisible)
         || (autoHideRevealSource === "edge" && autoHideTargetVisible)
+        || islandContainer.barStyle === "split"
         || islandContainer.notificationLayerVisible
     property real exclusiveZoneProgress: exclusiveZoneTargetActive ? 1 : 0
     readonly property real autoHideRevealWidth: Math.min(root.width, Math.max(userConfig.islandWidth + 120, 240))
-    readonly property real autoHideRevealHeight: autoHideEnabled ? 10 : 0
+    readonly property real autoHideRevealHeight: autoHideEnabled && !styleHidesResting ? 10 : 0
     readonly property real autoHideRevealX: Math.max(
         0,
         Math.min(root.width - autoHideRevealWidth, root.width * userConfig.islandPositionX / 100 - autoHideRevealWidth / 2)
@@ -1178,8 +1225,9 @@ PanelWindow {
             currentWorkspace: islandContainer.currentWs
             customSwipeActive: customSwipeLoader.active
             statsVisible: customSwipeLoader.active && root.autoHideProgress > 0.001
-            lyricsCavaActive: islandContainer.lyricsSwipeVisible
-                && islandContainer.rightSwipeProgress > 0.001
+            lyricsCavaActive: (islandContainer.lyricsSwipeVisible
+                && islandContainer.rightSwipeProgress > 0.001)
+                || styleBarLayer.cavaWanted
 
             onTransientRequested: function(icon, progress, text) {
                 islandContainer.showTransientCapsule(icon, progress, text);
@@ -2902,6 +2950,41 @@ PanelWindow {
                 }
             }
 
+        }
+
+        // Extra capsules for the alternative bar styles (split, music, minimal).
+        StyleBarLayer {
+            id: styleBarLayer
+            anchors.fill: parent
+            z: 4
+            barStyle: islandContainer.barStyle
+            textFontFamily: root.textFontFamily
+            barHeight: userConfig.islandHeight
+            topMargin: userConfig.islandTopMargin
+            mainX: mainCapsule.x
+            mainWidth: mainCapsule.width
+            islandShown: root.autoHideProgress
+            restingState: islandContainer.islandState === "normal" && !root.overviewVisible
+            timeText: timeObj.currentTime
+            dateText: timeObj.currentDateLabel
+            currentWs: islandContainer.currentWs
+            batteryCapacity: islandContainer.batteryCapacity
+            isCharging: islandContainer.isCharging
+            currentVolume: islandContainer.currentVolume
+            isMuted: islandContainer.isMuted
+            wifiConnected: WifiController.currentSsid !== ""
+            musicPlaying: !!islandContainer.activePlayer
+                && islandContainer.activePlayer.playbackState === MprisPlaybackState.Playing
+            cavaLevels: islandContainer.cavaLevels
+            onClockClicked: root.togglePlayerWindow()
+            onStatusClicked: root.toggleControlCenterWindow()
+            onMediaClicked: root.togglePlayerWindow()
+            onWorkspaceRequested: function(workspaceId) {
+                if (root.compositorIsNiri)
+                    Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", String(workspaceId)]);
+                else
+                    Quickshell.execDetached(["hyprctl", "dispatch", "workspace", String(workspaceId)]);
+            }
         }
 
         Item {
