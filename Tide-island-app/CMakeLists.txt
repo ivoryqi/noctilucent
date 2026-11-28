@@ -103,6 +103,7 @@ qt_add_qml_module(tide-island-config-app
         ClockSettings.qml
         MediaSettings.qml
         RecorderSettings.qml
+        OsdSettings.qml
         RadiusRow.qml
         ScaleRow.qml
         OpacityRow.qml
