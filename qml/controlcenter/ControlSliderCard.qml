@@ -10,8 +10,7 @@ Rectangle {
     signal cancelRequested()
 
     property string title: ""
-    property string iconText: ""
-    property string iconFontFamily: ""
+    property string iconKind: ""
     property string textFontFamily: ""
     property real value: 0
     property real knobSize: 24
@@ -73,12 +72,12 @@ Rectangle {
                 radius: 9
                 color: StyleTokens.transparent
 
-                Text {
+                ControlIcon {
                     anchors.centerIn: parent
-                    text: root.iconText
+                    kind: root.iconKind
+                    size: 16
+                    strokeWidth: 2.2
                     color: root.value > 0.15 ? "#0b0c10" : root.textSecondary
-                    font.pixelSize: 13
-                    font.family: root.iconFontFamily
                 }
             }
 
