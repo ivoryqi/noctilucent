@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tide-island-black installer.
 #
-# Builds and installs this fork of Tide Island, then offers to wire up
+# Builds and installs this fork of Tide Island (now named Noctilucent), then offers to wire up
 # the matugen palette. Every step that changes your system asks
 # first; pressing Enter skips that step.
 #
@@ -12,7 +12,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
 readonly CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
-readonly TIDE_CONFIG_DIR="$CONFIG_DIR/tide-island"
+readonly TIDE_CONFIG_DIR="$CONFIG_DIR/noctil"
+readonly LEGACY_CONFIG_DIR="$CONFIG_DIR/tide-island"
 readonly PALETTE_FILE="$TIDE_CONFIG_DIR/palette.json"
 readonly TEMPLATE_FILE="$TIDE_CONFIG_DIR/matugen-template.json"
 readonly MATUGEN_CONFIG="$CONFIG_DIR/matugen/config.toml"
@@ -225,6 +226,27 @@ build_and_install() {
     fi
 }
 
+migrate_config() {
+    step "Old config"
+    if [[ -d "$TIDE_CONFIG_DIR" || ! -d "$LEGACY_CONFIG_DIR" ]]; then
+        say "  nothing to migrate"
+        return 0
+    fi
+    say "  found $LEGACY_CONFIG_DIR (palette, favorites, bar style, settings)"
+    if ! confirm "Copy it to $TIDE_CONFIG_DIR? The old folder is kept."; then
+        say "  skipped (the launcher also copies it on first start if the new folder is missing)"
+        return 0
+    fi
+    if (( ! DRY_RUN )); then
+        cp -a -- "$LEGACY_CONFIG_DIR" "$TIDE_CONFIG_DIR"
+        local f
+        for f in "$TIDE_CONFIG_DIR"/*.conf "$TIDE_CONFIG_DIR"/*.kdl; do
+            [[ -f "$f" ]] && sed -i -e 's|/usr/share/tide-island|/usr/share/noctil|g' -e 's| call tide | call noctil |g' "$f"
+        done
+    fi
+    say "  copied. Update your own hyprland binds: -p /usr/share/noctil ... call noctil <function>"
+}
+
 wire_matugen() {
     step "Matugen palette"
 
@@ -246,12 +268,23 @@ wire_matugen() {
     say "  template: $TEMPLATE_FILE"
 
     local block
-    block="[templates.tide-island]
+    block="[templates.noctil]
 input_path = '$TEMPLATE_FILE'
 output_path = '$PALETTE_FILE'"
 
-    if [[ -f "$MATUGEN_CONFIG" ]] && grep -q '^\[templates\.tide-island\]' "$MATUGEN_CONFIG"; then
-        say "  $MATUGEN_CONFIG already has a tide-island template, leaving it alone"
+    if [[ -f "$MATUGEN_CONFIG" ]] && grep -q '^\[templates\.noctil\]' "$MATUGEN_CONFIG"; then
+        say "  $MATUGEN_CONFIG already has a noctil template, leaving it alone"
+    elif [[ -f "$MATUGEN_CONFIG" ]] && grep -q '^\[templates\.tide-island\]' "$MATUGEN_CONFIG"; then
+        say "  $MATUGEN_CONFIG has the old tide-island template; it still writes to the old palette path"
+        if confirm "Point it at $CONFIG_DIR/noctil (a backup is made)?"; then
+            if (( ! DRY_RUN )); then
+                cp -- "$MATUGEN_CONFIG" "$MATUGEN_CONFIG.bak.$(date +%Y%m%d%H%M%S)"
+                sed -i -e 's|/tide-island/matugen-template.json|/noctil/matugen-template.json|g' -e 's|/tide-island/palette.json|/noctil/palette.json|g' "$MATUGEN_CONFIG"
+            fi
+            say "  updated the old block"
+        else
+            say "  left alone; the palette will not update until you change those two paths"
+        fi
     else
         say "  will add to $MATUGEN_CONFIG:"
         printf '%s\n' "$block" | sed 's/^/    /'
@@ -323,8 +356,8 @@ finish() {
         say "  palette:     $PALETTE_FILE"
         return 0
     fi
-    say "  binary:      /usr/bin/tide-island"
-    say "  settings:    Tide Island Settings in your launcher"
+    say "  binary:      /usr/bin/noctil"
+    say "  settings:    Noctilucent Settings in your launcher (noctil-config-app)"
     say "  palette:     $PALETTE_FILE"
     say "  uninstall:   bash install-tide-island-black.sh --uninstall"
 }
@@ -332,7 +365,7 @@ finish() {
 uninstall_all() {
     step "Uninstall"
     say "  removes the files install.sh put in /usr; your config and palette stay"
-    if ! confirm "Remove tide-island from /usr?"; then
+    if ! confirm "Remove Noctilucent from /usr?"; then
         say "  skipped"
         return 0
     fi
@@ -355,6 +388,7 @@ main() {
     preflight
     install_dependencies
     build_and_install
+    migrate_config
     wire_matugen
     finish
 }
