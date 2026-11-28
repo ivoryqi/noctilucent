@@ -97,6 +97,9 @@ qt_add_qml_module(tide-island-config-app
         SettingsSlider.qml
         SettingsPage.qml
         ConfigFieldRow.qml
+        ConfigSliderRow.qml
+        ConfigToggleRow.qml
+        ConfigChoiceRow.qml
         HiddenPathDialog.qml
         General.qml
         CustomPage.qml
