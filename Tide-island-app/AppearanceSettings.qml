@@ -290,6 +290,171 @@ SettingsPage {
             defaultValue: 12
             maximum: 28
         }
+        SettingsDivider { width: parent.width }
+        RadiusRow {
+            width: parent.width
+            title: "Launcher row spacing"
+            keyName: "launcherRowSpacing"
+            defaultValue: 2
+            maximum: 24
+        }
+        SettingsDivider { width: parent.width }
+        RadiusRow {
+            width: parent.width
+            title: "Clipboard row spacing"
+            keyName: "clipboardRowSpacing"
+            defaultValue: 6
+            maximum: 24
+        }
+    }
+
+    SettingsSectionLabel { text: "Borders and blur" }
+
+    SettingsCard {
+        width: parent.width
+
+        RadiusRow {
+            width: parent.width
+            title: "Island (resting) border"
+            keyName: "panelBorder_island"
+            defaultValue: 1
+            maximum: 4
+        }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Island (resting) blur"
+            description: "Blur behind this panel (needs Background blur on)"
+            keyName: "panelBlur_island"
+            fallbackValue: true
+        }
+        SettingsDivider { width: parent.width }
+        RadiusRow {
+            width: parent.width
+            title: "Control Center border"
+            keyName: "panelBorder_controlCenter"
+            defaultValue: 1
+            maximum: 4
+        }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Control Center blur"
+            description: "Blur behind this panel (needs Background blur on)"
+            keyName: "panelBlur_controlCenter"
+            fallbackValue: true
+        }
+        SettingsDivider { width: parent.width }
+        RadiusRow {
+            width: parent.width
+            title: "Music player border"
+            keyName: "panelBorder_player"
+            defaultValue: 1
+            maximum: 4
+        }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Music player blur"
+            description: "Blur behind this panel (needs Background blur on)"
+            keyName: "panelBlur_player"
+            fallbackValue: true
+        }
+        SettingsDivider { width: parent.width }
+        RadiusRow {
+            width: parent.width
+            title: "Launcher border"
+            keyName: "panelBorder_launcher"
+            defaultValue: 1
+            maximum: 4
+        }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Launcher blur"
+            description: "Blur behind this panel (needs Background blur on)"
+            keyName: "panelBlur_launcher"
+            fallbackValue: true
+        }
+        SettingsDivider { width: parent.width }
+        RadiusRow {
+            width: parent.width
+            title: "Wallpaper switcher border"
+            keyName: "panelBorder_wallpaper"
+            defaultValue: 1
+            maximum: 4
+        }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Wallpaper switcher blur"
+            description: "Blur behind this panel (needs Background blur on)"
+            keyName: "panelBlur_wallpaper"
+            fallbackValue: true
+        }
+        SettingsDivider { width: parent.width }
+        RadiusRow {
+            width: parent.width
+            title: "Clipboard border"
+            keyName: "panelBorder_clipboard"
+            defaultValue: 1
+            maximum: 4
+        }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Clipboard blur"
+            description: "Blur behind this panel (needs Background blur on)"
+            keyName: "panelBlur_clipboard"
+            fallbackValue: true
+        }
+        SettingsDivider { width: parent.width }
+        RadiusRow {
+            width: parent.width
+            title: "Calendar border"
+            keyName: "panelBorder_calendar"
+            defaultValue: 1
+            maximum: 4
+        }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Calendar blur"
+            description: "Blur behind this panel (needs Background blur on)"
+            keyName: "panelBlur_calendar"
+            fallbackValue: true
+        }
+        SettingsDivider { width: parent.width }
+        RadiusRow {
+            width: parent.width
+            title: "Weather border"
+            keyName: "panelBorder_weather"
+            defaultValue: 1
+            maximum: 4
+        }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Weather blur"
+            description: "Blur behind this panel (needs Background blur on)"
+            keyName: "panelBlur_weather"
+            fallbackValue: true
+        }
+        SettingsDivider { width: parent.width }
+        RadiusRow {
+            width: parent.width
+            title: "Notification panel border"
+            keyName: "panelBorder_notification"
+            defaultValue: 1
+            maximum: 4
+        }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Notification panel blur"
+            description: "Blur behind this panel (needs Background blur on)"
+            keyName: "panelBlur_notification"
+            fallbackValue: true
+        }
+        Text {
+            width: parent.width
+            text: "Border 0 hides the outline. Panels follow the island's built-in 1 px border until you move a slider."
+            color: Theme.subtleTextColor
+            wrapMode: Text.WordWrap
+            font.family: Theme.textFontFamily
+            font.pixelSize: 12
+        }
     }
 
     SettingsSectionLabel { text: "Accent" }
