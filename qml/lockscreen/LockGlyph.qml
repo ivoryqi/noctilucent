@@ -1,9 +1,10 @@
 import QtQuick
+import IslandBackend
 
 Image {
     id: root
     property string name: "lock"
-    property color ink: "#f5f5f7"
+    property color ink: StyleTokens.textPrimary
     property bool filled: false
     property real stroke: 1.7
     sourceSize: Qt.size(width * 2, height * 2)
