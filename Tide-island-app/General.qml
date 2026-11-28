@@ -106,7 +106,7 @@ PagePanel {
                         title: "Island Width"
                         description: "Width of island in clock mode"
                         keyName: "islandWidth"
-                        fallbackText: "140"
+                        fallbackText: "100"
                         numeric: true
                         width: parent.width
                     }
