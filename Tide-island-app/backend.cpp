@@ -23,7 +23,8 @@
 namespace {
 constexpr auto shortcutBindingsKey = "shortcutBindings";
 constexpr auto colorSchemeKey = "appearance/colorScheme";
-constexpr auto tideShortcutPrefix = "/usr/bin/quickshell ipc --any-display -p /usr/share/tide-island call ";
+constexpr auto tideShortcutPrefix = "/usr/bin/quickshell ipc --any-display -p /usr/share/noctil call ";
+constexpr auto previousShortcutPrefix = "/usr/bin/quickshell ipc --any-display -p /usr/share/tide-island call ";
 constexpr auto legacyTideShortcutPrefix = "/usr/bin/quickshell ipc -p /usr/share/tide-island call ";
 constexpr auto quickshellPath = "/usr/bin/quickshell";
 QString tideQmlPath()
@@ -32,9 +33,9 @@ QString tideQmlPath()
     if (!overridePath.isEmpty())
         return overridePath;
     const QString installedPath = QDir::cleanPath(
-        QCoreApplication::applicationDirPath() + QStringLiteral("/../share/tide-island"));
+        QCoreApplication::applicationDirPath() + QStringLiteral("/../share/noctil"));
     return QFileInfo::exists(installedPath + QStringLiteral("/shell.qml"))
-        ? installedPath : QStringLiteral("/usr/share/tide-island");
+        ? installedPath : QStringLiteral("/usr/share/noctil");
 }
 
 QString shellPath(QString path)
@@ -71,21 +72,21 @@ QVariantList defaultShortcutBindings()
 {
     return {
         shortcutMap(QStringLiteral("SUPER"), QStringLiteral("TAB"), QStringLiteral("overview"), QStringLiteral("toggle")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("right"), QStringLiteral("tide"), QStringLiteral("swipeRight")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("left"), QStringLiteral("tide"), QStringLiteral("swipeLeft")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("down"), QStringLiteral("tide"), QStringLiteral("showClock")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("T"), QStringLiteral("tide"), QStringLiteral("showTimer")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("M"), QStringLiteral("tide"), QStringLiteral("togglePlayer")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("C"), QStringLiteral("tide"), QStringLiteral("toggleControlCenter")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("P"), QStringLiteral("tide"), QStringLiteral("togglePowerMenu")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("L"), QStringLiteral("tide"), QStringLiteral("lockScreen")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("N"), QStringLiteral("tide"), QStringLiteral("toggleNotificationCenter")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("W"), QStringLiteral("tide"), QStringLiteral("toggleWallpaperPicker")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("slash"), QStringLiteral("tide"), QStringLiteral("toggleApplicationLauncher")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("O"), QStringLiteral("tide"), QStringLiteral("toggleFileShelf")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("V"), QStringLiteral("tide"), QStringLiteral("toggleClipboard")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("E"), QStringLiteral("tide"), QStringLiteral("toggleWeather")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("K"), QStringLiteral("tide"), QStringLiteral("toggleCalendar")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("right"), QStringLiteral("noctil"), QStringLiteral("swipeRight")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("left"), QStringLiteral("noctil"), QStringLiteral("swipeLeft")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("down"), QStringLiteral("noctil"), QStringLiteral("showClock")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("T"), QStringLiteral("noctil"), QStringLiteral("showTimer")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("M"), QStringLiteral("noctil"), QStringLiteral("togglePlayer")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("C"), QStringLiteral("noctil"), QStringLiteral("toggleControlCenter")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("P"), QStringLiteral("noctil"), QStringLiteral("togglePowerMenu")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("L"), QStringLiteral("noctil"), QStringLiteral("lockScreen")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("N"), QStringLiteral("noctil"), QStringLiteral("toggleNotificationCenter")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("W"), QStringLiteral("noctil"), QStringLiteral("toggleWallpaperPicker")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("slash"), QStringLiteral("noctil"), QStringLiteral("toggleApplicationLauncher")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("O"), QStringLiteral("noctil"), QStringLiteral("toggleFileShelf")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("V"), QStringLiteral("noctil"), QStringLiteral("toggleClipboard")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("E"), QStringLiteral("noctil"), QStringLiteral("toggleWeather")),
+        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("K"), QStringLiteral("noctil"), QStringLiteral("toggleCalendar")),
         shortcutMap(QStringLiteral("SUPER"), QStringLiteral("F"), QStringLiteral("island"), QStringLiteral("toggle")),
     };
 }
@@ -101,7 +102,7 @@ QString configHome()
 
 QString configAppSettingsPath()
 {
-    return configHome() + QStringLiteral("/tide-island/config-app.ini");
+    return configHome() + QStringLiteral("/noctil/config-app.ini");
 }
 
 QString normalizedColorScheme(const QString &colorScheme)
@@ -232,6 +233,9 @@ bool isIslandBinding(const ShortcutBinding &binding)
 
 ShortcutBinding migratedShortcutBinding(ShortcutBinding binding)
 {
+    if (binding.target.compare(QStringLiteral("tide"), Qt::CaseInsensitive) == 0)
+        binding.target = QStringLiteral("noctil");
+
     if (isIslandBinding(binding)
         && binding.method.compare(QStringLiteral("toggle"), Qt::CaseInsensitive) == 0
         && binding.mods.compare(QStringLiteral("SUPER"), Qt::CaseInsensitive) == 0
@@ -239,14 +243,14 @@ ShortcutBinding migratedShortcutBinding(ShortcutBinding binding)
         binding.key = QStringLiteral("F");
     }
 
-    if (binding.target.compare(QStringLiteral("tide"), Qt::CaseInsensitive) == 0
+    if (binding.target.compare(QStringLiteral("noctil"), Qt::CaseInsensitive) == 0
         && binding.method.compare(QStringLiteral("showLyrics"), Qt::CaseInsensitive) == 0
         && binding.mods.compare(QStringLiteral("SUPER"), Qt::CaseInsensitive) == 0
         && binding.key.compare(QStringLiteral("right"), Qt::CaseInsensitive) == 0) {
         binding.method = QStringLiteral("swipeRight");
     }
 
-    if (binding.target.compare(QStringLiteral("tide"), Qt::CaseInsensitive) == 0
+    if (binding.target.compare(QStringLiteral("noctil"), Qt::CaseInsensitive) == 0
         && binding.method.compare(QStringLiteral("showCustom"), Qt::CaseInsensitive) == 0
         && binding.mods.compare(QStringLiteral("SUPER"), Qt::CaseInsensitive) == 0
         && binding.key.compare(QStringLiteral("left"), Qt::CaseInsensitive) == 0) {
@@ -474,7 +478,7 @@ std::size_t QStringHash::operator()(const QString &key) const noexcept{
 
 Backend::Backend(QObject *parent)
     : QObject(parent)
-    , m_userConfigPath(configHome() + QStringLiteral("/tide-island/userconfig.json"))
+    , m_userConfigPath(configHome() + QStringLiteral("/noctil/userconfig.json"))
 {
     QSettings settings(configAppSettingsPath(), QSettings::IniFormat);
     m_colorScheme = normalizedColorScheme(
@@ -716,7 +720,7 @@ bool Backend::applyShortcutBindings(const QVariantList &shortcutBindings){
 }
 
 QString Backend::applicationLauncherFavoritesPath() const{
-    return configHome() + QStringLiteral("/tide-island/application-launcher.json");
+    return configHome() + QStringLiteral("/noctil/application-launcher.json");
 }
 
 QVariantList Backend::applicationLauncherFavoriteEntries() const{
@@ -783,7 +787,7 @@ bool Backend::toggleApplicationLauncher(){
             QStringLiteral("-p"),
             tideQmlPath(),
             QStringLiteral("call"),
-            QStringLiteral("tide"),
+            QStringLiteral("noctil"),
             QStringLiteral("toggleApplicationLauncher"),
         });
     setErrorString(started ? QString() : QStringLiteral("Could not start the application launcher command."));
@@ -800,10 +804,10 @@ bool Backend::lockScreen() {
     command.start(QString::fromLatin1(quickshellPath), {
         QStringLiteral("ipc"), QStringLiteral("--any-display"), QStringLiteral("-p"),
         tideQmlPath(),
-        QStringLiteral("call"), QStringLiteral("tide"), QStringLiteral("lockScreen")});
+        QStringLiteral("call"), QStringLiteral("noctil"), QStringLiteral("lockScreen")});
     const bool success = command.waitForFinished(1500) && command.exitCode() == 0
         && command.exitStatus() == QProcess::NormalExit;
-    setErrorString(success ? QString() : QStringLiteral("Could not reach Tide Island. Start the shell before locking."));
+    setErrorString(success ? QString() : QStringLiteral("Could not reach Noctilucent. Start the shell before locking."));
     return success;
 }
 
@@ -836,11 +840,11 @@ QString Backend::niriConfigPath() const{
 }
 
 QString Backend::managedShortcutConfigPath() const{
-    return configHome() + QStringLiteral("/tide-island/hyprland-shortcuts.conf");
+    return configHome() + QStringLiteral("/noctil/hyprland-shortcuts.conf");
 }
 
 QString Backend::managedNiriShortcutConfigPath() const{
-    return configHome() + QStringLiteral("/tide-island/niri-shortcuts.kdl");
+    return configHome() + QStringLiteral("/noctil/niri-shortcuts.kdl");
 }
 
 bool Backend::writeManagedShortcutConfig(const QVariantList &shortcutBindings){
@@ -1067,6 +1071,7 @@ bool Backend::ensureManagedShortcutSource(){
         }
 
         if (trimmed.contains(QString::fromLatin1(tideShortcutPrefix))
+            || trimmed.contains(QString::fromLatin1(previousShortcutPrefix))
             || trimmed.contains(QString::fromLatin1(legacyTideShortcutPrefix)))
             continue;
         if (trimmed == QStringLiteral("# Tide Island shortcuts")
@@ -1080,7 +1085,7 @@ bool Backend::ensureManagedShortcutSource(){
         if (!outputLines.isEmpty() && !outputLines.last().trimmed().isEmpty())
             outputLines.append(QString());
         outputLines.append(QStringLiteral("# Tide Island shortcut bindings"));
-        outputLines.append(QStringLiteral("# Generated binds are stored in ~/.config/tide-island/hyprland-shortcuts.conf."));
+        outputLines.append(QStringLiteral("# Generated binds are stored in ~/.config/noctil/hyprland-shortcuts.conf."));
         outputLines.append(QStringLiteral("# They call Quickshell IPC and can also be reused from your own scripts."));
         outputLines.append(sourceLine);
     }
@@ -1118,7 +1123,7 @@ bool Backend::reloadHyprland(){
 
 bool Backend::validateNiriConfig(const QString &configText){
     const QString configDirectory = QFileInfo(niriConfigPath()).absolutePath();
-    QTemporaryFile tempFile(configDirectory + QStringLiteral("/.tide-island-niri-validate-XXXXXX.kdl"));
+    QTemporaryFile tempFile(configDirectory + QStringLiteral("/.noctil-niri-validate-XXXXXX.kdl"));
     tempFile.setAutoRemove(true);
     if (!tempFile.open()) {
         setErrorString(QStringLiteral("Could not create a temporary niri config for validation."));
@@ -1236,4 +1241,3 @@ QString Backend::detectedPowerProfileDriver() const
         return QStringLiteral("tlp");
     return QStringLiteral("none");
 }
-
