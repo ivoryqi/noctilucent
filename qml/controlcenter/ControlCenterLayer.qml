@@ -20,6 +20,7 @@ Item {
     readonly property var userConfig: UserConfig
 
     property var weatherService: null
+    property var notificationModel: null
     property bool showCondition: false
     property string iconFontFamily: userConfig.iconFontFamily
     property string textFontFamily: userConfig.textFontFamily
@@ -126,10 +127,10 @@ Item {
     readonly property real batteryModeCardHeight: 80
     readonly property real roundToggleButtonSize: 58
     readonly property real roundToggleButtonGap: 18
-    readonly property real controlCenterExtraHeight: 12 + batteryDrawerHandleHeight
-        + batteryDrawerProgress * (batteryDrawerContentGap + batteryModeCardHeight)
-    readonly property real controlCenterMaximumExtraHeight: 12 + batteryDrawerHandleHeight
-        + batteryDrawerContentGap + batteryModeCardHeight
+    // Content is header 28 + 4 tiles/sliders rows + notifications 218 + gaps,
+    // minus the 320 the window already reserves.
+    readonly property real controlCenterExtraHeight: 266
+    readonly property real controlCenterMaximumExtraHeight: 266
     readonly property bool bluetoothAvailable: !!bluetoothAdapter
     readonly property var bluetoothAdapter: Bluetooth.defaultAdapter
     readonly property var bluetoothDeviceValues: bluetoothAdapter ? bluetoothAdapter.devices.values : []
@@ -1556,10 +1557,11 @@ Item {
                 spacing: 5
 
                 Text {
-                    text: controlCenter.chargingIconGlyph
-                    color: StyleTokens.white
-                    font.pixelSize: 13
-                    font.family: iconFontFamily
+                    text: "Plugged in"
+                    color: textSecondary
+                    font.pixelSize: 11
+                    font.family: textFontFamily
+                    font.weight: Font.Medium
                     visible: isCharging
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -1622,807 +1624,80 @@ Item {
 
         Item {
             width: parent.width
-            height: 80
+            height: 64
 
             Row {
                 id: connectivityCardsRow
                 anchors.fill: parent
                 spacing: 12
 
-                Rectangle {
-                    id: wifiCard
-                    scale: wifiCardMouse.pressed ? 0.98 : 1
-
-                    Behavior on scale {
-                        NumberAnimation { duration: StyleTokens.durationFast; easing.type: Easing.OutCubic }
-                    }
+                ControlTile {
                     width: (connectivityCardsRow.width - connectivityCardsRow.spacing) / 2
                     height: connectivityCardsRow.height
-                    radius: 20
-                    color: StyleTokens.clearBlack
-                    clip: true
-
-                    MatteSurface {
-                        anchors.fill: parent
-                        radius: parent.radius
-                        hovered: wifiCardMouse.containsMouse || wifiPanelOpen
-                    }
-
-                    MouseArea {
-                        id: wifiCardMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                    }
-
-                    Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 14
-                        anchors.top: parent.top
-                        anchors.topMargin: 12
-                        text: wifiGlyph
-                        color: wifiEnabled ? cardAccent : StyleTokens.textDisabled
-                        font.pixelSize: 18
-                        font.family: iconFontFamily
-                    }
-
-                    Rectangle {
-                        id: wifiSwitchTrack
-                        anchors.right: parent.right
-                        anchors.rightMargin: 12
-                        anchors.top: parent.top
-                        anchors.topMargin: 12
-                        width: 34
-                        height: 20
-                        radius: 10
-                        color: wifiEnabled ? StyleTokens.success : StyleTokens.switchOff
-
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: StyleTokens.durationFast
-                            }
-                        }
-
-                        Rectangle {
-                            width: 16
-                            height: 16
-                            radius: 8
-                            y: 2
-                            x: wifiEnabled ? 16 : 2
-                            color: StyleTokens.white
-
-                            Behavior on x {
-                                NumberAnimation {
-                                    duration: 140
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-                        }
-
-                        MouseArea {
-                            id: wifiToggleArea
-                            anchors.fill: parent
-                            enabled: wifiSupported && wifiAvailable && !wifiBusy
-                            onClicked: controlCenter.toggleWifiEnabled()
-                        }
-                    }
-
-                    Item {
-                        id: wifiDetailButton
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        anchors.bottomMargin: 8
-                        height: 30
-
-                        Text {
-                            anchors.left: parent.left
-                            anchors.right: wifiChevron.left
-                            anchors.rightMargin: 8
-                            anchors.top: parent.top
-                            text: "Wi-Fi"
-                            color: textPrimary
-                            font.pixelSize: 13
-                            font.family: textFontFamily
-                            font.weight: Font.DemiBold
-                            elide: Text.ElideRight
-                        }
-
-                        Text {
-                            anchors.left: parent.left
-                            anchors.right: wifiChevron.left
-                            anchors.rightMargin: 8
-                            anchors.bottom: parent.bottom
-                            text: wifiStatusText
-                            color: StyleTokens.textMuted
-                            font.pixelSize: 10
-                            font.family: textFontFamily
-                            font.weight: Font.Medium
-                            elide: Text.ElideRight
-                        }
-
-                        Text {
-                            id: wifiChevron
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "›"
-                            color: wifiPanelOpen ? "#c7c9cf" : StyleTokens.textSubtle
-                            font.pixelSize: 17
-                            font.family: textFontFamily
-                            font.weight: Font.DemiBold
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: controlCenter.toggleConnectivityOverlay("wifi")
-                        }
-                    }
+                    title: "Wi-Fi"
+                    subtitle: controlCenter.wifiStatusText
+                    glyph: controlCenter.wifiGlyph
+                    iconFontFamily: controlCenter.iconFontFamily
+                    textFontFamily: controlCenter.textFontFamily
+                    active: controlCenter.wifiEnabled
+                    toggleEnabled: controlCenter.wifiSupported && controlCenter.wifiAvailable && !controlCenter.wifiBusy
+                    showChevron: true
+                    detailOpen: controlCenter.wifiPanelOpen
+                    onToggled: controlCenter.toggleWifiEnabled()
+                    onOpened: controlCenter.toggleConnectivityOverlay("wifi")
                 }
 
-                Rectangle {
-                    id: bluetoothCard
-                    scale: bluetoothCardMouse.pressed ? 0.98 : 1
-
-                    Behavior on scale {
-                        NumberAnimation { duration: StyleTokens.durationFast; easing.type: Easing.OutCubic }
-                    }
+                ControlTile {
                     width: (connectivityCardsRow.width - connectivityCardsRow.spacing) / 2
                     height: connectivityCardsRow.height
-                    radius: 20
-                    color: StyleTokens.clearBlack
-                    clip: true
-
-                    MatteSurface {
-                        anchors.fill: parent
-                        radius: parent.radius
-                        hovered: bluetoothCardMouse.containsMouse || bluetoothPanelOpen
-                    }
-
-                    MouseArea {
-                        id: bluetoothCardMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                    }
-
-                    Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 14
-                        anchors.top: parent.top
-                        anchors.topMargin: 12
-                        text: bluetoothGlyph
-                        color: bluetoothEnabled ? cardAccent : StyleTokens.textDisabled
-                        font.pixelSize: 18
-                        font.family: iconFontFamily
-                    }
-
-                    Rectangle {
-                        id: bluetoothSwitchTrack
-                        anchors.right: parent.right
-                        anchors.rightMargin: 12
-                        anchors.top: parent.top
-                        anchors.topMargin: 12
-                        width: 34
-                        height: 20
-                        radius: 10
-                        color: bluetoothEnabled ? StyleTokens.success : StyleTokens.switchOff
-
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: StyleTokens.durationFast
-                            }
-                        }
-
-                        Rectangle {
-                            width: 16
-                            height: 16
-                            radius: 8
-                            y: 2
-                            x: bluetoothEnabled ? 16 : 2
-                            color: StyleTokens.white
-
-                            Behavior on x {
-                                NumberAnimation {
-                                    duration: 140
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-                        }
-
-                        MouseArea {
-                            id: bluetoothToggleArea
-                            anchors.fill: parent
-                            enabled: bluetoothAvailable && !bluetoothBusy
-                            onClicked: controlCenter.toggleBluetoothEnabled()
-                        }
-                    }
-
-                    Item {
-                        id: bluetoothDetailButton
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        anchors.bottomMargin: 8
-                        height: 30
-
-                        Text {
-                            anchors.left: parent.left
-                            anchors.right: bluetoothChevron.left
-                            anchors.rightMargin: 8
-                            anchors.top: parent.top
-                            text: "Bluetooth"
-                            color: textPrimary
-                            font.pixelSize: 13
-                            font.family: textFontFamily
-                            font.weight: Font.DemiBold
-                            elide: Text.ElideRight
-                        }
-
-                        Text {
-                            anchors.left: parent.left
-                            anchors.right: bluetoothChevron.left
-                            anchors.rightMargin: 8
-                            anchors.bottom: parent.bottom
-                            text: bluetoothStatusText
-                            color: StyleTokens.textMuted
-                            font.pixelSize: 10
-                            font.family: textFontFamily
-                            font.weight: Font.Medium
-                            elide: Text.ElideRight
-                        }
-
-                        Text {
-                            id: bluetoothChevron
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "›"
-                            color: bluetoothPanelOpen ? "#c7c9cf" : StyleTokens.textSubtle
-                            font.pixelSize: 17
-                            font.family: textFontFamily
-                            font.weight: Font.DemiBold
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: controlCenter.toggleConnectivityOverlay("bluetooth")
-                        }
-                    }
+                    title: "Focus"
+                    subtitle: controlCenter.focusEnabled ? "On" : "Off"
+                    glyph: "\uf1f6"
+                    iconFontFamily: controlCenter.iconFontFamily
+                    textFontFamily: controlCenter.textFontFamily
+                    active: controlCenter.focusEnabled
+                    toggleEnabled: !controlCenter.focusBusy
+                    onToggled: controlCenter.toggleFocus()
                 }
             }
         }
 
         Item {
-            id: batteryDrawer
-            readonly property real cardWidth: (width - connectivityCardsRow.spacing) / 2
-            readonly property real modeSlotWidth: 44
-            readonly property real openDistance: controlCenter.batteryModeCardHeight
-                + controlCenter.batteryDrawerContentGap
-
             width: parent.width
-            height: controlCenter.batteryDrawerHandleHeight
-                + controlCenter.batteryDrawerProgress * openDistance
-            clip: true
+            height: 64
 
-            Rectangle {
-                id: batteryModeCard
-                anchors.left: parent.left
-                y: -height + controlCenter.batteryDrawerProgress * height
-                width: batteryDrawer.cardWidth
-                height: controlCenter.batteryModeCardHeight
-                radius: 20
-                color: StyleTokens.clearBlack
-                visible: controlCenter.tlpControlsEnabled
-                opacity: controlCenter.tlpControlsEnabled ? Math.min(1, controlCenter.batteryDrawerProgress * 1.35) : 0
-                clip: true
+            Row {
+                id: connectivityCardsRowB
+                anchors.fill: parent
+                spacing: 12
 
-                MatteSurface {
-                    anchors.fill: parent
-                    radius: parent.radius
-                    hovered: controlCenter.batteryModeSliderDragging
+                ControlTile {
+                    width: (connectivityCardsRowB.width - connectivityCardsRowB.spacing) / 2
+                    height: connectivityCardsRowB.height
+                    title: "Bluetooth"
+                    subtitle: controlCenter.bluetoothStatusText
+                    glyph: controlCenter.bluetoothGlyph
+                    iconFontFamily: controlCenter.iconFontFamily
+                    textFontFamily: controlCenter.textFontFamily
+                    active: controlCenter.bluetoothEnabled
+                    toggleEnabled: controlCenter.bluetoothAvailable && !controlCenter.bluetoothBusy
+                    showChevron: true
+                    detailOpen: controlCenter.bluetoothPanelOpen
+                    onToggled: controlCenter.toggleBluetoothEnabled()
+                    onOpened: controlCenter.toggleConnectivityOverlay("bluetooth")
                 }
 
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 14
-                    anchors.top: parent.top
-                    anchors.topMargin: 11
-                    text: "Battery"
-                    color: textPrimary
-                    font.pixelSize: 13
-                    font.family: textFontFamily
-                    font.weight: Font.DemiBold
-                }
-
-                Text {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 12
-                    anchors.top: parent.top
-                    anchors.topMargin: 12
-                    width: Math.max(0, parent.width - 88)
-                    text: controlCenter.batteryModeError.length > 0
-                        ? controlCenter.batteryModeError
-                        : (controlCenter.batteryModeInfoMessage.length > 0
-                            ? controlCenter.batteryModeInfoMessage
-                            : controlCenter.batteryModeStatusText)
-                    color: controlCenter.batteryModeError.length > 0 ? StyleTokens.error : StyleTokens.textMuted
-                    horizontalAlignment: Text.AlignRight
-                    font.pixelSize: 9
-                    font.family: textFontFamily
-                    font.weight: Font.Medium
-                    elide: Text.ElideRight
-                }
-
-                Item {
-                    id: batteryModeCarousel
-                    anchors.left: parent.left
-                    anchors.leftMargin: 12
-                    anchors.right: parent.right
-                    anchors.rightMargin: 12
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 8
-                    height: 34
-                    clip: true
-
-                    Item {
-                        id: batteryModeItems
-                        width: batteryDrawer.modeSlotWidth * 3
-                        height: parent.height
-                        x: batteryModeCarousel.width / 2
-                            - batteryDrawer.modeSlotWidth / 2
-                            - controlCenter.batteryModeIndex * batteryDrawer.modeSlotWidth
-                            + controlCenter.batteryModeDragOffset
-
-                        Behavior on x {
-                            enabled: !controlCenter.batteryModeSliderDragging
-
-                            NumberAnimation {
-                                duration: 180
-                                easing.type: Easing.OutCubic
-                            }
-                        }
-
-                        Repeater {
-                            model: 3
-
-                            delegate: Item {
-                                x: index * batteryDrawer.modeSlotWidth
-                                width: batteryDrawer.modeSlotWidth
-                                height: batteryModeCarousel.height
-                                opacity: index === controlCenter.batteryModeIndex ? 1 : 0.42
-
-                                Behavior on opacity {
-                                    NumberAnimation {
-                                        duration: 140
-                                        easing.type: Easing.OutCubic
-                                    }
-                                }
-
-                                Rectangle {
-                                    anchors.centerIn: parent
-                                    width: index === controlCenter.batteryModeIndex ? 32 : 28
-                                    height: index === controlCenter.batteryModeIndex ? 28 : 24
-                                    radius: 12
-                                    color: index === controlCenter.batteryModeIndex ? StyleTokens.textPrimary : "#292a2f"
-
-                                    Behavior on width {
-                                        NumberAnimation {
-                                            duration: 140
-                                            easing.type: Easing.OutCubic
-                                        }
-                                    }
-
-                                    Behavior on height {
-                                        NumberAnimation {
-                                            duration: 140
-                                            easing.type: Easing.OutCubic
-                                        }
-                                    }
-
-                                    Behavior on color {
-                                        ColorAnimation {
-                                            duration: 140
-                                        }
-                                    }
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: controlCenter.batteryModeGlyphs[index]
-                                        color: index === controlCenter.batteryModeIndex ? StyleTokens.module : StyleTokens.textDim
-                                        font.pixelSize: index === controlCenter.batteryModeIndex ? 15 : 13
-                                        font.family: iconFontFamily
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.bottom: parent.bottom
-                        width: 22
-                        height: 2
-                        radius: 1
-                        color: "#5d6068"
-                        opacity: 0.75
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        property real startX: 0
-                        property int startIndex: 1
-                        property bool moved: false
-
-                        function clampDrag(delta) {
-                            return Math.max(-batteryDrawer.modeSlotWidth, Math.min(batteryDrawer.modeSlotWidth, delta));
-                        }
-
-                        onPressed: function(mouse) {
-                            startX = mouse.x;
-                            startIndex = controlCenter.batteryModeIndex;
-                            moved = false;
-                            controlCenter.batteryModeInfoMessage = "";
-                            controlCenter.batteryModeError = "";
-                            controlCenter.batteryModeSliderDragging = true;
-                            controlCenter.batteryModeDragOffset = 0;
-                        }
-
-                        onPositionChanged: function(mouse) {
-                            if (!pressed)
-                                return;
-
-                            const delta = mouse.x - startX;
-                            if (!moved && Math.abs(delta) < 4)
-                                return;
-
-                            moved = true;
-                            controlCenter.batteryModeDragOffset = clampDrag(delta);
-                        }
-
-                        onReleased: function(mouse) {
-                            const delta = mouse.x - startX;
-                            let nextIndex = startIndex;
-
-                            if (delta <= -18)
-                                nextIndex = Math.min(2, startIndex + 1);
-                            else if (delta >= 18)
-                                nextIndex = Math.max(0, startIndex - 1);
-                            else if (mouse.x < width / 2 - batteryDrawer.modeSlotWidth / 2)
-                                nextIndex = Math.max(0, startIndex - 1);
-                            else if (mouse.x > width / 2 + batteryDrawer.modeSlotWidth / 2)
-                                nextIndex = Math.min(2, startIndex + 1);
-
-                            controlCenter.batteryModeSliderDragging = false;
-                            controlCenter.batteryModeDragOffset = 0;
-                            controlCenter.selectBatteryMode(nextIndex);
-                        }
-
-                        onCanceled: {
-                            controlCenter.batteryModeSliderDragging = false;
-                            controlCenter.batteryModeDragOffset = 0;
-                            controlCenter.setBatteryModeVisualIndex(controlCenter.batteryModeAppliedIndex, true);
-                        }
-                    }
-                }
-            }
-
-            Rectangle {
-                id: quickTogglesCard
-                x: controlCenter.tlpControlsEnabled ? batteryDrawer.cardWidth + connectivityCardsRow.spacing : 0
-                y: batteryModeCard.y
-                width: batteryDrawer.cardWidth
-                height: controlCenter.batteryModeCardHeight
-                radius: 20
-                color: StyleTokens.clearBlack
-                opacity: Math.min(1, controlCenter.batteryDrawerProgress * 1.35)
-                clip: true
-                readonly property real toggleIconTop: 12
-                readonly property real toggleIconBoxHeight: 32
-                readonly property real toggleLabelTop: 55
-
-                Behavior on x {
-                    NumberAnimation {
-                        duration: 180
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                MatteSurface {
-                    anchors.fill: parent
-                    radius: parent.radius
-                    hovered: focusButtonMouse.containsMouse || nightLightButtonMouse.containsMouse
-                    pressed: focusButtonMouse.pressed || nightLightButtonMouse.pressed
-                }
-
-                Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: parent.height - 34
-                    radius: 1
-                    color: "#1cffffff"
-                }
-
-                Item {
-                    id: focusButton
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    width: parent.width / 2
-                    property real slashProgress: controlCenter.focusEnabled ? 1 : 0
-                    property color iconColor: controlCenter.focusEnabled ? StyleTokens.textPrimaryBright : "#c8cad1"
-
-                    Behavior on slashProgress {
-                        NumberAnimation {
-                            duration: 830
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.margins: 4
-                        radius: 16
-                        color: focusButtonMouse.containsMouse ? "#08ffffff" : StyleTokens.clearBlack
-
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: StyleTokens.durationFast
-                            }
-                        }
-                    }
-
-                    MouseArea {
-                        id: focusButtonMouse
-                        anchors.fill: parent
-                        enabled: !controlCenter.focusBusy
-                        hoverEnabled: true
-                        onClicked: controlCenter.toggleFocus()
-                    }
-
-                    Item {
-                        id: focusIconSlot
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: quickTogglesCard.toggleIconTop
-                        width: parent.width
-                        height: quickTogglesCard.toggleIconBoxHeight
-
-                        Shape {
-                            id: focusIcon
-                            anchors.centerIn: parent
-                            width: 24
-                            height: 24
-                            scale: focusButtonMouse.pressed ? 0.94 : 1.0
-                            opacity: controlCenter.focusBusy ? 0.5 : 1.0
-                            preferredRendererType: Shape.CurveRenderer
-
-                            Behavior on scale {
-                                NumberAnimation {
-                                    duration: 120
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-
-                            ShapePath {
-                                fillColor: StyleTokens.transparent
-                                strokeColor: focusButton.iconColor
-                                strokeWidth: 2
-                                capStyle: ShapePath.RoundCap
-                                joinStyle: ShapePath.RoundJoin
-
-                                PathSvg {
-                                    path: "M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"
-                                }
-                            }
-
-                            ShapePath {
-                                fillColor: StyleTokens.transparent
-                                strokeColor: focusButton.iconColor
-                                strokeWidth: 2.1
-                                capStyle: ShapePath.RoundCap
-                                joinStyle: ShapePath.RoundJoin
-
-                                PathMove {
-                                    x: 1
-                                    y: 1
-                                }
-
-                                PathLine {
-                                    x: 1 + 22 * focusButton.slashProgress
-                                    y: 1 + 22 * focusButton.slashProgress
-                                }
-                            }
-                        }
-                    }
-
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: quickTogglesCard.toggleLabelTop
-                        width: parent.width
-                        text: "Silent"
-                        color: controlCenter.focusEnabled ? StyleTokens.textPrimaryBright : StyleTokens.textMuted
-                        horizontalAlignment: Text.AlignHCenter
-                        font.pixelSize: 10
-                        font.family: textFontFamily
-                        font.weight: Font.Medium
-                        elide: Text.ElideRight
-                        opacity: controlCenter.focusBusy ? 0.5 : 1.0
-                    }
-                }
-
-                Item {
-                    id: nightLightButton
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    width: parent.width / 2
-
-                    MouseArea {
-                        id: nightLightButtonMouse
-                        anchors.fill: parent
-                        enabled: !controlCenter.nightLightBusy
-                        hoverEnabled: true
-                        onClicked: controlCenter.toggleNightLight()
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.margins: 4
-                        radius: 16
-                        color: nightLightButtonMouse.containsMouse ? "#08ffffff" : StyleTokens.clearBlack
-
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: StyleTokens.durationFast
-                            }
-                        }
-                    }
-
-                    Item {
-                        id: nightLightIconSlot
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: quickTogglesCard.toggleIconTop
-                        width: parent.width
-                        height: quickTogglesCard.toggleIconBoxHeight
-
-                        Text {
-                            anchors.centerIn: parent
-                            anchors.verticalCenterOffset: 1
-                            text: controlCenter.nightLightGlyph
-                            color: "#45000000"
-                            font.pixelSize: 29
-                            font.family: iconFontFamily
-                            scale: nightLightButtonMouse.pressed ? 0.94 : 1.0
-                            opacity: controlCenter.nightLightBusy ? 0.1 : 0.22
-                        }
-
-                        Text {
-                            id: nightLightIcon
-                            anchors.centerIn: parent
-                            text: controlCenter.nightLightGlyph
-                            color: controlCenter.nightLightEnabled ? StyleTokens.textPrimaryBright : "#c8cad1"
-                            font.pixelSize: 29
-                            font.family: iconFontFamily
-                            scale: nightLightButtonMouse.pressed ? 0.94 : 1.0
-                            opacity: controlCenter.nightLightBusy ? 0.5 : 1.0
-
-                            Behavior on scale {
-                                NumberAnimation {
-                                    duration: 120
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-                        }
-                    }
-
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: quickTogglesCard.toggleLabelTop
-                        width: parent.width
-                        text: "Night mode"
-                        color: controlCenter.nightLightEnabled ? StyleTokens.textPrimaryBright : StyleTokens.textMuted
-                        horizontalAlignment: Text.AlignHCenter
-                        font.pixelSize: 10
-                        font.family: textFontFamily
-                        font.weight: Font.Medium
-                        elide: Text.ElideRight
-                        opacity: controlCenter.nightLightBusy ? 0.5 : 1.0
-                    }
-                }
-            }
-
-            Rectangle {
-                id: batteryDrawerTunnelShade
-                anchors.left: parent.left
-                anchors.top: parent.top
-                width: batteryDrawer.cardWidth
-                height: Math.max(1, controlCenter.batteryDrawerContentGap * 0.35)
-                z: 6
-                opacity: Math.min(0.34, controlCenter.batteryDrawerProgress * 0.45)
-                gradient: Gradient {
-                    GradientStop {
-                        position: 0
-                        color: "#9a000000"
-                    }
-                    GradientStop {
-                        position: 1
-                        color: StyleTokens.clearBlack
-                    }
-                }
-            }
-
-            Item {
-                id: batteryDrawerHandle
-                anchors.left: parent.left
-                anchors.right: parent.right
-                y: controlCenter.batteryDrawerProgress * batteryDrawer.openDistance
-                height: controlCenter.batteryDrawerHandleHeight
-                z: 10
-
-                Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: 8
-                    width: 48
-                    height: 5
-                    radius: 3
-                    color: controlCenter.batteryDrawerOpen ? "#d4d6dc" : StyleTokens.textSubtle
-                    opacity: 0.88
-                }
-
-                MouseArea {
-                    id: batteryDrawerHandleArea
-                    anchors.fill: parent
-                    property real pointerGrabOffset: 0
-                    property bool moved: false
-                    property bool suppressClick: false
-
-                    function pointerY(mouse) {
-                        return batteryDrawerHandle.mapToItem(controlCenter, mouse.x, mouse.y).y;
-                    }
-
-                    function itemTop(item) {
-                        return item.mapToItem(controlCenter, 0, 0).y;
-                    }
-
-                    onPressed: function(mouse) {
-                        batteryDrawerSettleTimer.stop();
-                        controlCenter.batteryDrawerSettling = false;
-                        pointerGrabOffset = pointerY(mouse) - itemTop(batteryDrawerHandle);
-                        moved = false;
-                        suppressClick = false;
-                        controlCenter.batteryDrawerDragging = true;
-                    }
-
-                    onPositionChanged: function(mouse) {
-                        const nextHandleY = pointerY(mouse) - pointerGrabOffset - itemTop(batteryDrawer);
-                        if (!moved && Math.abs(nextHandleY - batteryDrawerHandle.y) < 4)
-                            return;
-
-                        moved = true;
-                        suppressClick = true;
-                        controlCenter.batteryDrawerProgress = controlCenter.clamp01(nextHandleY / batteryDrawer.openDistance);
-                    }
-
-                    onReleased: {
-                        controlCenter.batteryDrawerDragging = false;
-                        if (moved)
-                            controlCenter.setBatteryDrawerOpen(controlCenter.batteryDrawerProgress >= 0.55);
-                    }
-
-                    onCanceled: {
-                        controlCenter.batteryDrawerDragging = false;
-                        controlCenter.setBatteryDrawerOpen(controlCenter.batteryDrawerOpen);
-                    }
-
-                    onClicked: {
-                        if (suppressClick) {
-                            suppressClick = false;
-                            return;
-                        }
-
-                        controlCenter.toggleBatteryDrawer();
-                    }
+                ControlTile {
+                    width: (connectivityCardsRowB.width - connectivityCardsRowB.spacing) / 2
+                    height: connectivityCardsRowB.height
+                    title: "Night Light"
+                    subtitle: controlCenter.nightLightEnabled ? "On" : "Off"
+                    glyph: controlCenter.nightLightGlyph
+                    iconFontFamily: controlCenter.iconFontFamily
+                    textFontFamily: controlCenter.textFontFamily
+                    active: controlCenter.nightLightEnabled
+                    toggleEnabled: !controlCenter.nightLightBusy
+                    onToggled: controlCenter.toggleNightLight()
                 }
             }
         }
@@ -2430,7 +1705,7 @@ Item {
         ControlSliderCard {
             id: brightnessCard
             width: parent.width
-            height: 76
+            height: 64
             title: "Display"
             iconText: controlCenter.brightnessIconGlyph
             iconFontFamily: controlCenter.iconFontFamily
@@ -2464,7 +1739,7 @@ Item {
         ControlSliderCard {
             id: volumeCard
             width: parent.width
-            height: 76
+            height: 64
             title: "Sound"
             iconText: controlCenter.volumeIconGlyph
             iconFontFamily: controlCenter.iconFontFamily
@@ -2493,6 +1768,34 @@ Item {
                 controlCenter.flushVolume(true);
             }
             onCancelRequested: SystemServices.requestVolume()
+        }
+
+        Rectangle {
+            id: notificationSection
+            width: parent.width
+            height: 218
+            radius: 24
+            color: StyleTokens.clearBlack
+            clip: true
+
+            MatteSurface {
+                anchors.fill: parent
+                radius: parent.radius
+            }
+
+            NotificationCenterLayer {
+                anchors.fill: parent
+                horizontalPadding: 10
+                notificationModel: controlCenter.notificationModel
+                iconFontFamily: controlCenter.iconFontFamily
+                textFontFamily: controlCenter.textFontFamily
+                heroFontFamily: controlCenter.heroFontFamily
+
+                onClearAllRequested: {
+                    if (controlCenter.notificationModel)
+                        controlCenter.notificationModel.clear();
+                }
+            }
         }
     }
     Item {
