@@ -11,7 +11,7 @@ Item {
     property string fallbackValue: ""
     property var options: []
 
-    height: 52
+    height: Math.max(52, 6 + rowTitle.implicitHeight + 3 + rowDesc.implicitHeight + 10)
 
     property string current: String(ConfigStore.value(keyName, fallbackValue))
 
@@ -27,16 +27,21 @@ Item {
     }
 
     Text {
+        id: rowDesc
         anchors.left: parent.left
         anchors.top: rowTitle.bottom
         anchors.topMargin: 3
+        anchors.right: choiceRow.left
+        anchors.rightMargin: 16
         text: row.description
+        wrapMode: Text.WordWrap
         font.family: Theme.textFontFamily
         font.pixelSize: 12
         color: Theme.subtleTextColor
     }
 
     Row {
+        id: choiceRow
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
