@@ -21,6 +21,7 @@ Item {
 
     property var weatherService: null
     property var notificationModel: null
+    property string quietSince: ""
     property bool showCondition: false
     property string iconFontFamily: userConfig.iconFontFamily
     property string textFontFamily: userConfig.textFontFamily
@@ -115,12 +116,6 @@ Item {
     readonly property color buttonFill: StyleTokens.buttonFill
     readonly property color buttonFillHover: StyleTokens.buttonFillHover
     readonly property color buttonFillPressed: StyleTokens.buttonFillPressed
-    readonly property string wifiGlyph: ""
-    readonly property string bluetoothGlyph: ""
-    readonly property string chargingIconGlyph: "\uf0e7"
-    readonly property string brightnessIconGlyph: "\u{F00DF}"
-    readonly property string volumeIconGlyph: "\u{F057E}"
-    readonly property string nightLightGlyph: "\uf186"
     readonly property var batteryModeGlyphs: ["", "", ""]
     readonly property real batteryDrawerHandleHeight: 20
     readonly property real batteryDrawerContentGap: 8
@@ -1031,6 +1026,7 @@ Item {
         SystemServices.requestVolume();
         refreshBatteryModeState();
         focusStateProcess.running = true;
+        quietSince = currentTime;
     }
 
     Behavior on opacity {
@@ -1482,72 +1478,6 @@ Item {
                     font.weight: Font.Bold
                     font.letterSpacing: -0.45
                 }
-
-                Text {
-                    id: dateLabel
-                    anchors.left: timeLabel.right
-                    anchors.leftMargin: 10
-                    anchors.baseline: timeLabel.baseline
-                    text: currentDateLabel
-                    color: dateMouse.containsMouse ? StyleTokens.textPrimaryBright : textSecondary
-                    font.pixelSize: 12
-                    font.family: textFontFamily
-                    font.weight: Font.Medium
-
-                    Behavior on color { ColorAnimation { duration: 100 } }
-
-                    MouseArea {
-                        id: dateMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: controlCenter.calendarRequested()
-                    }
-                }
-
-                Rectangle {
-                    id: weatherChip
-                    anchors.left: dateLabel.right
-                    anchors.leftMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    height: 22
-                    width: weatherChipRow.implicitWidth + 14
-                    radius: 11
-                    color: weatherHover.containsMouse ? StyleTokens.moduleHover : StyleTokens.module
-                    visible: weatherService && weatherService.hasData && userConfig.weatherEnabled
-
-                    Row {
-                        id: weatherChipRow
-                        anchors.centerIn: parent
-                        spacing: 4
-
-                        WeatherIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            weatherType: weatherService ? weatherService.weatherType : "sunny"
-                            iconColor: weatherService ? weatherService.iconColor : "#f4c542"
-                            glyph: weatherService ? weatherService.iconGlyph : "\ue30d"
-                            iconFontFamily: controlCenter.iconFontFamily
-                            iconSize: 14
-                        }
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: weatherService ? weatherService.tempString : ""
-                            color: StyleTokens.textPrimary
-                            font.pixelSize: 11
-                            font.family: controlCenter.textFontFamily
-                            font.weight: Font.DemiBold
-                        }
-                    }
-
-                    MouseArea {
-                        id: weatherHover
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: controlCenter.weatherRequested()
-                    }
-                }
             }
 
             Row {
@@ -1557,12 +1487,11 @@ Item {
                 spacing: 5
 
                 Text {
-                    text: "Plugged in"
+                    text: isCharging ? "Plugged in" : "On battery"
                     color: textSecondary
                     font.pixelSize: 11
                     font.family: textFontFamily
                     font.weight: Font.Medium
-                    visible: isCharging
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
@@ -1572,6 +1501,14 @@ Item {
                     font.pixelSize: 13
                     font.family: textFontFamily
                     font.weight: Font.DemiBold
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                ControlIcon {
+                    kind: "bolt"
+                    size: 13
+                    color: StyleTokens.white
+                    visible: isCharging
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
@@ -1596,9 +1533,9 @@ Item {
                             radius: 2
                             width: (parent.width - 4) * (batteryCapacity / 100.0)
                             color: {
-                                if (batteryCapacity <= 10) return StyleTokens.danger;
-                                if (batteryCapacity <= 20) return StyleTokens.warning;
-                                return StyleTokens.success;
+                                if (batteryCapacity <= 10 && !isCharging) return StyleTokens.danger;
+                                if (batteryCapacity <= 20 && !isCharging) return StyleTokens.warning;
+                                return StyleTokens.white;
                             }
 
                             Behavior on width {
@@ -1636,8 +1573,7 @@ Item {
                     height: connectivityCardsRow.height
                     title: "Wi-Fi"
                     subtitle: controlCenter.wifiStatusText
-                    glyph: controlCenter.wifiGlyph
-                    iconFontFamily: controlCenter.iconFontFamily
+                    iconKind: "wifi"
                     textFontFamily: controlCenter.textFontFamily
                     active: controlCenter.wifiEnabled
                     toggleEnabled: controlCenter.wifiSupported && controlCenter.wifiAvailable && !controlCenter.wifiBusy
@@ -1652,8 +1588,7 @@ Item {
                     height: connectivityCardsRow.height
                     title: "Focus"
                     subtitle: controlCenter.focusEnabled ? "On" : "Off"
-                    glyph: "\uf1f6"
-                    iconFontFamily: controlCenter.iconFontFamily
+                    iconKind: "moon"
                     textFontFamily: controlCenter.textFontFamily
                     active: controlCenter.focusEnabled
                     toggleEnabled: !controlCenter.focusBusy
@@ -1676,8 +1611,7 @@ Item {
                     height: connectivityCardsRowB.height
                     title: "Bluetooth"
                     subtitle: controlCenter.bluetoothStatusText
-                    glyph: controlCenter.bluetoothGlyph
-                    iconFontFamily: controlCenter.iconFontFamily
+                    iconKind: "bluetooth"
                     textFontFamily: controlCenter.textFontFamily
                     active: controlCenter.bluetoothEnabled
                     toggleEnabled: controlCenter.bluetoothAvailable && !controlCenter.bluetoothBusy
@@ -1692,8 +1626,7 @@ Item {
                     height: connectivityCardsRowB.height
                     title: "Night Light"
                     subtitle: controlCenter.nightLightEnabled ? "On" : "Off"
-                    glyph: controlCenter.nightLightGlyph
-                    iconFontFamily: controlCenter.iconFontFamily
+                    iconKind: "sun"
                     textFontFamily: controlCenter.textFontFamily
                     active: controlCenter.nightLightEnabled
                     toggleEnabled: !controlCenter.nightLightBusy
@@ -1707,8 +1640,7 @@ Item {
             width: parent.width
             height: 64
             title: "Display"
-            iconText: controlCenter.brightnessIconGlyph
-            iconFontFamily: controlCenter.iconFontFamily
+            iconKind: "sun"
             textFontFamily: controlCenter.textFontFamily
             value: controlCenter.displayedBrightness
             knobSize: controlCenter.sliderKnobSize
@@ -1741,8 +1673,7 @@ Item {
             width: parent.width
             height: 64
             title: "Sound"
-            iconText: controlCenter.volumeIconGlyph
-            iconFontFamily: controlCenter.iconFontFamily
+            iconKind: "speaker"
             textFontFamily: controlCenter.textFontFamily
             value: controlCenter.displayedVolume
             knobSize: controlCenter.sliderKnobSize
@@ -1787,6 +1718,7 @@ Item {
                 anchors.fill: parent
                 horizontalPadding: 10
                 notificationModel: controlCenter.notificationModel
+                emptySubtitle: controlCenter.quietSince.length > 0 ? "Nothing new since " + controlCenter.quietSince : ""
                 iconFontFamily: controlCenter.iconFontFamily
                 textFontFamily: controlCenter.textFontFamily
                 heroFontFamily: controlCenter.heroFontFamily
@@ -1794,6 +1726,7 @@ Item {
                 onClearAllRequested: {
                     if (controlCenter.notificationModel)
                         controlCenter.notificationModel.clear();
+                    controlCenter.quietSince = controlCenter.currentTime;
                 }
             }
         }
