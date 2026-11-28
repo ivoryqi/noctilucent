@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import "../common/ApplicationSearch.js" as ApplicationSearch
+import IslandBackend
 
 FocusScope {
     id: root
@@ -492,9 +493,9 @@ FocusScope {
                 width: Math.min(650, parent.width - 120)
                 height: parent.height
                 radius: 17
-                color: searchInput.activeFocus ? "#17181c" : "#111216"
+                color: searchInput.activeFocus ? StyleTokens.module : StyleTokens.panel
                 border.width: 1
-                border.color: searchInput.activeFocus ? "#3d3f47" : "#292a30"
+                border.color: searchInput.activeFocus ? StyleTokens.inputBorder : StyleTokens.cardFillActive
 
                 Behavior on color { ColorAnimation { duration: 140 } }
                 Behavior on border.color { ColorAnimation { duration: 140 } }
@@ -504,7 +505,7 @@ FocusScope {
                     anchors.leftMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
                     text: "\uf002"
-                    color: searchInput.activeFocus ? "#d1d1d6" : "#8e8e93"
+                    color: searchInput.activeFocus ? StyleTokens.textSecondary : StyleTokens.textMuted
                     font.family: root.iconFontFamily
                     font.pixelSize: 15
                 }
@@ -516,9 +517,9 @@ FocusScope {
                     anchors.right: parent.right
                     anchors.rightMargin: root.query === "" ? 16 : 42
                     anchors.verticalCenter: parent.verticalCenter
-                    color: "#f5f5f7"
-                    selectionColor: "#0a84ff"
-                    selectedTextColor: "#ffffff"
+                    color: StyleTokens.textPrimary
+                    selectionColor: StyleTokens.accent
+                    selectedTextColor: StyleTokens.textPrimaryBright
                     font.family: root.textFontFamily
                     font.pixelSize: 15
                     clip: true
@@ -564,12 +565,12 @@ FocusScope {
                     width: 24
                     height: 24
                     radius: 12
-                    color: clearSearchArea.containsMouse ? "#34353b" : "#24252a"
+                    color: clearSearchArea.containsMouse ? StyleTokens.cardFillActive : StyleTokens.moduleHover
 
                     Text {
                         anchors.centerIn: parent
                         text: "\uf00d"
-                        color: "#a5a6ac"
+                        color: StyleTokens.textMuted
                         font.family: root.iconFontFamily
                         font.pixelSize: 10
                     }
@@ -681,7 +682,7 @@ FocusScope {
                             z: 100
                             visible: appIcon.source.toString() === ""
                             text: String(appDelegate.entry.name).charAt(0).toLocaleUpperCase()
-                            color: "white"
+                            color: StyleTokens.textPrimaryBright
                             font.family: root.textFontFamily
                             font.pixelSize: 24
                             font.weight: Font.DemiBold
@@ -694,7 +695,7 @@ FocusScope {
                             anchors.leftMargin: -2
                             visible: appDelegate.favoriteNumber > 0
                             text: appDelegate.favoriteNumber
-                            color: "#a5a6ac"
+                            color: StyleTokens.textMuted
                             font.family: root.textFontFamily
                             font.pixelSize: 12
                             font.weight: Font.DemiBold
@@ -707,7 +708,7 @@ FocusScope {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: parent.width - 8
                         text: appDelegate.entry.name
-                        color: appDelegate.selected ? "#f5f5f7" : "#d0d1d5"
+                        color: appDelegate.selected ? StyleTokens.textPrimary : StyleTokens.textSecondary
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         font.family: root.textFontFamily
@@ -786,7 +787,7 @@ FocusScope {
                 anchors.centerIn: parent
                 visible: root.visibleApplicationCount === 0
                 text: root.query === "" ? "没有找到可启动的应用" : "没有找到“" + root.query + "”"
-                color: "#696b72"
+                color: StyleTokens.textTertiary
                 font.family: root.textFontFamily
                 font.pixelSize: 13
             }
