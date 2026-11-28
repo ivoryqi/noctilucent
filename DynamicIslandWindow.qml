@@ -1075,7 +1075,8 @@ PanelWindow {
         property bool expandedPlayerKeyboardFocusRequested: false
         property bool fileShelfOpenedManually: false
         readonly property int defaultAutoHideInterval: 1250
-        readonly property int notificationAutoHideInterval: 4200
+        readonly property int notificationAutoHideInterval: userConfig.panelSizes.notify_timeout !== undefined
+            ? userConfig.panelSizes.notify_timeout : 4200
         readonly property int bluetoothExpandedAutoHideInterval: 2500
         readonly property int swipeAnimationDuration: 220
         readonly property bool showsMediaInNormal: restingState === "lyrics"
@@ -1768,14 +1769,17 @@ PanelWindow {
                 ? cleanedSummary
                 : (cleanedBody !== "" ? cleanedBody : "New notification");
 
-            abortSideTransientMode();
-            clearTransientCapsule();
-            notificationAppName = cleanedAppName !== "" ? cleanedAppName : "Notification";
-            notificationSummary = resolvedSummary;
-            notificationBody = cleanedSummary !== "" ? cleanedBody : "";
-            notificationExpanded = false;
-            islandState = "notification";
-            restartAutoHideTimer(notificationAutoHideInterval);
+            // Settings > Notifications > Show popups. Off still records history below.
+            if (userConfig.panelSizes.notify_popups !== false) {
+                abortSideTransientMode();
+                clearTransientCapsule();
+                notificationAppName = cleanedAppName !== "" ? cleanedAppName : "Notification";
+                notificationSummary = resolvedSummary;
+                notificationBody = cleanedSummary !== "" ? cleanedBody : "";
+                notificationExpanded = false;
+                islandState = "notification";
+                restartAutoHideTimer(notificationAutoHideInterval);
+            }
             // Store in notification history
                 if (notificationHistoryModel) {
                     notificationHistoryModel.insert(0, {
