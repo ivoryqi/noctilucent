@@ -16,14 +16,19 @@ Item {
         return isNaN(v) ? -1 : v
     }
     readonly property bool custom: stored >= 0
+    readonly property real shared: {
+        if (keyName === "cornerRadius_island") return -1
+        const v = Number(ConfigStore.value("cornerRadius", -1))
+        return isNaN(v) ? -1 : v
+    }
 
     SettingsSlider {
         anchors.fill: parent
-        label: row.title + (row.custom ? "" : "  (default)")
+        label: row.title + (row.custom ? "" : (row.shared >= 0 ? "  (style)" : "  (default)"))
         unit: "px"
         from: 0
         to: row.maximum
-        value: row.custom ? row.stored : row.defaultValue
+        value: row.custom ? row.stored : (row.shared >= 0 ? row.shared : row.defaultValue)
         onMoved: (v) => ConfigStore.setValue(row.keyName, Math.round(v))
         onCommitted: ConfigStore.save()
     }
