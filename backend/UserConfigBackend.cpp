@@ -2,7 +2,10 @@
 #include "../common/JsonComments.h"
 #include "../common/LockScreenConfig.h"
 
+#include <QCoreApplication>
 #include <QFile>
+#include <QFontDatabase>
+#include <QGuiApplication>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -38,6 +41,21 @@ QString jsonString(const QJsonObject &object, QLatin1String key, const QString &
 {
     const QJsonValue value = object.value(key);
     return value.isString() && !value.toString().isEmpty() ? value.toString() : fallback;
+}
+
+// Default text fonts. SF Pro is not bundled (Apple licence); the user installs it. The first family in
+// the chain that is installed wins, so a machine without SF Pro falls back to Inter, then the system sans.
+// Only used when the saved config has no value, a saved font is never replaced.
+QString defaultTextFamily(const QString &sfPro)
+{
+    const QStringList chain = {sfPro, QStringLiteral("SF Pro"), QStringLiteral("Inter")};
+    if (qobject_cast<QGuiApplication *>(QCoreApplication::instance())) {
+        for (const QString &family : chain) {
+            if (QFontDatabase::hasFamily(family))
+                return family;
+        }
+    }
+    return QStringLiteral("Sans Serif");
 }
 
 int jsonInt(const QJsonObject &object, QLatin1String key, int fallback)
@@ -549,9 +567,9 @@ void UserConfigBackend::loadConfig()
     updateField(this, m_wallpaperTransitionWave, jsonString(configObject, QLatin1String("wallpaperTransitionWave"), QStringLiteral("20,20")), &UserConfigBackend::wallpaperTransitionWaveChanged);
     updateField(this, m_wallpaperTransitionInvertY, jsonBool(configObject, QLatin1String("wallpaperTransitionInvertY"), false), &UserConfigBackend::wallpaperTransitionInvertYChanged);
     updateField(this, m_iconFontFamily, jsonString(configObject, QLatin1String("iconFontFamily"), QStringLiteral("JetBrainsMono Nerd Font")), &UserConfigBackend::iconFontFamilyChanged);
-    updateField(this, m_textFontFamily, jsonString(configObject, QLatin1String("textFontFamily"), QStringLiteral("Sans Serif")), &UserConfigBackend::textFontFamilyChanged);
-    updateField(this, m_heroFontFamily, jsonString(configObject, QLatin1String("heroFontFamily"), QStringLiteral("Sans Serif")), &UserConfigBackend::heroFontFamilyChanged);
-    updateField(this, m_timeFontFamily, jsonString(configObject, QLatin1String("timeFontFamily"), QStringLiteral("Sans Serif")), &UserConfigBackend::timeFontFamilyChanged);
+    updateField(this, m_textFontFamily, jsonString(configObject, QLatin1String("textFontFamily"), defaultTextFamily(QStringLiteral("SF Pro Text"))), &UserConfigBackend::textFontFamilyChanged);
+    updateField(this, m_heroFontFamily, jsonString(configObject, QLatin1String("heroFontFamily"), defaultTextFamily(QStringLiteral("SF Pro Display"))), &UserConfigBackend::heroFontFamilyChanged);
+    updateField(this, m_timeFontFamily, jsonString(configObject, QLatin1String("timeFontFamily"), defaultTextFamily(QStringLiteral("SF Pro Display"))), &UserConfigBackend::timeFontFamilyChanged);
     const QString configuredClockFormat = jsonString(configObject, QLatin1String("clockFormat"), QStringLiteral("12"));
     updateField(this, m_clockFormat, configuredClockFormat == QLatin1String("24") ? QStringLiteral("24") : QStringLiteral("12"), &UserConfigBackend::clockFormatChanged);
     updateField(this, m_tlpSudoPassword, jsonString(configObject, QLatin1String("tlpSudoPassword"), m_defaultTlpSudoPassword), &UserConfigBackend::tlpSudoPasswordChanged);
