@@ -112,7 +112,7 @@ Item {
 
     function refresh() {
         statusProc.running = true;
-        listProc.command = ["bash", root.scriptPath, "list", root.folder, "6"];
+        listProc.command = ["bash", root.scriptPath, "list", root.folder, "4"];
         listProc.running = true;
     }
 
@@ -146,7 +146,19 @@ Item {
         stderr: StdioCollector {
             id: startErr
         }
+        property int exitCode: 0
+        // Read stderr a moment after exit so the collector has finished.
         onExited: (code, status) => {
+            startProc.exitCode = code;
+            startDone.restart();
+        }
+    }
+
+    Timer {
+        id: startDone
+        interval: 200
+        onTriggered: {
+            const code = startProc.exitCode;
             root.busy = false;
             if (code === 0) {
                 root.paused = false;
