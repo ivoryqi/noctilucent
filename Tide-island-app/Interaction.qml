@@ -2,8 +2,11 @@ import QtQuick
 import QtQuick.Controls
 import TideIsland 1.0
 
-PagePanel {
+SettingsPage {
     id: root
+    title: "Interaction"
+    subtitle: "How the island reacts to clicks, hover and track changes."
+    iconPath: "M4 4l7 17 2.5-7.5L21 11z"
 
     readonly property string playerAction: "toggleExpandedPlayer"
     readonly property string controlAction: "toggleControlCenter"
@@ -163,222 +166,54 @@ PagePanel {
         revision += 1
     }
 
-    Flickable {
-        id: scroller
+    SettingsSectionLabel { text: "Click" }
 
-        anchors.fill: parent
-        clip: true
-        contentWidth: width
-        contentHeight: content.height
-        boundsBehavior: Flickable.StopAtBounds
-        boundsMovement: Flickable.StopAtBounds
-        interactive: false
+    SettingsCard {
+        width: parent.width
 
-        WheelHandler {
-            target: null
-            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-
-            onWheel: function(event) {
-                const rawDelta = event.pixelDelta.y !== 0 ? event.pixelDelta.y : event.angleDelta.y / 120 * 80
-                const maxY = Math.max(0, scroller.contentHeight - scroller.height)
-                scroller.contentY = Math.max(0, Math.min(maxY, scroller.contentY - rawDelta))
-                event.accepted = true
-            }
+        ActionButtonRow {
+            title: "Music Player"
+            description: "Mouse button that toggles the player"
+            actionName: root.playerAction
+            fallbackButton: 1
+            width: parent.width
         }
-
-        Item {
-            id: content
-
-            width: scroller.width
-            height: playerPanel.y + playerPanel.height + 40
-
-            Text {
-                id: title
-
-                text: "Interaction"
-                x: 60
-                y: 50
-                color: Theme.textColor
-                font.family: Theme.titleFontFamily
-                font.pixelSize: 30
-            }
-
-            Text {
-                id: clickTitle
-
-                text: "Click"
-                anchors.top: title.bottom
-                anchors.topMargin: 40
-                anchors.left: parent.left
-                anchors.leftMargin: 32
-                anchors.right: parent.right
-                anchors.rightMargin: 40
-                color: Theme.textColor
-                font.family: Theme.titleFontFamily
-                font.pixelSize: 23
-            }
-
-            Rectangle {
-                id: clickPanel
-
-                color: Theme.cardBgColor
-                radius: 16
-                border.width: 1
-                border.color: Theme.splitLineColor
-                anchors.top: clickTitle.bottom
-                anchors.topMargin: 15
-                anchors.left: parent.left
-                anchors.leftMargin: 30
-                anchors.right: parent.right
-                anchors.rightMargin: 40
-                height: clickColumn.implicitHeight + 30
-
-                Column {
-                    id: clickColumn
-
-                    anchors.top: parent.top
-                    anchors.topMargin: 15
-                    anchors.left: parent.left
-                    anchors.leftMargin: 18
-                    anchors.right: parent.right
-                    anchors.rightMargin: 18
-                    spacing: 15
-
-                    ActionButtonRow {
-                        title: "Music Player"
-                        description: "Mouse button that toggles the player"
-                        actionName: root.playerAction
-                        fallbackButton: 1
-                        width: parent.width
-                    }
-
-                    SplitLine { width: parent.width }
-
-                    ActionButtonRow {
-                        title: "Control Center"
-                        description: "Mouse button that toggles the control center"
-                        actionName: root.controlAction
-                        fallbackButton: 3
-                        width: parent.width
-                    }
-
-                    SplitLine { width: parent.width }
-
-                    ActionButtonRow {
-                        title: "Clipboard History"
-                        description: "Mouse button that toggles clipboard history"
-                        actionName: root.clipboardAction
-                        fallbackButton: 2
-                        width: parent.width
-                    }
-                }
-            }
-
-            Text {
-                id: hoverTitle
-
-                text: "Hover"
-                anchors.top: clickPanel.bottom
-                anchors.topMargin: 34
-                anchors.left: parent.left
-                anchors.leftMargin: 32
-                anchors.right: parent.right
-                anchors.rightMargin: 40
-                color: Theme.textColor
-                font.family: Theme.titleFontFamily
-                font.pixelSize: 23
-            }
-
-            Rectangle {
-                id: hoverPanel
-
-                color: Theme.cardBgColor
-                radius: 16
-                border.width: 1
-                border.color: Theme.splitLineColor
-                anchors.top: hoverTitle.bottom
-                anchors.topMargin: 15
-                anchors.left: parent.left
-                anchors.leftMargin: 30
-                anchors.right: parent.right
-                anchors.rightMargin: 40
-                height: hoverColumn.implicitHeight + 30
-
-                Column {
-                    id: hoverColumn
-
-                    anchors.top: parent.top
-                    anchors.topMargin: 15
-                    anchors.left: parent.left
-                    anchors.leftMargin: 18
-                    anchors.right: parent.right
-                    anchors.rightMargin: 18
-                    spacing: 15
-
-                    HoverActionRow {
-                        width: parent.width
-                    }
-
-                    SplitLine { width: parent.width }
-
-                    AutoHideRow {
-                        width: parent.width
-                    }
-
-                    SplitLine { width: parent.width }
-
-                    HideDelayRow {
-                        width: parent.width
-                    }
-                }
-            }
-
-            Text {
-                id: playerTitle
-
-                text: "Player"
-                anchors.top: hoverPanel.bottom
-                anchors.topMargin: 34
-                anchors.left: parent.left
-                anchors.leftMargin: 32
-                anchors.right: parent.right
-                anchors.rightMargin: 40
-                color: Theme.textColor
-                font.family: Theme.titleFontFamily
-                font.pixelSize: 23
-            }
-
-            Rectangle {
-                id: playerPanel
-
-                color: Theme.cardBgColor
-                radius: 16
-                border.width: 1
-                border.color: Theme.splitLineColor
-                anchors.top: playerTitle.bottom
-                anchors.topMargin: 15
-                anchors.left: parent.left
-                anchors.leftMargin: 30
-                anchors.right: parent.right
-                anchors.rightMargin: 40
-                height: playerColumn.implicitHeight + 30
-
-                Column {
-                    id: playerColumn
-
-                    anchors.top: parent.top
-                    anchors.topMargin: 15
-                    anchors.left: parent.left
-                    anchors.leftMargin: 18
-                    anchors.right: parent.right
-                    anchors.rightMargin: 18
-
-                    AutoExpandTrackRow {
-                        width: parent.width
-                    }
-                }
-            }
+        SettingsDivider { width: parent.width }
+        ActionButtonRow {
+            title: "Control Center"
+            description: "Mouse button that toggles the control center"
+            actionName: root.controlAction
+            fallbackButton: 3
+            width: parent.width
         }
+        SettingsDivider { width: parent.width }
+        ActionButtonRow {
+            title: "Clipboard History"
+            description: "Mouse button that toggles clipboard history"
+            actionName: root.clipboardAction
+            fallbackButton: 2
+            width: parent.width
+        }
+    }
+
+    SettingsSectionLabel { text: "Hover" }
+
+    SettingsCard {
+        width: parent.width
+
+        HoverActionRow { width: parent.width }
+        SettingsDivider { width: parent.width }
+        AutoHideRow { width: parent.width }
+        SettingsDivider { width: parent.width }
+        HideDelayRow { width: parent.width }
+    }
+
+    SettingsSectionLabel { text: "Player" }
+
+    SettingsCard {
+        width: parent.width
+
+        AutoExpandTrackRow { width: parent.width }
     }
 
     component SplitLine: Rectangle {
@@ -404,7 +239,7 @@ PagePanel {
             anchors.top: parent.top
             color: Theme.textColor
             font.family: Theme.textFontFamily
-            font.pixelSize: 18
+            font.pixelSize: 15
         }
 
         Text {
@@ -416,7 +251,7 @@ PagePanel {
             color: Theme.subtleTextColor
             elide: Text.ElideRight
             font.family: Theme.textFontFamily
-            font.pixelSize: 14
+            font.pixelSize: 12
         }
 
         ButtonGroup {
@@ -446,7 +281,7 @@ PagePanel {
             anchors.top: parent.top
             color: Theme.textColor
             font.family: Theme.textFontFamily
-            font.pixelSize: 18
+            font.pixelSize: 15
         }
 
         Text {
@@ -458,7 +293,7 @@ PagePanel {
             color: Theme.subtleTextColor
             elide: Text.ElideRight
             font.family: Theme.textFontFamily
-            font.pixelSize: 14
+            font.pixelSize: 12
         }
 
         ButtonGroup {
@@ -488,7 +323,7 @@ PagePanel {
             anchors.top: parent.top
             color: Theme.textColor
             font.family: Theme.textFontFamily
-            font.pixelSize: 18
+            font.pixelSize: 15
         }
 
         Text {
@@ -500,7 +335,7 @@ PagePanel {
             color: Theme.subtleTextColor
             elide: Text.ElideRight
             font.family: Theme.textFontFamily
-            font.pixelSize: 14
+            font.pixelSize: 12
         }
 
         StyledSwitch {
@@ -529,7 +364,7 @@ PagePanel {
             anchors.top: parent.top
             color: Theme.textColor
             font.family: Theme.textFontFamily
-            font.pixelSize: 18
+            font.pixelSize: 15
         }
 
         Text {
@@ -541,7 +376,7 @@ PagePanel {
             color: Theme.subtleTextColor
             elide: Text.ElideRight
             font.family: Theme.textFontFamily
-            font.pixelSize: 14
+            font.pixelSize: 12
         }
 
         StyledSwitch {
@@ -570,7 +405,7 @@ PagePanel {
             anchors.top: parent.top
             color: Theme.textColor
             font.family: Theme.textFontFamily
-            font.pixelSize: 18
+            font.pixelSize: 15
         }
 
         Text {
@@ -582,7 +417,7 @@ PagePanel {
             color: Theme.subtleTextColor
             elide: Text.ElideRight
             font.family: Theme.textFontFamily
-            font.pixelSize: 14
+            font.pixelSize: 12
         }
 
         Row {
@@ -617,7 +452,7 @@ PagePanel {
                 text: "s"
                 color: Theme.subtleTextColor
                 font.family: Theme.textFontFamily
-                font.pixelSize: 14
+                font.pixelSize: 12
             }
         }
 
@@ -724,7 +559,7 @@ PagePanel {
                     text: modelData.label
                     color: option.selectedState ? Theme.textColor : Theme.secondaryTextColor
                     font.family: Theme.textFontFamily
-                    font.pixelSize: 14
+                    font.pixelSize: 12
                     font.weight: option.selectedState ? Font.DemiBold : Font.Normal
                 }
 
