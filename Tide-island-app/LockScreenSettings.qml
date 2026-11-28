@@ -273,7 +273,7 @@ PagePanel {
 
                 SettingRow {
                     title: "Wallpaper"
-                    hint: root.values.wallpaperPath || "Use the wallpaper selected in Tide Island"
+                    hint: root.values.wallpaperPath || "Use the wallpaper selected in Noctilucent"
                     elideHint: true
                     SettingButton {
                         text: "Choose image"
