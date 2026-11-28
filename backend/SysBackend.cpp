@@ -243,6 +243,12 @@ QString SysBackend::upowerStateToBatteryStatus(uint state) const {
 }
 
 void SysBackend::updateBatterySysfs() {
+    // UPower is the authoritative source when it is available. sysfs reports
+    // "Not charging" whenever a charge threshold holds the battery back (common on
+    // laptops), while UPower reports "Charging". Publishing both made the state
+    // flip between them on every udev and D-Bus event.
+    if (!m_upowerBatteryPath.isEmpty()) return;
+
     int currentCap = m_batteryCap;
     QString currentStatus = m_batteryStatus;
 
@@ -297,7 +303,12 @@ void SysBackend::updateBatteryUpower() {
     }
 
     const int currentCap = qRound(percentageReply.value().toDouble());
-    const QString currentStatus = upowerStateToBatteryStatus(stateReply.value().toUInt());
+    const uint state = stateReply.value().toUInt();
+    QString currentStatus = upowerStateToBatteryStatus(state);
+    // UPower reports Unknown (0) for a moment while it re-reads the battery; keep
+    // the last known status instead of publishing "Unknown" and flipping back.
+    if (state == 0 && m_hasBatteryState && !m_batteryStatus.isEmpty())
+        currentStatus = m_batteryStatus;
     updateBatteryState(currentCap, currentStatus);
 }
 
