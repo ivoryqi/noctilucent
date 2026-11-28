@@ -394,7 +394,7 @@ FocusScope {
             for (let index = 0; index < desktopCommand.length; ++index)
                 scopedCommand.push(desktopCommand[index]);
 
-            // Keep launched applications outside tide-island.service so a
+            // Keep launched applications outside noctil.service so a
             // service restart cannot kill their child process trees.
             Quickshell.execDetached(scopedCommand);
         }
@@ -430,7 +430,7 @@ FocusScope {
     FileView {
         id: favoritesFile
         path: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation)
-            + "/tide-island/application-launcher.json"
+            + "/noctil/application-launcher.json"
         preload: true
         watchChanges: true
         atomicWrites: true
