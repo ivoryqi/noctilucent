@@ -14,6 +14,7 @@ class UserConfigBackend final : public QObject {
 
     Q_PROPERTY(QString userConfigPath READ userConfigPath CONSTANT FINAL)
     Q_PROPERTY(QVariantMap lockScreen READ lockScreen NOTIFY lockScreenChanged FINAL)
+    Q_PROPERTY(QVariantMap cornerRadii READ cornerRadii NOTIFY cornerRadiiChanged FINAL)
     Q_PROPERTY(QString configError READ configError NOTIFY configErrorChanged FINAL)
     Q_PROPERTY(QString defaultWallpaperPath READ defaultWallpaperPath WRITE setDefaultWallpaperPath NOTIFY defaultWallpaperPathChanged FINAL)
     Q_PROPERTY(QString defaultTlpSudoPassword READ defaultTlpSudoPassword WRITE setDefaultTlpSudoPassword NOTIFY defaultTlpSudoPasswordChanged FINAL)
@@ -75,6 +76,7 @@ class UserConfigBackend final : public QObject {
 public:
     explicit UserConfigBackend(QObject *parent = nullptr);
     QVariantMap lockScreen() const { return m_lockScreen; }
+    QVariantMap cornerRadii() const { return m_cornerRadii; }
 
     QString userConfigPath() const;
     QString configError() const;
@@ -138,6 +140,7 @@ public:
 
 signals:
     void lockScreenChanged();
+    void cornerRadiiChanged();
     void configErrorChanged();
     void defaultWallpaperPathChanged();
     void defaultTlpSudoPasswordChanged();
@@ -193,6 +196,7 @@ signals:
 
 private:
     QVariantMap m_lockScreen;
+    QVariantMap m_cornerRadii;
     void scheduleReload();
     void loadConfig();
     void updateWatchedPaths();
