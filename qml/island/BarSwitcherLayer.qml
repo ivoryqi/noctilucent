@@ -415,6 +415,7 @@ FocusScope {
                                 anchors.bottomMargin: 8
                                 width: 150
                                 styleId: rowItem.modelData.id
+                                previewFile: rowItem.modelData.preview || ""
                                 textFontFamily: root.textFontFamily
                             }
                         }
