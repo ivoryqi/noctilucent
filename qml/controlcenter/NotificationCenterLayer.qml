@@ -40,7 +40,7 @@ Item {
         id: clearButton
 
         z: 100
-        opacity: notificationCenter.hasNotifications ? 1 : 0.5
+        visible: notificationCenter.hasNotifications
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.topMargin: notificationCenter.verticalPadding + 3
