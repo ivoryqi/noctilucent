@@ -37,15 +37,19 @@ ApplicationWindow {
         case 1:
             return generalPage
         case 2:
-            return wallpaperPage
+            return clockPage
         case 3:
-            return fontPage
+            return appearancePage
         case 4:
-            return shortcutPage
-        case 5:
             return interactionPage
+        case 5:
+            return launcherPage
         case 6:
+            return controlCenterPage
+        case 7:
             return lockScreenPage
+        case 8:
+            return shortcutPage
         default:
             return null
         }
@@ -120,12 +124,14 @@ ApplicationWindow {
         readonly property bool compact: width < 130
         property string navQuery: ""
         readonly property var navItems: [
-            { page: 1, label: "General", path: "M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6" },
-            { page: 2, label: "Wallpaper", path: "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3 M21 15l-5-5L5 21" },
-            { page: 3, label: "Font", path: "M4 7V4h16v3 M9 20h6 M12 4v16" },
-            { page: 4, label: "Shortcut", path: "M2 6h20v12H2z M6 10h.01 M10 10h.01 M14 10h.01 M18 10h.01 M7 14h10" },
-            { page: 5, label: "Interaction", path: "M4 4l7 17 2.5-7.5L21 11z" },
-            { page: 6, label: "Lock screen", path: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4" }
+            { page: 1, label: "Bar & Island", path: "M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" },
+            { page: 2, label: "Clock & Date", path: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 3" },
+            { page: 3, label: "Appearance", path: "M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4a3.6 3.6 0 0 0 3.6-3.6C21 6.6 17 3 12 3z" },
+            { page: 4, label: "Motion", path: "M4 4l7 17 2.5-7.5L21 11z" },
+            { page: 5, label: "Launcher", path: "M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M21 21l-4.3-4.3" },
+            { page: 6, label: "Control Center", path: "M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6" },
+            { page: 7, label: "Lock Screen", path: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4" },
+            { page: 8, label: "System", path: "M2 6h20v12H2z M6 10h.01 M10 10h.01 M14 10h.01 M18 10h.01 M7 14h10" }
         ]
 
         Text {
@@ -450,22 +456,15 @@ ApplicationWindow {
             opacity: 1
         }
 
-        WallpaperSettings {
-            id: wallpaperPage
+        ClockSettings {
+            id: clockPage
             anchors.fill: parent
             visible: false
             opacity: 0
         }
 
-        FontSettings {
-            id: fontPage
-            anchors.fill: parent
-            visible: false
-            opacity: 0
-        }
-
-        Shortcut {
-            id: shortcutPage
+        AppearanceSettings {
+            id: appearancePage
             anchors.fill: parent
             visible: false
             opacity: 0
@@ -478,8 +477,29 @@ ApplicationWindow {
             opacity: 0
         }
 
+        ApplicationLauncherSettings {
+            id: launcherPage
+            anchors.fill: parent
+            visible: false
+            opacity: 0
+        }
+
+        ControlCenterSettings {
+            id: controlCenterPage
+            anchors.fill: parent
+            visible: false
+            opacity: 0
+        }
+
         LockScreenSettings {
             id: lockScreenPage
+            anchors.fill: parent
+            visible: false
+            opacity: 0
+        }
+
+        Shortcut {
+            id: shortcutPage
             anchors.fill: parent
             visible: false
             opacity: 0
