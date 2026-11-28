@@ -2118,29 +2118,42 @@ PanelWindow {
                     return userConfig.islandHeight;
                 }
             }
+            // Optional user corner radii (Appearance > Corners). Unset keeps the built-in value.
+            function radiusOr(panel, base, useGlobal) {
+                const radii = userConfig.cornerRadii;
+                if (radii[panel] !== undefined)
+                    return radii[panel];
+                if (useGlobal && radii.global !== undefined)
+                    return radii.global;
+                return base;
+            }
             readonly property real targetRadius: {
                 if (root.overviewVisible) return root.overviewCapsuleRadius;
 
                 switch (islandContainer.islandState) {
                 case "control_center":
-                    return 28;
                 case "notification_center":
-                    return 28;
+                    return radiusOr("controlCenter", 28, true);
                 case "wallpaper_picker":
-                case "application_launcher":
                 case "bar_switcher":
                 case "file_shelf":
+                    return radiusOr("wallpaper", 28, true);
+                case "application_launcher":
+                    return radiusOr("launcher", 28, true);
                 case "clipboard":
+                    return radiusOr("clipboard", 28, true);
                 case "weather":
                 case "calendar":
-                    return 28;
+                    return radiusOr("calendar", 28, true);
                 case "expanded":
                 case "bluetooth_expanded":
-                    return 32;
+                    return radiusOr("player", 32, true);
                 case "notification":
-                    return islandContainer.notificationExpanded ? 28 : mainCapsule.targetHeight / 2;
+                    return islandContainer.notificationExpanded
+                        ? radiusOr("notification", 28, true)
+                        : mainCapsule.targetHeight / 2;
                 default:
-                    return userConfig.islandHeight / 2;
+                    return radiusOr("island", userConfig.islandHeight / 2, false);
                 }
             }
             function sideSwipeWidthForProgress(progressValue) {
