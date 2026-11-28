@@ -36,16 +36,34 @@ case "${1:-status}" in
             audio) ;;
             *) set -- -w "$target" "$@" ;;
         esac
-        # Job control gives the recorder its own process group and default signal
-        # handling; a plain background job in a script ignores SIGINT.
-        set -m
-        setsid nohup gpu-screen-recorder "$@" -o "$out" >/dev/null 2>"${STATE}.log" &
-        pid=$!
-        set +m
-        sleep 0.6
-        if ! kill -0 "$pid" 2>/dev/null; then
-            tail -n 3 "${STATE}.log" >&2
-            exit 1
+        launch() {
+            # Job control gives the recorder its own process group and default signal
+            # handling; a plain background job in a script ignores SIGINT.
+            set -m
+            setsid nohup gpu-screen-recorder "$@" -o "$out" >/dev/null 2>"${STATE}.log" &
+            pid=$!
+            set +m
+            sleep 0.6
+            kill -0 "$pid" 2>/dev/null
+        }
+        if ! launch "$@"; then
+            # Older versions do not accept "-w screen": retry with the first monitor name.
+            mon=""
+            if [ "$target" = "screen" ]; then
+                mon="$(gpu-screen-recorder --list-monitors 2>/dev/null | head -n 1 | cut -d'|' -f1 | awk '{print $1}')"
+            fi
+            if [ -n "$mon" ]; then
+                retry=()
+                prev=""
+                for a in "$@"; do
+                    if [ "$prev" = "-w" ] && [ "$a" = "screen" ]; then retry+=("$mon"); else retry+=("$a"); fi
+                    prev="$a"
+                done
+                launch "${retry[@]}" || { tail -n 3 "${STATE}.log" >&2; exit 1; }
+            else
+                tail -n 3 "${STATE}.log" >&2
+                exit 1
+            fi
         fi
         printf '%s\n%s\n%s\n' "$pid" "$(date +%s)" "$out" > "$STATE"
         echo "started $out"
