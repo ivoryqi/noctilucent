@@ -34,7 +34,7 @@ def extension_source():
     script = Path(__file__).resolve()
     for candidate in (
         script.parent.parent / "integrations/spicetify" / EXTENSION_NAME,
-        script.parent.parent / "share/tide-island/spicetify" / EXTENSION_NAME,
+        script.parent.parent / "share/noctil/spicetify" / EXTENSION_NAME,
     ):
         if candidate.is_file():
             return candidate
@@ -74,7 +74,7 @@ def main():
         raise RuntimeError("Spicetify is not configured. Open Spotify once, then run spicetify to initialize it.")
     extension_file = config_file.parent / "Extensions" / EXTENSION_NAME
     config_root = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    bridge_file = config_root / "tide-island/spotify-bridge.json"
+    bridge_file = config_root / "noctil/spotify-bridge.json"
 
     snapshots = {}
     # Restore the real INI file if the user's Spicetify config is a dotfiles symlink.
@@ -125,7 +125,7 @@ def main():
     else:
         print("Spotify favorites bridge installed. Start Tide Island and Spotify.")
     if options.no_apply:
-        command = "tide-island-spotify-setup --remove" if options.remove else "tide-island-spotify-setup"
+        command = "noctil-spotify-setup --remove" if options.remove else "noctil-spotify-setup"
         print(f"Run {command} to activate these changes.")
 
 
