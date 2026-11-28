@@ -1,4 +1,5 @@
 import QtQuick
+import IslandBackend
 
 // Shared lock-screen container: owns the staggered enter/exit motion and, when
 // `surfaceOpacity` is above zero, a quiet frosted surface. Cardless widgets use
@@ -7,8 +8,8 @@ Rectangle {
     id: root
     property var styleTokens: null
     property real surfaceOpacity: 0.82
-    property color surfaceColor: styleTokens ? styleTokens.panel : "#202125"
-    property color outlineColor: Qt.rgba(1, 1, 1, 0.13)
+    property color surfaceColor: styleTokens ? styleTokens.panel : StyleTokens.moduleHover
+    property color outlineColor: Qt.alpha(StyleTokens.textPrimary, 0.13)
     property real entrance: 1
     property real departure: 0
     property real stagger: 0
@@ -44,15 +45,15 @@ Rectangle {
         gradient: Gradient {
             GradientStop {
                 position: 0
-                color: Qt.rgba(1, 1, 1, 0.075)
+                color: Qt.alpha(StyleTokens.textPrimary, 0.075)
             }
             GradientStop {
                 position: 0.5
-                color: Qt.rgba(1, 1, 1, 0.025)
+                color: Qt.alpha(StyleTokens.textPrimary, 0.025)
             }
             GradientStop {
                 position: 1
-                color: Qt.rgba(1, 1, 1, 0.01)
+                color: Qt.alpha(StyleTokens.textPrimary, 0.01)
             }
         }
     }
