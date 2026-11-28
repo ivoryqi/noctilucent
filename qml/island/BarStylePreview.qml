@@ -8,6 +8,12 @@ ClippingRectangle {
 
     property string styleId: "tide"
     property string textFontFamily: ""
+    // File name inside assets/previews (shipped next to the QML folder).
+    // Empty means "<styleId>.png". When the file is missing the native
+    // mock-up below is shown instead.
+    property string previewFile: ""
+    readonly property url previewUrl: Qt.resolvedUrl(
+        "../../assets/previews/" + (previewFile !== "" ? previewFile : styleId + ".png"))
 
     radius: 10
     color: StyleTokens.module
@@ -117,5 +123,19 @@ ClippingRectangle {
             Rectangle { width: 6; height: 6; radius: 3; color: StyleTokens.textPrimaryBright; anchors.verticalCenter: parent.verticalCenter }
             Rectangle { width: 10; height: 5; radius: 1.5; color: StyleTokens.textPrimaryBright; anchors.verticalCenter: parent.verticalCenter }
         }
+    }
+
+    // Screenshot of the full bar. Covers the mock-up when the file loads.
+    Image {
+        id: shot
+        anchors.fill: parent
+        z: 10
+        source: root.previewUrl
+        visible: status === Image.Ready
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        cache: true
+        smooth: true
+        mipmap: true
     }
 }
