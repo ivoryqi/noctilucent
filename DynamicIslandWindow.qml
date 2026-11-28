@@ -2027,6 +2027,19 @@ PanelWindow {
                 ? root.overviewCapsuleBorderColor
                 : StyleTokens.surfaceBorder
             property real displayedWidth: baseTargetWidth
+            // Optional user panel sizes (Appearance > Panels). Unset keeps the built-in size.
+            function sizeOr(panel, axis, base) {
+                const sizes = userConfig.panelSizes;
+                const own = sizes[panel + "_" + axis];
+                const scale = sizes.scale;
+                if (own === undefined && scale === undefined)
+                    return base;
+                let value = own !== undefined ? own : base * Math.max(80, Math.min(130, scale)) / 100;
+                value = Math.max(base * 0.7, Math.min(base * 1.6, value));
+                if (axis === "w")
+                    value = Math.min(value, Math.max(base, root.width - 48));
+                return Math.round(value);
+            }
             readonly property real baseTargetWidth: {
                 if (root.overviewVisible) return root.overviewCapsuleWidth;
                 if (sideTransientRestoreTimer.running) {
@@ -2053,25 +2066,25 @@ PanelWindow {
                 case "lyrics":
                     return islandContainer.lyricsCapsuleWidth;
                 case "control_center":
-                    return 420;
+                    return sizeOr("controlCenter", "w", 420);
                 case "notification_center":
                     return 410;
                 case "file_shelf":
                     return 1100;
                 case "wallpaper_picker":
-                    return 900;
+                    return sizeOr("wallpaper", "w", 900);
                 case "application_launcher":
-                    return 520;
+                    return sizeOr("launcher", "w", 520);
                 case "bar_switcher":
-                    return 520;
+                    return sizeOr("barSwitcher", "w", 520);
                 case "clipboard":
-                    return 520;
+                    return sizeOr("clipboard", "w", 520);
                 case "weather":
-                    return 460;
+                    return sizeOr("weather", "w", 460);
                 case "calendar":
-                    return 420;
+                    return sizeOr("calendar", "w", 420);
                 case "expanded":
-                    return 460;
+                    return sizeOr("player", "w", 460);
                 case "bluetooth_expanded":
                     return 410;
                 case "notification":
@@ -2095,19 +2108,20 @@ PanelWindow {
                 case "file_shelf":
                     return 260;
                 case "wallpaper_picker":
-                    return 216;
+                    return sizeOr("wallpaper", "h", 216);
                 case "application_launcher":
-                    return 420;
+                    return sizeOr("launcher", "h", 420);
                 case "bar_switcher":
                     return barSwitcherLoader.item ? Math.round(barSwitcherLoader.item.preferredHeight) : 200;
                 case "clipboard":
-                    return clipboardLoader.item && clipboardLoader.item.imgFullPreview ? 400 : 350;
+                    return sizeOr("clipboard", "h", 350)
+                        + (clipboardLoader.item && clipboardLoader.item.imgFullPreview ? 50 : 0);
                 case "weather":
-                    return 340;
+                    return sizeOr("weather", "h", 340);
                 case "calendar":
-                    return 310;
+                    return sizeOr("calendar", "h", 310);
                 case "expanded":
-                    return 150;
+                    return sizeOr("player", "h", 150);
                 case "bluetooth_expanded":
                     return 165;
                 case "notification":
