@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/tide-island/cliphist-imgs"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/noctil/cliphist-imgs"
 mkdir -p "$CACHE_DIR"
 
 ACTION="${1:-list}"
@@ -12,7 +12,7 @@ case "$ACTION" in
         command -v wl-paste >/dev/null 2>&1 || exit 127
         # A user service may already be recording history for an older install.
         # Share one watcher when the updated shell starts later.
-        exec 9>"${XDG_RUNTIME_DIR:-$CACHE_DIR}/tide-island-clipboard.lock"
+        exec 9>"${XDG_RUNTIME_DIR:-$CACHE_DIR}/noctil-clipboard.lock"
         flock -n 9 || exit 0
         exec wl-paste --watch cliphist store
         ;;
