@@ -211,9 +211,16 @@ build_and_install() {
         return 0
     fi
 
-    run sudo "$SCRIPT_DIR/install.sh" --skip-deps --force --no-service
-    if (( ! DRY_RUN )); then
-        INSTALLED=1
+    # install.sh refuses to run as root (it calls sudo itself where needed) and
+    # asks its own yes/no question on stdin, which is not a terminal under the
+    # curl bootstrap. We already asked above, so pass --yes. A failed build must
+    # not stop the script: the matugen step below does not depend on it.
+    if run "$SCRIPT_DIR/install.sh" --skip-deps --force --no-service --yes; then
+        if (( ! DRY_RUN )); then
+            INSTALLED=1
+        fi
+    else
+        warn "build and install failed (see the output above); continuing with the matugen step"
     fi
 }
 
@@ -269,8 +276,23 @@ output_path = '$PALETTE_FILE'"
     fi
 
     if ! command -v matugen >/dev/null 2>&1; then
-        warn "matugen is not installed; install it, then run: matugen image <wallpaper>"
-        return 0
+        warn "matugen is not installed, so no palette can be generated yet"
+        if ! command -v pacman >/dev/null 2>&1; then
+            say "  install matugen yourself, then run: matugen image <wallpaper>"
+            return 0
+        fi
+        say "  matugen is in the Arch extra repository"
+        if confirm "Install matugen with pacman?"; then
+            run sudo pacman -S --needed --noconfirm matugen || warn "pacman could not install matugen"
+        elif command -v yay >/dev/null 2>&1 && confirm "Install matugen-bin from the AUR with yay instead?"; then
+            run yay -S --needed matugen-bin || warn "yay could not install matugen-bin"
+        elif command -v paru >/dev/null 2>&1 && confirm "Install matugen-bin from the AUR with paru instead?"; then
+            run paru -S --needed matugen-bin || warn "paru could not install matugen-bin"
+        fi
+        if (( ! DRY_RUN )) && ! command -v matugen >/dev/null 2>&1; then
+            say "  matugen still not installed; run later: matugen image <wallpaper> --prefer saturation"
+            return 0
+        fi
     fi
 
     say "  generate a palette now? give a wallpaper path, or press Enter to skip"
@@ -289,7 +311,7 @@ output_path = '$PALETTE_FILE'"
         warn "no such file: $wallpaper"
         return 0
     fi
-    run matugen image "$wallpaper"
+    run matugen image "$wallpaper" --prefer saturation
     say "  palette written to $PALETTE_FILE; a running island picks it up on its own"
 }
 
@@ -313,7 +335,7 @@ uninstall_all() {
         say "  skipped"
         return 0
     fi
-    run sudo "$SCRIPT_DIR/install.sh" --uninstall
+    run "$SCRIPT_DIR/install.sh" --uninstall --yes || warn "uninstall reported an error (see above)"
     say "  left in place: $TIDE_CONFIG_DIR, the matugen template block"
 }
 
