@@ -539,7 +539,7 @@ FocusScope {
         property string commandText: ""
         command: [
             "bash", "-c", commandText,
-            "tide-island-wallpaper",
+            "noctil-wallpaper",
             wallpaperPath,
             targetPath
         ]
