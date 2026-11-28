@@ -66,13 +66,13 @@ PagePanel {
                 InfoBlock {
                     visible: root.supportsHyprlandShortcutSnippets
                     title: "Hyprland shortcuts"
-                    body: "The Shortcut page writes ~/.config/tide-island/hyprland-shortcuts.conf, sources it from ~/.config/hypr/hyprland.conf, then reloads Hyprland."
+                    body: "The Shortcut page writes ~/.config/noctil/hyprland-shortcuts.conf, sources it from ~/.config/hypr/hyprland.conf, then reloads Hyprland."
                 }
 
                 InfoBlock {
                     visible: root.supportsNiriShortcutSnippets
                     title: "niri shortcuts"
-                    body: "The Shortcut page writes ~/.config/tide-island/niri-shortcuts.kdl, includes it from ~/.config/niri/config.kdl after niri validate succeeds, then reloads niri."
+                    body: "The Shortcut page writes ~/.config/noctil/niri-shortcuts.kdl, includes it from ~/.config/niri/config.kdl after niri validate succeeds, then reloads niri."
                 }
 
                 InfoBlock {
