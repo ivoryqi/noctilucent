@@ -2,8 +2,11 @@ import QtCore
 import QtQuick
 import TideIsland 1.0
 
-PagePanel {
+SettingsPage {
     id: root
+    title: "Launcher"
+    subtitle: "Search apps and keep your favorites."
+    iconPath: "M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M21 21l-4.3-4.3"
 
     property var favorites: []
     property string statusText: ""
@@ -47,245 +50,182 @@ PagePanel {
 
     Component.onCompleted: refreshFavorites()
 
-    Flickable {
-        id: scroller
+    SettingsSectionLabel { text: "Launcher" }
 
-        anchors.fill: parent
-        clip: true
-        contentWidth: width
-        contentHeight: content.height
-        boundsBehavior: Flickable.StopAtBounds
-        boundsMovement: Flickable.StopAtBounds
+    SettingsCard {
+        width: parent.width
 
         Item {
-            id: content
-
-            width: scroller.width
-            height: pageColumn.implicitHeight + 100
+            width: parent.width
+            height: 72
 
             Column {
-                id: pageColumn
-
-                x: 30
-                y: 50
-                width: Math.max(300, parent.width - 70)
-                spacing: 26
+                anchors.left: parent.left
+                anchors.right: openLauncherButton.left
+                anchors.rightMargin: 18
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
 
                 Text {
-                    text: "Application Launcher"
+                    width: parent.width
+                    text: "Open with Super + /"
                     color: Theme.textColor
-                    font.family: Theme.titleFontFamily
-                    font.pixelSize: 30
-                }
-
-                Rectangle {
-                    width: parent.width
-                    height: 112
-                    radius: 16
-                    color: Theme.cardBgColor
-                    border.width: 1
-                    border.color: Theme.cardBorderColor
-
-                    Column {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 20
-                        anchors.right: openLauncherButton.left
-                        anchors.rightMargin: 22
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 8
-
-                        Text {
-                            width: parent.width
-                            text: "Open with Super + /"
-                            color: Theme.textColor
-                            font.family: Theme.textFontFamily
-                            font.pixelSize: 17
-                            font.weight: Font.DemiBold
-                        }
-
-                        Text {
-                            width: parent.width
-                            text: "Search installed apps, then hover an app and click its star — or right-click it — to add a favorite. Drag favorites in the launcher to reorder them; number shortcuts follow the same order."
-                            color: Theme.secondaryTextColor
-                            wrapMode: Text.WordWrap
-                            font.family: Theme.textFontFamily
-                            font.pixelSize: 13
-                        }
-                    }
-
-                    ActionButton {
-                        id: openLauncherButton
-
-                        anchors.right: parent.right
-                        anchors.rightMargin: 20
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 124
-                        text: "Open Launcher"
-                        onTriggered: {
-                            if (!backend.toggleApplicationLauncher()) {
-                                root.statusText = backend.errorString
-                                root.statusIsError = true
-                            }
-                        }
-                    }
-                }
-
-                Item {
-                    width: parent.width
-                    height: 36
-
-                    Text {
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Favorites"
-                        color: Theme.textColor
-                        font.family: Theme.titleFontFamily
-                        font.pixelSize: 23
-                    }
-
-                    ActionButton {
-                        id: clearButton
-
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 92
-                        text: "Clear All"
-                        muted: true
-                        actionEnabled: root.favorites.length > 0
-                        onTriggered: root.saveFavorites([], "All favorites removed")
-                    }
-
-                    ActionButton {
-                        anchors.right: clearButton.left
-                        anchors.rightMargin: 10
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 88
-                        text: "Refresh"
-                        muted: true
-                        onTriggered: root.refreshFavorites()
-                    }
-                }
-
-                Text {
-                    width: parent.width
-                    text: root.favorites.length === 0
-                        ? "No favorite apps yet. Add them from the launcher."
-                        : root.favorites.length + (root.favorites.length === 1 ? " favorite app" : " favorite apps")
-                    color: Theme.subtleTextColor
                     font.family: Theme.textFontFamily
-                    font.pixelSize: 14
-                }
-
-                Rectangle {
-                    width: parent.width
-                    height: root.favorites.length > 0 ? root.favorites.length * 62 + 16 : 88
-                    radius: 16
-                    color: Theme.cardBgColor
-                    border.width: 1
-                    border.color: Theme.splitLineColor
-
-                    Text {
-                        anchors.centerIn: parent
-                        visible: root.favorites.length === 0
-                        text: "Your starred apps will appear here"
-                        color: Theme.subtleTextColor
-                        font.family: Theme.textFontFamily
-                        font.pixelSize: 14
-                    }
-
-                    Column {
-                        anchors.top: parent.top
-                        anchors.topMargin: 8
-                        anchors.left: parent.left
-                        anchors.leftMargin: 18
-                        anchors.right: parent.right
-                        anchors.rightMargin: 18
-
-                        Repeater {
-                            model: root.favorites
-
-                            Item {
-                                id: favoriteRow
-
-                                required property var modelData
-                                required property int index
-
-                                width: parent.width
-                                height: 62
-
-                                Text {
-                                    anchors.left: parent.left
-                                    anchors.right: removeButton.left
-                                    anchors.rightMargin: 18
-                                    anchors.top: parent.top
-                                    anchors.topMargin: 10
-                                    text: favoriteRow.modelData.name
-                                    color: Theme.textColor
-                                    elide: Text.ElideRight
-                                    font.family: Theme.textFontFamily
-                                    font.pixelSize: 16
-                                    font.weight: Font.DemiBold
-                                }
-
-                                Text {
-                                    anchors.left: parent.left
-                                    anchors.right: removeButton.left
-                                    anchors.rightMargin: 18
-                                    anchors.bottom: parent.bottom
-                                    anchors.bottomMargin: 9
-                                    text: favoriteRow.modelData.id
-                                    color: Theme.subtleTextColor
-                                    elide: Text.ElideMiddle
-                                    font.family: Theme.textFontFamily
-                                    font.pixelSize: 12
-                                }
-
-                                ActionButton {
-                                    id: removeButton
-
-                                    anchors.right: parent.right
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 84
-                                    text: "Remove"
-                                    muted: true
-                                    onTriggered: root.saveFavorites(
-                                        root.favoriteIdsExcept(favoriteRow.modelData.id),
-                                        "Removed " + favoriteRow.modelData.name)
-                                }
-
-                                Rectangle {
-                                    visible: favoriteRow.index < root.favorites.length - 1
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    anchors.bottom: parent.bottom
-                                    height: 1
-                                    color: Theme.splitLineColor
-                                }
-                            }
-                        }
-                    }
+                    font.pixelSize: 15
+                    font.weight: Font.DemiBold
                 }
 
                 Text {
                     width: parent.width
-                    text: "Stored in " + root.displayPath(backend.applicationLauncherFavoritesPath())
+                    text: "Search installed apps, then hover an app and click its star, or right-click it, to add a favorite. Drag favorites in the launcher to reorder them; number shortcuts follow the same order."
+                    color: Theme.subtleTextColor
+                    wrapMode: Text.WordWrap
+                    font.family: Theme.textFontFamily
+                    font.pixelSize: 12
+                }
+            }
+
+            ActionButton {
+                id: openLauncherButton
+
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: 124
+                text: "Open Launcher"
+                onTriggered: {
+                    if (!backend.toggleApplicationLauncher()) {
+                        root.statusText = backend.errorString
+                        root.statusIsError = true
+                    }
+                }
+            }
+        }
+    }
+
+    Item {
+        width: parent.width
+        height: 34
+
+        SettingsSectionLabel {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.favorites.length === 0
+                ? "Favorites"
+                : "Favorites (" + root.favorites.length + ")"
+        }
+
+        ActionButton {
+            id: clearButton
+
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: 92
+            text: "Clear All"
+            muted: true
+            actionEnabled: root.favorites.length > 0
+            onTriggered: root.saveFavorites([], "All favorites removed")
+        }
+
+        ActionButton {
+            anchors.right: clearButton.left
+            anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            width: 88
+            text: "Refresh"
+            muted: true
+            onTriggered: root.refreshFavorites()
+        }
+    }
+
+    SettingsCard {
+        width: parent.width
+
+        Text {
+            visible: root.favorites.length === 0
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: "No favorite apps yet. Your starred apps will appear here."
+            color: Theme.subtleTextColor
+            font.family: Theme.textFontFamily
+            font.pixelSize: 13
+            topPadding: 8
+            bottomPadding: 8
+        }
+
+        Repeater {
+            model: root.favorites
+
+            Item {
+                id: favoriteRow
+
+                required property var modelData
+                required property int index
+
+                width: parent.width
+                height: 50
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.right: removeButton.left
+                    anchors.rightMargin: 18
+                    anchors.top: parent.top
+                    anchors.topMargin: 4
+                    text: favoriteRow.modelData.name
+                    color: Theme.textColor
+                    elide: Text.ElideRight
+                    font.family: Theme.textFontFamily
+                    font.pixelSize: 15
+                    font.weight: Font.DemiBold
+                }
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.right: removeButton.left
+                    anchors.rightMargin: 18
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 4
+                    text: favoriteRow.modelData.id
                     color: Theme.subtleTextColor
                     elide: Text.ElideMiddle
                     font.family: Theme.textFontFamily
                     font.pixelSize: 12
                 }
 
-                Text {
-                    width: parent.width
-                    visible: root.statusText.length > 0
-                    text: root.statusText
-                    color: root.statusIsError ? Theme.errorTextColor : Theme.selectedColor
-                    wrapMode: Text.WordWrap
-                    font.family: Theme.textFontFamily
-                    font.pixelSize: 13
+                ActionButton {
+                    id: removeButton
+
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 84
+                    text: "Remove"
+                    muted: true
+                    onTriggered: root.saveFavorites(
+                        root.favoriteIdsExcept(favoriteRow.modelData.id),
+                        "Removed " + favoriteRow.modelData.name)
                 }
             }
         }
+    }
+
+    Text {
+        width: parent.width
+        leftPadding: 6
+        text: "Stored in " + root.displayPath(backend.applicationLauncherFavoritesPath())
+        color: Theme.subtleTextColor
+        elide: Text.ElideMiddle
+        font.family: Theme.textFontFamily
+        font.pixelSize: 12
+    }
+
+    Text {
+        width: parent.width
+        leftPadding: 6
+        visible: root.statusText.length > 0
+        text: root.statusText
+        color: root.statusIsError ? Theme.errorTextColor : Theme.selectedColor
+        wrapMode: Text.WordWrap
+        font.family: Theme.textFontFamily
+        font.pixelSize: 13
     }
 
     component ActionButton: Rectangle {
@@ -297,7 +237,7 @@ PagePanel {
         signal triggered()
 
         height: 34
-        radius: 6
+        radius: 17
         opacity: actionEnabled ? 1 : 0.45
         color: muted
             ? (buttonMouse.pressed && actionEnabled ? Theme.controlPressedColor
