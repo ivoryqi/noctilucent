@@ -1,10 +1,10 @@
 [Unit]
-Description=Tide Island Dynamic Island for Hyprland and niri
+Description=Noctilucent, a dynamic island for Hyprland and niri
 After=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/tide-island
+ExecStart=/usr/bin/noctil
 Restart=on-failure
 RestartSec=3
 
