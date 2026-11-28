@@ -342,6 +342,12 @@ install(DIRECTORY qml
         PATTERN "*.json"
 )
 
+# Bar style preview screenshots (assets/previews/<style id>.png)
+install(DIRECTORY assets
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/tide-island
+    FILES_MATCHING PATTERN "*.png"
+)
+
 # Install IslandBackend backing library to /usr/lib
 install(TARGETS IslandBackend
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
