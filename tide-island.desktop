@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=Tide Island
+Name=Noctilucent
 Comment=Dynamic Island for Hyprland and niri
 Exec=@CMAKE_INSTALL_FULL_BINDIR@/tide-island
 Icon=preferences-desktop-notification
