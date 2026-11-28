@@ -483,7 +483,7 @@ FocusScope {
                     width: 26
                     height: 26
                     radius: width / 2
-                    color: "white"
+                    color: StyleTokens.textPrimaryBright
                     opacity: (fileArea.containsMouse || deleteArea.containsMouse)
                         && !fileDrag.active && !root.reorderActive ? 1 : 0
                     visible: opacity > 0
@@ -506,7 +506,7 @@ FocusScope {
                             width: parent.width
                             height: 2
                             radius: 1
-                            color: "#242424"
+                            color: StyleTokens.moduleHover
                         }
 
                         Rectangle {
@@ -514,7 +514,7 @@ FocusScope {
                             width: 2
                             height: parent.height
                             radius: 1
-                            color: "#242424"
+                            color: StyleTokens.moduleHover
                         }
                     }
 
