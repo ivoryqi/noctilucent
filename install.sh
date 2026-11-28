@@ -4,7 +4,8 @@ set -Eeuo pipefail
 SCRIPT_NAME="$(basename "$0")"
 readonly SCRIPT_NAME
 readonly PREFIX="/usr"
-readonly STATE_DIR="/var/lib/tide-island"
+readonly STATE_DIR="/var/lib/noctil"
+readonly LEGACY_STATE_DIR="/var/lib/tide-island"
 readonly INSTALL_MANIFEST="$STATE_DIR/install-manifest.txt"
 readonly QUICKSHELL_BUILD_INFO="$STATE_DIR/quickshell-source-build.txt"
 readonly QUICKSHELL_REPOSITORY="https://git.outfoxxed.me/quickshell/quickshell.git"
@@ -27,7 +28,7 @@ restore_service_after_error() {
   local status=$?
   trap - ERR
   if ((SERVICE_WAS_ACTIVE)) && command -v systemctl >/dev/null 2>&1; then
-    systemctl --user start tide-island.service >/dev/null 2>&1 || true
+    systemctl --user start noctil.service >/dev/null 2>&1 || true
   fi
   exit "$status"
 }
@@ -65,7 +66,7 @@ usage() {
   cat <<EOF
 Usage: $SCRIPT_NAME [options]
 
-Build and install Tide Island from source to /usr.
+Build and install Noctilucent from source to /usr.
 Run this script as a regular desktop user; it requests sudo when needed.
 
 Options:
@@ -74,7 +75,7 @@ Options:
   --force-build-quickshell
                           Rebuild the pinned Quickshell version.
   --no-service            Do not enable or start the systemd user service.
-  --uninstall             Remove the source-installed Tide Island files.
+  --uninstall             Remove the source-installed Noctilucent files.
   --dry-run               Print actions without changing the system.
   --force                 Allow Arch/source-package conflicts and overwrite.
   -y, --yes               Do not ask for confirmation.
@@ -183,7 +184,7 @@ load_os_release() {
 confirm() {
   ((ASSUME_YES || DRY_RUN)) && return 0
   [[ -t 0 ]] || die "confirmation requires a terminal; rerun with --yes"
-  printf 'Install Tide Island to /usr on %s %s? [y/N] ' "$ID" "${VERSION_ID:-}"
+  printf 'Install Noctilucent to /usr on %s %s? [y/N] ' "$ID" "${VERSION_ID:-}"
   local answer
   read -r answer
   [[ "$answer" == "y" || "$answer" == "Y" ]] || die "installation canceled"
@@ -345,7 +346,7 @@ install_dependencies() {
       zypper_install_dependencies
       ;;
     arch)
-      die "Arch-based systems should install Tide Island with the AUR package; use --skip-deps --force only for development"
+      die "Arch-based systems should install Noctilucent with the AUR package; use --skip-deps --force only for development"
       ;;
     *)
       die "unsupported distribution '$ID'; install dependencies manually and rerun with --skip-deps"
@@ -389,12 +390,12 @@ verify_build_tools() {
   version="$(qt_version)"
   [[ -n "$version" ]] || die "Qt 6 development files were not detected"
   version_at_least "$version" "6.6.0" \
-    || die "Qt $version is too old; Tide Island's pinned Quickshell requires Qt 6.6 or newer"
+    || die "Qt $version is too old; Noctilucent's pinned Quickshell requires Qt 6.6 or newer"
   log "Detected Qt $version"
 }
 
 installer_cache_dir() {
-  printf '%s/tide-island-installer\n' "${XDG_CACHE_HOME:-$HOME/.cache}"
+  printf '%s/noctil-installer\n' "${XDG_CACHE_HOME:-$HOME/.cache}"
 }
 
 prepare_quickshell_source() {
@@ -466,7 +467,7 @@ build_quickshell() {
   run cmake -GNinja -S "$source_dir" -B "$build_dir" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="$PREFIX" \
-    -DDISTRIBUTOR="Tide Island source installer" \
+    -DDISTRIBUTOR="Noctilucent source installer" \
     -DCRASH_HANDLER=OFF \
     -DX11=OFF \
     -DSERVICE_PIPEWIRE=OFF \
@@ -509,7 +510,7 @@ remove_obsolete_manifest_files() {
   local next_manifest="$2"
   [[ -f "$previous_manifest" ]] || return 0
 
-  log "Removing obsolete files from the previous Tide Island version"
+  log "Removing obsolete files from the previous Noctilucent version"
   local path
   while IFS= read -r path; do
     [[ -n "$path" ]] || continue
@@ -525,56 +526,73 @@ build_tide_island() {
   build_dir="$root/build-release-installer"
   mkdir -p "$cache_dir"
 
-  log "Configuring Tide Island"
+  log "Configuring Noctilucent"
   run cmake -U CMAKE_INSTALL_LIBDIR -GNinja -S "$root" -B "$build_dir" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="$PREFIX"
   run cmake --build "$build_dir" --parallel
   run ctest --test-dir "$build_dir" --output-on-failure
 
-  if systemctl --user is-active --quiet tide-island.service 2>/dev/null; then
+  if systemctl --user is-active --quiet noctil.service 2>/dev/null; then
     SERVICE_WAS_ACTIVE=1
-    run systemctl --user stop tide-island.service
+    run systemctl --user stop noctil.service
+  fi
+  # Old name of this service (before the rename to Noctilucent): stop and
+  # disable it so two shells do not run side by side.
+  if systemctl --user cat tide-island.service >/dev/null 2>&1; then
+    log "Disabling the old tide-island user service"
+    if systemctl --user is-active --quiet tide-island.service 2>/dev/null; then
+      SERVICE_WAS_ACTIVE=1
+    fi
+    run systemctl --user disable --now tide-island.service || true
   fi
 
   local previous_manifest="$cache_dir/previous-install-manifest.txt"
   if [[ -r "$INSTALL_MANIFEST" ]]; then
     cp "$INSTALL_MANIFEST" "$previous_manifest"
+  elif [[ -r "$LEGACY_STATE_DIR/install-manifest.txt" ]]; then
+    # Install from before the rename: its files are removed after the new
+    # ones are in place (old paths under /usr/share/tide-island, /usr/bin/tide-island, ...).
+    cp "$LEGACY_STATE_DIR/install-manifest.txt" "$previous_manifest"
   else
     : > "$previous_manifest"
   fi
 
-  log "Installing Tide Island to /usr"
+  log "Installing Noctilucent to /usr"
   run sudo cmake --install "$build_dir"
   if ((!DRY_RUN)); then
     remove_obsolete_manifest_files "$previous_manifest" "$build_dir/install_manifest.txt"
   fi
   run sudo install -d -m 0755 "$STATE_DIR"
   run sudo install -m 0644 "$build_dir/install_manifest.txt" "$INSTALL_MANIFEST"
+  if [[ -d "$LEGACY_STATE_DIR" ]]; then
+    run sudo rm -f -- "$LEGACY_STATE_DIR/install-manifest.txt"
+    run sudo rmdir --ignore-fail-on-non-empty "$LEGACY_STATE_DIR" || true
+  fi
 }
 
 configure_service() {
   if ((ENABLE_SERVICE == 0)); then
     log "Skipping systemd user service setup"
     if ((SERVICE_WAS_ACTIVE)); then
-      run systemctl --user start tide-island.service
+      run systemctl --user start noctil.service
       SERVICE_WAS_ACTIVE=0
     fi
     return
   fi
 
   if ! command -v systemctl >/dev/null 2>&1; then
-    warn "systemctl was not found; start Tide Island manually with /usr/bin/tide-island"
+    warn "systemctl was not found; start Noctilucent manually with /usr/bin/noctil"
     return
   fi
   if ! systemctl --user show-environment >/dev/null 2>&1; then
-    warn "a systemd user session is not available; start Tide Island manually with /usr/bin/tide-island"
+    warn "a systemd user session is not available; start Noctilucent manually with /usr/bin/noctil"
     return
   fi
 
-  log "Enabling and starting the Tide Island user service"
+  log "Enabling and starting the Noctilucent user service"
   run systemctl --user daemon-reload
-  run systemctl --user enable --now tide-island.service
+  run systemctl --user enable --now noctil.service
   SERVICE_WAS_ACTIVE=0
 }
 
@@ -585,13 +603,13 @@ uninstall_tide_island() {
     || die "no source installation manifest was found at $INSTALL_MANIFEST"
 
   if command -v systemctl >/dev/null 2>&1; then
-    run systemctl --user disable --now tide-island.service || true
+    run systemctl --user disable --now noctil.service || true
   fi
   remove_manifest_files
   run sudo rm -f -- "$INSTALL_MANIFEST"
   run sudo rmdir --ignore-fail-on-non-empty "$STATE_DIR"
   command -v systemctl >/dev/null 2>&1 && run systemctl --user daemon-reload || true
-  log "Tide Island was removed. Quickshell and distribution dependencies were left installed."
+  log "Noctilucent was removed. Quickshell and distribution dependencies were left installed."
 }
 
 main() {
@@ -614,9 +632,9 @@ main() {
   configure_service
   SERVICE_WAS_ACTIVE=0
 
-  log "Tide Island installation completed"
-  printf '  Config app: /usr/bin/tide-island-config-app\n'
-  printf '  Logs:       journalctl --user -u tide-island -f\n'
+  log "Noctilucent installation completed"
+  printf '  Config app: /usr/bin/noctil-config-app\n'
+  printf '  Logs:       journalctl --user -u noctil -f\n'
   printf '  Uninstall:  ./%s --uninstall\n' "$SCRIPT_NAME"
 }
 
