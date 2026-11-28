@@ -347,11 +347,7 @@ PanelWindow {
     readonly property bool autoHideRuntimeEnabled: !shellRootController
         || shellRootController.islandAutoHideRuntimeEnabled === undefined
         || !!shellRootController.islandAutoHideRuntimeEnabled
-    // Styles that draw their own bar hide the island's resting capsule with
-    // the auto-hide machinery. The island still appears for its panels.
-    readonly property bool styleHidesResting: islandContainer.barStyle === "dock"
-    readonly property bool autoHideEnabled: (userConfig.islandAutoHideEnabled || styleHidesResting)
-        && autoHideRuntimeEnabled
+    readonly property bool autoHideEnabled: userConfig.islandAutoHideEnabled && autoHideRuntimeEnabled
     readonly property bool autoHideRestingState: islandContainer.islandState === "normal"
         || islandContainer.islandState === "custom"
         || islandContainer.islandState === "lyrics"
@@ -374,7 +370,7 @@ PanelWindow {
         || islandContainer.notificationLayerVisible
     property real exclusiveZoneProgress: exclusiveZoneTargetActive ? 1 : 0
     readonly property real autoHideRevealWidth: Math.min(root.width, Math.max(userConfig.islandWidth + 120, 240))
-    readonly property real autoHideRevealHeight: autoHideEnabled && !styleHidesResting ? 10 : 0
+    readonly property real autoHideRevealHeight: autoHideEnabled ? 10 : 0
     readonly property real autoHideRevealX: Math.max(
         0,
         Math.min(root.width - autoHideRevealWidth, root.width * userConfig.islandPositionX / 100 - autoHideRevealWidth / 2)
@@ -2973,7 +2969,10 @@ PanelWindow {
             mainWidth: mainCapsule.width
             islandShown: root.autoHideProgress
             bgOpacity: userConfig.islandBackgroundOpacity
-            restingState: islandContainer.islandState === "normal" && !root.overviewVisible
+            restingState: !root.overviewVisible
+                && (islandContainer.islandState === "normal"
+                    || islandContainer.islandState === "lyrics"
+                    || islandContainer.islandState === "custom")
             timeText: timeObj.currentTime
             dateText: timeObj.currentDateLabel
             currentWs: islandContainer.currentWs
@@ -2982,8 +2981,16 @@ PanelWindow {
             currentVolume: islandContainer.currentVolume
             isMuted: islandContainer.isMuted
             wifiConnected: WifiController.currentSsid !== ""
-            musicPlaying: !!islandContainer.activePlayer
-                && islandContainer.activePlayer.playbackState === MprisPlaybackState.Playing
+            musicPlaying: {
+                // Any player that is playing, not only the one the island picked.
+                const list = mediaController.playersList;
+                const count = list ? list.length : 0;
+                for (let i = 0; i < count; ++i) {
+                    if (list[i] && list[i].playbackState === MprisPlaybackState.Playing)
+                        return true;
+                }
+                return false;
+            }
             cavaLevels: islandContainer.cavaLevels
             onClockClicked: root.togglePlayerWindow()
             onStatusClicked: root.toggleControlCenterWindow()
