@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import IslandBackend
 
 // Native vector icons for the control center, so they do not depend on a
 // Nerd Font. Paths use a 24x24 view box in the style of the Lucide icon set
@@ -8,7 +9,7 @@ Item {
     id: root
 
     property string kind: ""
-    property color color: "white"
+    property color color: StyleTokens.textPrimary
     property real size: 20
     property real strokeWidth: 2
 
@@ -93,6 +94,77 @@ Item {
                 capStyle: ShapePath.RoundCap
                 joinStyle: ShapePath.RoundJoin
                 PathSvg { path: "M11 5L6 9H2v6h4l5 4z M15.54 8.46a5 5 0 0 1 0 7.07 M19.07 4.93a10 10 0 0 1 0 14.14" }
+            }
+        }
+
+        // Bell, chevron, lock, restart, power
+        Shape {
+            anchors.fill: parent
+            visible: root.kind === "bell"
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: root.color
+                strokeWidth: root.strokeWidth
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0" }
+            }
+        }
+
+        Shape {
+            anchors.fill: parent
+            visible: root.kind === "chevron"
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: root.color
+                strokeWidth: root.strokeWidth
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M9 18l6-6-6-6" }
+            }
+        }
+
+        Shape {
+            anchors.fill: parent
+            visible: root.kind === "lock"
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: root.color
+                strokeWidth: root.strokeWidth
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4" }
+            }
+        }
+
+        Shape {
+            anchors.fill: parent
+            visible: root.kind === "restart"
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: root.color
+                strokeWidth: root.strokeWidth
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8 M21 3v5h-5" }
+            }
+        }
+
+        Shape {
+            anchors.fill: parent
+            visible: root.kind === "power"
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: root.color
+                strokeWidth: root.strokeWidth
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M12 2v10 M18.4 6.6a9 9 0 1 1-12.77.04" }
             }
         }
 
