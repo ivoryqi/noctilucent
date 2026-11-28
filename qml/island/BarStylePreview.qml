@@ -158,6 +158,29 @@ ClippingRectangle {
         color: Qt.alpha(StyleTokens.panel, 0.4)
     }
 
+    // Style "dock": bottom-centre pill with workspace dots and app icons.
+    Rectangle {
+        visible: root.styleId === "dock"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 6
+        width: Math.round(parent.width * 0.5)
+        height: 18
+        radius: 9
+        color: StyleTokens.panel
+
+        Row {
+            anchors.centerIn: parent
+            spacing: 5
+            Rectangle { width: 9; height: 4; radius: 2; color: StyleTokens.accent; anchors.verticalCenter: parent.verticalCenter }
+            Rectangle { width: 4; height: 4; radius: 2; color: Qt.alpha(StyleTokens.textPrimary, 0.4); anchors.verticalCenter: parent.verticalCenter }
+            Repeater {
+                model: 4
+                Rectangle { width: 9; height: 9; radius: 3; color: Qt.alpha(StyleTokens.textPrimaryBright, 0.55); anchors.verticalCenter: parent.verticalCenter }
+            }
+        }
+    }
+
     // Screenshot of the full bar. Covers the mock-up when the file loads.
     Image {
         id: shot
