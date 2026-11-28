@@ -2142,6 +2142,7 @@ PanelWindow {
                 case "calendar":
                     return 420;
                 case "expanded":
+                    return 460;
                 case "bluetooth_expanded":
                     return 410;
                 case "notification":
@@ -2173,6 +2174,7 @@ PanelWindow {
                 case "calendar":
                     return 340;
                 case "expanded":
+                    return 150;
                 case "bluetooth_expanded":
                     return 165;
                 case "notification":
@@ -2680,6 +2682,8 @@ PanelWindow {
 
                 sourceComponent: Component {
                     ExpandedPlayerLayer {
+                        timeText: timeObj.currentTime
+                        dateText: timeObj.currentDateLabel
                         currentArtUrl: islandContainer.currentArtUrl
                         currentTrack: islandContainer.currentTrack
                         currentArtist: islandContainer.currentArtist
