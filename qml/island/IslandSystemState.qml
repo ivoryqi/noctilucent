@@ -410,12 +410,6 @@ Item {
         function onBatteryChanged(capacity, statusString) {
             root.batteryCapacity = capacity;
             root.isCharging = (statusString === "Charging" || statusString === "Full");
-            if (root._lastChargeStatus !== "" && root._lastChargeStatus !== statusString) {
-                if (statusString === "Charging")
-                    root.transientRequested(root.statusIcon("charging"), -1.0, "");
-                else if (statusString === "Discharging")
-                    root.transientRequested(root.statusIcon("discharging"), -1.0, "");
-            }
             root._lastChargeStatus = statusString;
         }
 
