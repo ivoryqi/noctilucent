@@ -50,14 +50,10 @@ ApplicationWindow {
             return lockScreenPage
         case 8:
             return shortcutPage
-        case 9:
-            return mediaPage
         case 10:
-            return recorderPage
-        case 11:
-            return osdPage
-        case 12:
-            return capturePage
+            return toolsPage
+        case 13:
+            return notificationsPage
         default:
             return null
         }
@@ -133,10 +129,8 @@ ApplicationWindow {
         property string navQuery: ""
         readonly property var navItems: [
             { page: 1, label: "Bar & Island", path: "M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" },
-            { page: 9, label: "Media", path: "M9 18V5l12-2v13 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" },
-            { page: 10, label: "Recorder", path: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" },
-            { page: 11, label: "On-screen display", path: "M3 5h18v14H3z M7 12h10 M13 9v6" },
-            { page: 12, label: "Capture", path: "M4 8V5a1 1 0 0 1 1-1h3 M16 4h3a1 1 0 0 1 1 1v3 M20 16v3a1 1 0 0 1-1 1h-3 M8 20H5a1 1 0 0 1-1-1v-3 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" },
+            { page: 10, label: "Tools", path: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" },
+            { page: 13, label: "Notifications", path: "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9 M13.7 21a2 2 0 0 1-3.4 0" },
             { page: 2, label: "Clock & Date", path: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 3" },
             { page: 3, label: "Appearance", path: "M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4a3.6 3.6 0 0 0 3.6-3.6C21 6.6 17 3 12 3z" },
             { page: 4, label: "Motion", path: "M4 4l7 17 2.5-7.5L21 11z" },
@@ -468,29 +462,15 @@ ApplicationWindow {
             opacity: 1
         }
 
-        MediaSettings {
-            id: mediaPage
+        ToolsSettings {
+            id: toolsPage
             anchors.fill: parent
             visible: false
             opacity: 0
         }
 
-        RecorderSettings {
-            id: recorderPage
-            anchors.fill: parent
-            visible: false
-            opacity: 0
-        }
-
-        OsdSettings {
-            id: osdPage
-            anchors.fill: parent
-            visible: false
-            opacity: 0
-        }
-
-        CaptureSettings {
-            id: capturePage
+        NotificationSettings {
+            id: notificationsPage
             anchors.fill: parent
             visible: false
             opacity: 0
