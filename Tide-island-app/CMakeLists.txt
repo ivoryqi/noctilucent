@@ -101,16 +101,15 @@ qt_add_qml_module(tide-island-config-app
         ConfigToggleRow.qml
         ConfigChoiceRow.qml
         ClockSettings.qml
+        MediaSettings.qml
         AppearanceSettings.qml
         ControlCenterSettings.qml
         HiddenPathDialog.qml
         General.qml
         CustomPage.qml
         Wallpaper.qml
-        WallpaperSettings.qml
         TlpSettings.qml
         WeatherSettings.qml
-        FontSettings.qml
         Interaction.qml
         Shortcut.qml
         ApplicationLauncherSettings.qml
