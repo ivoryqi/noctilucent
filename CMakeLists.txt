@@ -327,14 +327,14 @@ set_tests_properties(tlp_password PROPERTIES TIMEOUT 20)
 # Installation Rules
 include(GNUInstallDirs)
 
-# Install Quickshell entry points and QML component folders to /usr/share/tide-island
+# Install Quickshell entry points and QML component folders to /usr/share/noctil
 install(FILES
     shell.qml
     DynamicIslandWindow.qml
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/tide-island
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/noctil
 )
 install(DIRECTORY qml
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/tide-island
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/noctil
     FILES_MATCHING
         PATTERN "*.qml"
         PATTERN "*.js"
@@ -344,7 +344,7 @@ install(DIRECTORY qml
 
 # Bar style preview screenshots (assets/previews/<style id>.png)
 install(DIRECTORY assets
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/tide-island
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/noctil
     FILES_MATCHING PATTERN "*.png"
 )
 
@@ -368,27 +368,27 @@ install(FILES
 
 
 # Install launcher
-configure_file(tide-island-launcher ${CMAKE_CURRENT_BINARY_DIR}/tide-island @ONLY)
-install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/tide-island DESTINATION ${CMAKE_INSTALL_BINDIR})
+configure_file(tide-island-launcher ${CMAKE_CURRENT_BINARY_DIR}/noctil @ONLY)
+install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/noctil DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # Install helper executables and scripts
 install(TARGETS lyricsmpris
-    RUNTIME DESTINATION ${CMAKE_INSTALL_DATADIR}/tide-island/bin
+    RUNTIME DESTINATION ${CMAKE_INSTALL_DATADIR}/noctil/bin
 )
 install(PROGRAMS scripts/cliphist-helper.sh
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/tide-island/scripts
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/noctil/scripts
 )
 install(PROGRAMS scripts/spotify-setup.py
     DESTINATION ${CMAKE_INSTALL_BINDIR}
-    RENAME tide-island-spotify-setup
+    RENAME noctil-spotify-setup
 )
 install(FILES integrations/spicetify/tide-island.js
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/tide-island/spicetify
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/noctil/spicetify
 )
 
 # Install desktop entry
-configure_file(tide-island.desktop ${CMAKE_CURRENT_BINARY_DIR}/tide-island.desktop @ONLY)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tide-island.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+configure_file(tide-island.desktop ${CMAKE_CURRENT_BINARY_DIR}/noctil.desktop @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/noctil.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
 # Install systemd user service
-install(FILES tide-island.service DESTINATION lib/systemd/user)
+install(FILES tide-island.service DESTINATION lib/systemd/user RENAME noctil.service)
