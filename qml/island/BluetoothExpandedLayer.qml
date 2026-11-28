@@ -35,10 +35,10 @@ Item {
         ? Math.max(0, Math.min(100, Math.round(volumeLevel * 100)))
         : -1
     readonly property color batteryColor: {
-        if (!batteryAvailable) return "#5d6068";
-        if (batteryPercent <= 10) return "#ff3b30";
-        if (batteryPercent <= 20) return "#ffcc00";
-        return "#34c759";
+        if (!batteryAvailable) return StyleTokens.textTertiary;
+        if (batteryPercent <= 10) return StyleTokens.danger;
+        if (batteryPercent <= 20) return StyleTokens.warning;
+        return StyleTokens.success;
     }
 
     anchors.fill: parent
@@ -70,7 +70,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: root.iconText
-                    color: "#0a84ff"
+                    color: StyleTokens.accent
                     font.pixelSize: userConfig.iconFontSize + 16
                     font.family: root.iconFontFamily
                 }
@@ -88,7 +88,7 @@ Item {
                     anchors.rightMargin: 2
                     radius: 4
                     color: "transparent"
-                    border.color: "#8e8e93"
+                    border.color: StyleTokens.textMuted
                     border.width: 1
 
                     Rectangle {
@@ -117,7 +117,7 @@ Item {
                     width: 2
                     height: 6
                     radius: 1
-                    color: "#8e8e93"
+                    color: StyleTokens.textMuted
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -144,7 +144,7 @@ Item {
                         width: Math.max(0, parent.width - batteryText.implicitWidth - parent.spacing)
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.deviceName
-                        color: "#ffffff"
+                        color: StyleTokens.textPrimaryBright
                         font.pixelSize: userConfig.bodyFontSize - 1
                         font.family: root.textFontFamily
                         font.weight: Font.DemiBold
@@ -155,7 +155,7 @@ Item {
                         id: batteryText
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.batteryAvailable ? root.batteryPercent + "%" : "--"
-                        color: root.batteryAvailable ? "#cfd2d8" : "#8e8e93"
+                        color: root.batteryAvailable ? StyleTokens.textSecondary : StyleTokens.textMuted
                         font.pixelSize: userConfig.bodyFontSize - 3
                         font.family: root.textFontFamily
                         font.weight: Font.DemiBold
@@ -167,7 +167,7 @@ Item {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     text: "Connected"
-                    color: "#34c759"
+                    color: StyleTokens.success
                     font.pixelSize: userConfig.bodyFontSize - 4
                     font.family: root.textFontFamily
                     font.weight: Font.Medium
@@ -186,7 +186,7 @@ Item {
                 anchors.leftMargin: 12
                 anchors.baseline: volumeValue.baseline
                 text: "vol"
-                color: "#f5f5f7"
+                color: StyleTokens.textPrimary
                 font.pixelSize: 12
                 font.family: root.textFontFamily
                 font.weight: Font.Medium
@@ -198,7 +198,7 @@ Item {
                 anchors.rightMargin: 12
                 anchors.verticalCenter: volumeTrack.verticalCenter
                 text: root.volumeAvailable ? root.volumePercent : "--"
-                color: "#8e8e93"
+                color: StyleTokens.textMuted
                 font.pixelSize: 12
                 font.family: root.textFontFamily
                 font.weight: Font.Medium
@@ -214,13 +214,13 @@ Item {
                 anchors.bottomMargin: 15
                 height: 8
                 radius: 4
-                color: "#2c2c2e"
+                color: StyleTokens.cardFillActive
 
                 Rectangle {
                     width: root.volumeAvailable ? parent.width * (root.volumePercent / 100.0) : 0
                     height: parent.height
                     radius: parent.radius
-                    color: "#ffffff"
+                    color: StyleTokens.textPrimaryBright
 
                     Behavior on width {
                         NumberAnimation {
