@@ -72,10 +72,7 @@ QVariantList defaultShortcutBindings()
 {
     return {
         shortcutMap(QStringLiteral("SUPER"), QStringLiteral("TAB"), QStringLiteral("overview"), QStringLiteral("toggle")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("right"), QStringLiteral("noctil"), QStringLiteral("swipeRight")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("left"), QStringLiteral("noctil"), QStringLiteral("swipeLeft")),
         shortcutMap(QStringLiteral("SUPER"), QStringLiteral("down"), QStringLiteral("noctil"), QStringLiteral("showClock")),
-        shortcutMap(QStringLiteral("SUPER"), QStringLiteral("T"), QStringLiteral("noctil"), QStringLiteral("showTimer")),
         shortcutMap(QStringLiteral("SUPER"), QStringLiteral("M"), QStringLiteral("noctil"), QStringLiteral("togglePlayer")),
         shortcutMap(QStringLiteral("SUPER"), QStringLiteral("C"), QStringLiteral("noctil"), QStringLiteral("toggleControlCenter")),
         shortcutMap(QStringLiteral("SUPER"), QStringLiteral("P"), QStringLiteral("noctil"), QStringLiteral("togglePowerMenu")),
@@ -241,20 +238,6 @@ ShortcutBinding migratedShortcutBinding(ShortcutBinding binding)
         && binding.mods.compare(QStringLiteral("SUPER"), Qt::CaseInsensitive) == 0
         && binding.key.compare(QStringLiteral("I"), Qt::CaseInsensitive) == 0) {
         binding.key = QStringLiteral("F");
-    }
-
-    if (binding.target.compare(QStringLiteral("noctil"), Qt::CaseInsensitive) == 0
-        && binding.method.compare(QStringLiteral("showLyrics"), Qt::CaseInsensitive) == 0
-        && binding.mods.compare(QStringLiteral("SUPER"), Qt::CaseInsensitive) == 0
-        && binding.key.compare(QStringLiteral("right"), Qt::CaseInsensitive) == 0) {
-        binding.method = QStringLiteral("swipeRight");
-    }
-
-    if (binding.target.compare(QStringLiteral("noctil"), Qt::CaseInsensitive) == 0
-        && binding.method.compare(QStringLiteral("showCustom"), Qt::CaseInsensitive) == 0
-        && binding.mods.compare(QStringLiteral("SUPER"), Qt::CaseInsensitive) == 0
-        && binding.key.compare(QStringLiteral("left"), Qt::CaseInsensitive) == 0) {
-        binding.method = QStringLiteral("swipeLeft");
     }
 
     return binding;
