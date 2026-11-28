@@ -64,10 +64,49 @@ Item {
     property int powerSelectedIndex: 2
     readonly property var powerLabels: ["Sleep", "Log out", "Lock", "Restart", "Shut down"]
     property string uptimeText: ""
+    // Restart / Shut down need a press-and-hold (Enter or mouse).
+    readonly property int powerHoldMs: 3000
+    property int powerHoldIndex: -1
+    property real powerHoldProgress: 0
+    function powerIsDanger(i) { return i === 3 || i === 4; }
+    function powerStartHold(i) {
+        if (!powerIsDanger(i)) return;
+        powerHoldIndex = i;
+        powerHoldAnim.stop();
+        powerHoldProgress = 0;
+        powerHoldAnim.start();
+    }
+    function powerCancelHold() {
+        powerHoldAnim.stop();
+        powerHoldIndex = -1;
+        powerHoldProgress = 0;
+    }
+    NumberAnimation {
+        id: powerHoldAnim
+        target: controlCenter
+        property: "powerHoldProgress"
+        from: 0
+        to: 1
+        duration: controlCenter.powerHoldMs
+        onFinished: {
+            const i = controlCenter.powerHoldIndex;
+            controlCenter.powerHoldIndex = -1;
+            controlCenter.powerHoldProgress = 0;
+            if (i === 3) controlCenter.triggerRestart();
+            else if (i === 4) controlCenter.triggerShutdown();
+        }
+    }
+    function powerActivate(i) {
+        if (powerIsDanger(i)) return;
+        if (i === 0) triggerSleep();
+        else if (i === 1) triggerLogout();
+        else if (i === 2) triggerLock();
+    }
 
     onPowerViewActiveChanged: {
         if (powerViewActive) {
             powerSelectedIndex = 2;
+            powerCancelHold();
             if (!uptimeProcess.running)
                 uptimeProcess.running = true;
         }
@@ -1784,8 +1823,37 @@ Item {
         }
     }
     Item {
+        id: powerView
         anchors.fill: parent
         visible: controlCenter.powerViewActive
+        focus: controlCenter.powerViewActive
+        onVisibleChanged: if (visible) forceActiveFocus()
+
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Left) {
+                controlCenter.powerCancelHold();
+                controlCenter.powerSelectedIndex = Math.max(0, controlCenter.powerSelectedIndex - 1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Right) {
+                controlCenter.powerCancelHold();
+                controlCenter.powerSelectedIndex = Math.min(4, controlCenter.powerSelectedIndex + 1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                if (!event.isAutoRepeat) {
+                    if (controlCenter.powerIsDanger(controlCenter.powerSelectedIndex))
+                        controlCenter.powerStartHold(controlCenter.powerSelectedIndex);
+                    else
+                        controlCenter.powerActivate(controlCenter.powerSelectedIndex);
+                }
+                event.accepted = true;
+            }
+        }
+        Keys.onReleased: (event) => {
+            if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !event.isAutoRepeat) {
+                controlCenter.powerCancelHold();
+                event.accepted = true;
+            }
+        }
 
         Behavior on opacity {
             NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
@@ -1826,8 +1894,9 @@ Item {
                     width: 44
                     height: 44
                     radius: 22
+                    readonly property bool danger: controlCenter.powerIsDanger(index)
                     color: picked
-                        ? StyleTokens.accent
+                        ? (danger ? Qt.alpha(StyleTokens.danger, 0.28) : StyleTokens.accent)
                         : Qt.alpha(StyleTokens.textPrimary, buttonArea.containsMouse ? 0.14 : 0.08)
                     scale: buttonArea.pressed ? 0.92 : 1
 
@@ -1840,7 +1909,30 @@ Item {
                         size: 20
                         strokeWidth: 1.8
                         color: powerButton.picked
-                            ? StyleTokens.textPrimaryBright : StyleTokens.textPrimary
+                            ? (powerButton.danger ? StyleTokens.danger : StyleTokens.panel)
+                            : StyleTokens.textPrimary
+                    }
+
+                    Canvas {
+                        id: holdRing
+                        anchors.fill: parent
+                        anchors.margins: -4
+                        visible: controlCenter.powerHoldIndex === powerButton.index
+                        property real progress: controlCenter.powerHoldProgress
+                        onProgressChanged: requestPaint()
+                        onVisibleChanged: requestPaint()
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            ctx.reset();
+                            if (progress <= 0) return;
+                            ctx.lineWidth = 3;
+                            ctx.lineCap = "round";
+                            ctx.strokeStyle = StyleTokens.danger;
+                            ctx.beginPath();
+                            ctx.arc(width / 2, height / 2, width / 2 - 2,
+                                    -Math.PI / 2, -Math.PI / 2 + progress * 2 * Math.PI);
+                            ctx.stroke();
+                        }
                     }
 
                     MouseArea {
@@ -1849,9 +1941,20 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onEntered: controlCenter.powerSelectedIndex = powerButton.index
+                        onPressed: {
+                            controlCenter.powerSelectedIndex = powerButton.index;
+                            if (powerButton.danger)
+                                controlCenter.powerStartHold(powerButton.index);
+                        }
+                        onReleased: {
+                            if (powerButton.danger)
+                                controlCenter.powerCancelHold();
+                        }
+                        onCanceled: controlCenter.powerCancelHold()
+                        onExited: if (powerButton.danger) controlCenter.powerCancelHold()
                         onClicked: {
-                            if (controlCenter[powerButton.modelData.action])
-                                controlCenter[powerButton.modelData.action]();
+                            if (!powerButton.danger)
+                                controlCenter.powerActivate(powerButton.index);
                         }
                     }
                 }
@@ -1862,8 +1965,11 @@ Item {
             anchors.top: powerRow.bottom
             anchors.topMargin: 10
             anchors.horizontalCenter: parent.horizontalCenter
-            text: controlCenter.powerLabels[controlCenter.powerSelectedIndex] || ""
-            color: StyleTokens.textPrimaryBright
+            text: controlCenter.powerHoldIndex === 3 ? "Keep holding to reboot"
+                : controlCenter.powerHoldIndex === 4 ? "Keep holding to shut down"
+                : (controlCenter.powerLabels[controlCenter.powerSelectedIndex] || "")
+            color: controlCenter.powerIsDanger(controlCenter.powerSelectedIndex)
+                ? StyleTokens.danger : StyleTokens.textPrimaryBright
             font.pixelSize: 12
             font.weight: Font.DemiBold
         }
