@@ -62,6 +62,7 @@ class UserConfigBackend final : public QObject {
     Q_PROPERTY(int islandPositionX READ islandPositionX NOTIFY islandPositionXChanged FINAL)
     Q_PROPERTY(int islandBackgroundOpacity READ islandBackgroundOpacity NOTIFY islandBackgroundOpacityChanged FINAL)
     Q_PROPERTY(bool islandBlurEnabled READ islandBlurEnabled NOTIFY islandBlurEnabledChanged FINAL)
+    Q_PROPERTY(bool mediaCavaDotsEnabled READ mediaCavaDotsEnabled NOTIFY mediaCavaDotsEnabledChanged FINAL)
     Q_PROPERTY(int bodyFontSize READ bodyFontSize NOTIFY bodyFontSizeChanged FINAL)
     Q_PROPERTY(int titleFontSize READ titleFontSize NOTIFY titleFontSizeChanged FINAL)
     Q_PROPERTY(int iconFontSize READ iconFontSize NOTIFY iconFontSizeChanged FINAL)
@@ -120,6 +121,7 @@ public:
     int islandPositionX() const;
     int islandBackgroundOpacity() const;
     bool islandBlurEnabled() const;
+    bool mediaCavaDotsEnabled() const;
     int bodyFontSize() const;
     int titleFontSize() const;
     int iconFontSize() const;
@@ -180,6 +182,7 @@ signals:
     void islandPositionXChanged();
     void islandBackgroundOpacityChanged();
     void islandBlurEnabledChanged();
+    void mediaCavaDotsEnabledChanged();
     void bodyFontSizeChanged();
     void titleFontSizeChanged();
     void iconFontSizeChanged();
@@ -236,6 +239,7 @@ private:
     int m_islandWidth = 100;
     int m_islandBackgroundOpacity = 60;
     bool m_islandBlurEnabled = true;
+    bool m_mediaCavaDotsEnabled = true;
     int m_islandHeight = 38;
     int m_islandExclusiveZone = 45;
     int m_islandTopMargin = 4;
