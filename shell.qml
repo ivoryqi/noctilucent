@@ -38,6 +38,11 @@ Scope {
         id: globalRecorderService
     }
 
+    CaptureService {
+        id: globalCaptureService
+        controller: shellRoot
+    }
+
     // Optional volume/brightness slider pill (Settings > On-screen display). Off by default.
     OsdPopup {
         id: globalOsdPopup
@@ -404,6 +409,27 @@ Scope {
         function refresh() {
             if (shellRoot.weatherService)
                 shellRoot.weatherService.refresh();
+        }
+    }
+
+    // Screenshot and color picker. Bind region, screen, window and pick.
+    IpcHandler {
+        target: "capture"
+
+        function region() {
+            globalCaptureService.shot("region");
+        }
+
+        function screen() {
+            globalCaptureService.shot("screen");
+        }
+
+        function window() {
+            globalCaptureService.shot("window");
+        }
+
+        function pick() {
+            globalCaptureService.pick();
         }
     }
 
