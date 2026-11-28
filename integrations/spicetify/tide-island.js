@@ -1,4 +1,4 @@
-// Installed by tide-island-spotify-setup. This token authenticates only the local
+// Installed by noctil-spotify-setup. This token authenticates only the local
 // bridge; no Spotify password, cookie, or access token is exported to Tide Island.
 (() => {
     "use strict";
