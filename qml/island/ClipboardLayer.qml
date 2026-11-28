@@ -447,7 +447,7 @@ FocusScope {
 
                             ShapePath {
                                 fillColor: StyleTokens.transparent
-                                strokeColor: wipeMouse.containsMouse ? "#ff453a" : StyleTokens.textDim
+                                strokeColor: wipeMouse.containsMouse ? StyleTokens.danger : StyleTokens.textDim
                                 strokeWidth: 1.8
                                 capStyle: ShapePath.RoundCap
                                 joinStyle: ShapePath.RoundJoin
@@ -476,7 +476,7 @@ FocusScope {
 
                                 ShapePath {
                                     fillColor: StyleTokens.transparent
-                                    strokeColor: wipeMouse.containsMouse ? "#ff453a" : StyleTokens.textDim
+                                    strokeColor: wipeMouse.containsMouse ? StyleTokens.danger : StyleTokens.textDim
                                     strokeWidth: 1.8
                                     capStyle: ShapePath.RoundCap
                                     joinStyle: ShapePath.RoundJoin
@@ -510,8 +510,8 @@ FocusScope {
             width: parent.width
             height: 34
             radius: 10
-            color: Qt.rgba(1, 1, 1, searchInput.activeFocus ? 0.09 : 0.06)
-            border.color: Qt.rgba(1, 1, 1, 0.16)
+            color: Qt.alpha(StyleTokens.textPrimary, searchInput.activeFocus ? 0.09 : 0.06)
+            border.color: Qt.alpha(StyleTokens.textPrimary, 0.16)
             border.width: searchInput.activeFocus ? 1 : 0
             visible: !root.imgFullPreview
 
@@ -536,7 +536,7 @@ FocusScope {
 
                         ShapePath {
                             fillColor: StyleTokens.transparent
-                            strokeColor: Qt.rgba(1, 1, 1, searchInput.activeFocus ? 0.65 : 0.38)
+                            strokeColor: Qt.alpha(StyleTokens.textPrimary, searchInput.activeFocus ? 0.65 : 0.38)
                             strokeWidth: 1.4
                             capStyle: ShapePath.RoundCap
                             joinStyle: ShapePath.RoundJoin
@@ -553,13 +553,13 @@ FocusScope {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     verticalAlignment: TextInput.AlignVCenter
-                    color: "#ffffff"
+                    color: StyleTokens.textPrimaryBright
                     font.family: root.textFontFamily
                     font.pixelSize: 12
                     clip: true
                     selectByMouse: true
-                    selectedTextColor: "#ffffff"
-                    selectionColor: "#58616f"
+                    selectedTextColor: StyleTokens.textPrimaryBright
+                    selectionColor: StyleTokens.textTertiary
 
                     onTextChanged: {
                         root.searchQuery = text;
@@ -567,7 +567,7 @@ FocusScope {
 
                     Text {
                         text: "Search clipboard history…"
-                        color: Qt.rgba(1, 1, 1, 0.28)
+                        color: Qt.alpha(StyleTokens.textPrimary, 0.28)
                         font: searchInput.font
                         visible: searchInput.text.length === 0
                         anchors.verticalCenter: parent.verticalCenter
@@ -610,7 +610,7 @@ FocusScope {
                     Layout.preferredWidth: 20
                     Layout.preferredHeight: 20
                     radius: 10
-                    color: clearQueryMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                    color: clearQueryMouse.containsMouse ? Qt.alpha(StyleTokens.textPrimary, 0.12) : "transparent"
                     visible: searchInput.text.length > 0
 
                     Shape {
@@ -621,7 +621,7 @@ FocusScope {
 
                         ShapePath {
                             fillColor: StyleTokens.transparent
-                            strokeColor: clearQueryMouse.containsMouse ? "#ffffff" : "#8f929d"
+                            strokeColor: clearQueryMouse.containsMouse ? StyleTokens.textPrimaryBright : StyleTokens.textMuted
                             strokeWidth: 1.3
                             capStyle: ShapePath.RoundCap
                             joinStyle: ShapePath.RoundJoin
@@ -709,7 +709,7 @@ FocusScope {
                         width: parent.width
                         height: parent.height - 34
                         radius: 14
-                        color: Qt.rgba(1, 1, 1, 0.05)
+                        color: Qt.alpha(StyleTokens.textPrimary, 0.05)
                         border.width: 0
                         clip: true
 
@@ -756,7 +756,7 @@ FocusScope {
                                 text: previewArea.currentEntry
                                     ? root.formatImageLabel(previewArea.currentEntry.label)
                                     : "Image"
-                                color: "#ffffff"
+                                color: StyleTokens.textPrimaryBright
                                 font.family: root.textFontFamily
                                 font.pixelSize: 11
                                 font.weight: Font.Medium
@@ -767,7 +767,7 @@ FocusScope {
                         Rectangle {
                             anchors.fill: parent
                             radius: 14
-                            color: "#ff3b30"
+                            color: StyleTokens.danger
                             opacity: (previewArea.currentEntry && String(previewArea.currentEntry.id) === root.deletingId) ? 0.65 : 0
                             Behavior on opacity { NumberAnimation { duration: 120 } }
                         }
@@ -776,7 +776,7 @@ FocusScope {
                         Text {
                             anchors.centerIn: parent
                             text: "Deleted"
-                            color: "#ffffff"
+                            color: StyleTokens.textPrimaryBright
                             font.family: root.textFontFamily
                             font.pixelSize: 14
                             font.weight: Font.Bold
@@ -811,8 +811,8 @@ FocusScope {
                             Layout.preferredHeight: 24
                             radius: 12
                             color: copyBtnMouse.containsMouse
-                                ? Qt.rgba(1, 1, 1, 0.18)
-                                : Qt.rgba(1, 1, 1, 0.10)
+                                ? Qt.alpha(StyleTokens.textPrimary, 0.18)
+                                : Qt.alpha(StyleTokens.textPrimary, 0.10)
                             border.width: 0
 
                             Text {
@@ -858,7 +858,7 @@ FocusScope {
                     contentItem: Rectangle {
                         implicitWidth: 3
                         radius: 1.5
-                        color: "#5b5e68"
+                        color: StyleTokens.textTertiary
                         opacity: 0.6
                     }
                 }
@@ -884,19 +884,19 @@ FocusScope {
 
                     color: {
                         if (isDeleting)
-                            return Qt.rgba(1, 0.25, 0.22, 0.16);
+                            return Qt.alpha(StyleTokens.danger, 0.16);
                         if (isSelected)
-                            return Qt.rgba(1, 1, 1, 0.11);
+                            return Qt.alpha(StyleTokens.textPrimary, 0.11);
                         if (rowMouse.containsMouse)
-                            return Qt.rgba(1, 1, 1, 0.08);
-                        return Qt.rgba(1, 1, 1, 0.05);
+                            return Qt.alpha(StyleTokens.textPrimary, 0.08);
+                        return Qt.alpha(StyleTokens.textPrimary, 0.05);
                     }
 
                     border.color: {
                         if (isDeleting)
-                            return Qt.rgba(1, 0.25, 0.22, 0.45);
+                            return Qt.alpha(StyleTokens.danger, 0.45);
                         if (isSelected)
-                            return Qt.rgba(1, 1, 1, 0.16);
+                            return Qt.alpha(StyleTokens.textPrimary, 0.16);
                         return "transparent";
                     }
                     border.width: isSelected || isDeleting ? 1 : 0
@@ -941,7 +941,7 @@ FocusScope {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.05)
+                                color: Qt.alpha(StyleTokens.textPrimary, 0.05)
                                 border.width: 0
                                 clip: true
                                 visible: rowDelegate.model.imagePath !== ""
@@ -961,7 +961,7 @@ FocusScope {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.05)
+                                color: Qt.alpha(StyleTokens.textPrimary, 0.05)
                                 border.width: 0
                                 visible: rowDelegate.clipType === "color"
 
@@ -972,7 +972,7 @@ FocusScope {
                                     radius: 8
                                     color: rowDelegate.clipType === "color" ? String(rowDelegate.model.label).trim() : "transparent"
                                     border.width: 1
-                                    border.color: Qt.rgba(1, 1, 1, 0.25)
+                                    border.color: Qt.alpha(StyleTokens.textPrimary, 0.25)
                                 }
                             }
 
@@ -980,7 +980,7 @@ FocusScope {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.05)
+                                color: Qt.alpha(StyleTokens.textPrimary, 0.05)
                                 border.width: 0
                                 visible: rowDelegate.clipType === "link"
 
@@ -1008,7 +1008,7 @@ FocusScope {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.05)
+                                color: Qt.alpha(StyleTokens.textPrimary, 0.05)
                                 border.width: 0
                                 visible: rowDelegate.clipType === "code"
 
@@ -1036,7 +1036,7 @@ FocusScope {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.05)
+                                color: Qt.alpha(StyleTokens.textPrimary, 0.05)
                                 border.width: 0
                                 visible: rowDelegate.clipType === "text"
 
@@ -1072,7 +1072,7 @@ FocusScope {
                                 text: rowDelegate.model.imagePath !== ""
                                     ? root.formatImageLabel(rowDelegate.model.label)
                                     : rowDelegate.model.label
-                                color: rowDelegate.isSelected ? "#ffffff" : "#eaecf2"
+                                color: rowDelegate.isSelected ? StyleTokens.textPrimaryBright : StyleTokens.textPrimary
                                 font.family: root.textFontFamily
                                 font.pixelSize: 12
                                 font.weight: rowDelegate.isSelected ? Font.Medium : Font.Normal
@@ -1158,7 +1158,7 @@ FocusScope {
 
                                     ShapePath {
                                         fillColor: StyleTokens.transparent
-                                        strokeColor: deleteActionMouse.containsMouse ? "#ff453a" : StyleTokens.textDim
+                                        strokeColor: deleteActionMouse.containsMouse ? StyleTokens.danger : StyleTokens.textDim
                                         strokeWidth: 1.4
                                         capStyle: ShapePath.RoundCap
                                         joinStyle: ShapePath.RoundJoin
@@ -1196,7 +1196,7 @@ FocusScope {
 
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: StyleTokens.transparent }
-                    GradientStop { position: 1.0; color: "#0b0c0f" }
+                    GradientStop { position: 1.0; color: StyleTokens.panel }
                 }
                 opacity: 0.8
             }
@@ -1244,7 +1244,7 @@ FocusScope {
                         text: !root.cliphistAvailable
                             ? "cliphist or wl-clipboard not found"
                             : (root.searchQuery !== "" ? "No matching clips" : "Clipboard is empty")
-                        color: "#e2e4ea"
+                        color: StyleTokens.textPrimary
                         font.family: root.textFontFamily
                         font.pixelSize: 13
                         font.weight: Font.DemiBold
@@ -1255,7 +1255,7 @@ FocusScope {
                         text: !root.cliphistAvailable
                             ? "Install cliphist and wl-clipboard to enable clipboard history"
                             : (root.searchQuery !== "" ? "Try a different search keyword" : "Items you copy will automatically appear here")
-                        color: "#6b6e7a"
+                        color: StyleTokens.textTertiary
                         font.family: root.textFontFamily
                         font.pixelSize: 11
                     }
