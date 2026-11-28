@@ -13,11 +13,19 @@
 
 STATE="${XDG_RUNTIME_DIR:-/tmp}/noctil-recorder.state"
 
+# True if the PID is running. A zombie (exited, not yet reaped) counts as gone.
+alive() {
+    kill -0 "$1" 2>/dev/null || return 1
+    local st
+    st="$(awk '{print $3}' "/proc/$1/stat" 2>/dev/null)"
+    [ "$st" != "Z" ]
+}
+
 read_state() {
     PID=""; STARTED=""; OUT=""
     [ -f "$STATE" ] || return 1
     { read -r PID; read -r STARTED; read -r OUT; } < "$STATE"
-    [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null
+    [ -n "$PID" ] && alive "$PID"
 }
 
 case "${1:-status}" in
@@ -38,13 +46,22 @@ case "${1:-status}" in
         esac
         launch() {
             # Job control gives the recorder its own process group and default signal
-            # handling; a plain background job in a script ignores SIGINT.
+            # handling; a plain background job in a script ignores SIGINT. setsid may
+            # fork, so $! can be a launcher that is already gone. The child writes its
+            # own PID and then execs the recorder, so the PID file holds the real one.
+            rm -f "${STATE}.pid"
             set -m
-            setsid nohup gpu-screen-recorder "$@" -o "$out" >/dev/null 2>"${STATE}.log" &
-            pid=$!
+            setsid nohup bash -c 'echo $$ > "$1"; shift; exec "$@"' _ "${STATE}.pid" \
+                gpu-screen-recorder "$@" -o "$out" >/dev/null 2>"${STATE}.log" &
             set +m
+            pid=""
+            for _ in $(seq 1 20); do
+                [ -s "${STATE}.pid" ] && { pid="$(cat "${STATE}.pid")"; break; }
+                sleep 0.05
+            done
+            [ -n "$pid" ] || return 1
             sleep 0.6
-            kill -0 "$pid" 2>/dev/null
+            alive "$pid"
         }
         if ! launch "$@"; then
             # Older versions do not accept "-w screen": retry with the first monitor name.
@@ -71,11 +88,20 @@ case "${1:-status}" in
     stop)
         if ! read_state; then rm -f "$STATE"; echo "idle"; exit 0; fi
         kill -INT "$PID"
-        for _ in $(seq 1 50); do
-            kill -0 "$PID" 2>/dev/null || break
+        for _ in $(seq 1 100); do
+            alive "$PID" || break
             sleep 0.1
         done
+        if alive "$PID"; then
+            echo "recorder did not finish saving (pid $PID still running)" >&2
+            exit 1
+        fi
         rm -f "$STATE"
+        if [ ! -s "$OUT" ]; then
+            echo "recorder exited but no file was written: $OUT" >&2
+            tail -n 3 "${STATE}.log" >&2 2>/dev/null
+            exit 1
+        fi
         echo "saved $OUT"
         ;;
     pause)
