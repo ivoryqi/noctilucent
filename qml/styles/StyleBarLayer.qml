@@ -3,9 +3,9 @@ import IslandBackend
 import "../island"
 
 // Extra bar elements for the alternative bar styles. It fills the island
-// window and draws up to four capsules (leftCap, centerCap, rightCap,
-// mediaCap). Which ones show, and where, depends on barStyle:
-//   split    workspaces left, clock centre, status right (island hidden)
+// window and draws up to three capsules (leftCap, rightCap, mediaCap). Which ones show, and where, depends on barStyle:
+//   split    workspaces | the island's own clock pill | battery, one
+//            centred group (the pill is the real island capsule)
 //   music    media capsule with cava dots beside the clock pill
 //   minimal  workspaces / battery / media appear beside the pill on hover
 // The island window adds the caps to its input mask.
@@ -27,6 +27,8 @@ Item {
     property int currentWs: 1
     property int batteryCapacity: 0
     property bool isCharging: false
+    // General > Background Transparency (0-100), same as the island capsule.
+    property int bgOpacity: 100
     property real currentVolume: -1
     property bool isMuted: false
     property bool wifiConnected: false
@@ -40,12 +42,14 @@ Item {
     readonly property bool cavaWanted: (musicOn || minimalOn) && musicPlaying && restingState
     readonly property bool hovered: hoverArea.containsMouse
         || leftCap.hovered || rightCap.hovered
-    readonly property real gap: 8
+    readonly property real gap: 6
+    readonly property color capColor: Qt.rgba(StyleTokens.panel.r, StyleTokens.panel.g,
+        StyleTokens.panel.b, bgOpacity / 100.0)
+    readonly property bool groupShown: restingState && islandShown > 0.5
     readonly property real hoverReveal: minimalOn && restingState && islandShown > 0.5 && hovered ? 1 : 0
 
     // Exposed for the input mask.
     readonly property alias leftCapItem: leftCap
-    readonly property alias centerCapItem: centerCap
     readonly property alias rightCapItem: rightCap
     readonly property alias mediaCapItem: mediaCap
     readonly property alias hoverZoneItem: hoverArea
@@ -65,10 +69,6 @@ Item {
     }
     onCavaWantedChanged: if (!cavaWanted) shownLevels = []
 
-    function volumeKind() {
-        return root.isMuted || root.currentVolume === 0 ? "muted" : "volume";
-    }
-
     // ── Hover zone (minimal style): the strip around the pill. ──────────
     MouseArea {
         id: hoverArea
@@ -86,7 +86,7 @@ Item {
         id: leftCap
 
         readonly property bool wanted: root.splitOn
-            ? root.islandShown < 0.5
+            ? root.groupShown
             : root.hoverReveal > 0.5
         readonly property bool hovered: capArea.containsMouse
 
@@ -94,8 +94,8 @@ Item {
         width: leftRow.implicitWidth + 28
         radius: height / 2
         y: root.topMargin
-        x: root.splitOn ? 16 : root.mainX - root.gap - width
-        color: StyleTokens.panel
+        x: root.mainX - root.gap - width
+        color: root.capColor
         border.width: 1
         border.color: Qt.alpha(StyleTokens.textPrimary, 0.08)
         opacity: wanted ? 1 : 0
@@ -119,62 +119,12 @@ Item {
         }
     }
 
-    // ── Centre capsule (split): clock ───────────────────────────────────
-    Rectangle {
-        id: centerCap
-
-        height: root.barHeight
-        width: clockRow.implicitWidth + 32
-        radius: height / 2
-        y: root.topMargin
-        x: Math.round((root.width - width) / 2)
-        color: StyleTokens.panel
-        border.width: 1
-        border.color: Qt.alpha(StyleTokens.textPrimary, 0.08)
-        opacity: root.splitOn && root.islandShown < 0.5 ? 1 : 0
-        visible: opacity > 0.01
-        scale: (0.94 + 0.06 * opacity) * (clockArea.pressed ? 0.97 : 1)
-
-        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        Behavior on scale { NumberAnimation { duration: 100 } }
-
-        Row {
-            id: clockRow
-            anchors.centerIn: parent
-            spacing: 8
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.timeText
-                color: StyleTokens.textPrimaryBright
-                font.pixelSize: 15
-                font.weight: Font.Bold
-                font.family: root.textFontFamily
-            }
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.dateText
-                color: StyleTokens.textMuted
-                font.pixelSize: 11
-                font.family: root.textFontFamily
-            }
-        }
-
-        MouseArea {
-            id: clockArea
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.clockClicked()
-        }
-    }
-
     // ── Right capsule: status (split) / media and battery (minimal) ─────
     Rectangle {
         id: rightCap
 
         readonly property bool wanted: root.splitOn
-            ? root.islandShown < 0.5
+            ? root.groupShown
             : root.hoverReveal > 0.5
         readonly property bool hovered: rightArea.containsMouse
 
@@ -182,8 +132,8 @@ Item {
         width: rightRow.implicitWidth + 28
         radius: height / 2
         y: root.topMargin
-        x: root.splitOn ? root.width - 16 - width : root.mainX + root.mainWidth + root.gap
-        color: StyleTokens.panel
+        x: root.mainX + root.mainWidth + root.gap
+        color: root.capColor
         border.width: 1
         border.color: Qt.alpha(StyleTokens.textPrimary, 0.08)
         opacity: wanted ? 1 : 0
@@ -211,20 +161,6 @@ Item {
                 barColor: StyleTokens.accent
             }
 
-            BarGlyph {
-                visible: root.splitOn
-                anchors.verticalCenter: parent.verticalCenter
-                kind: "wifi"
-                color: root.wifiConnected ? StyleTokens.textPrimaryBright : Qt.alpha(StyleTokens.textPrimary, 0.35)
-            }
-
-            BarGlyph {
-                visible: root.splitOn
-                anchors.verticalCenter: parent.verticalCenter
-                kind: root.volumeKind()
-                color: root.isMuted ? Qt.alpha(StyleTokens.textPrimary, 0.35) : StyleTokens.textPrimaryBright
-            }
-
             Row {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6
@@ -235,13 +171,6 @@ Item {
                     level: root.batteryCapacity / 100
                     color: root.batteryCapacity <= 15 && !root.isCharging
                         ? StyleTokens.danger : StyleTokens.textPrimaryBright
-                }
-
-                BarGlyph {
-                    visible: root.isCharging
-                    anchors.verticalCenter: parent.verticalCenter
-                    kind: "bolt"
-                    color: StyleTokens.accent
                 }
 
                 Text {
@@ -277,7 +206,7 @@ Item {
         radius: height / 2
         y: root.topMargin
         x: root.mainX + root.mainWidth + root.gap
-        color: StyleTokens.panel
+        color: root.capColor
         border.width: 1
         border.color: Qt.alpha(StyleTokens.textPrimary, 0.08)
         opacity: wanted ? 1 : 0
