@@ -7,7 +7,7 @@ ApplicationWindow {
     id: window
     visible: true
     width: 1000
-    height: 600
+    height: 680
     minimumWidth: 860
     minimumHeight: 600
     title: "Noctilucent Settings"
@@ -231,13 +231,24 @@ ApplicationWindow {
             }
         }
 
-        Column {
+        Flickable {
+            id: navScroll
             anchors.top: parent.top
             anchors.topMargin: outline.compact ? 90 : 124
             anchors.left: parent.left
             anchors.right: parent.right
+            anchors.bottom: appearanceButton.top
+            anchors.bottomMargin: 8
             anchors.leftMargin: 10
             anchors.rightMargin: 10
+            clip: true
+            contentWidth: width
+            contentHeight: navColumn.height
+            boundsBehavior: Flickable.StopAtBounds
+
+        Column {
+            id: navColumn
+            width: navScroll.width
             spacing: 4
 
             Repeater {
@@ -321,6 +332,7 @@ ApplicationWindow {
                     }
                 }
             }
+        }
         }
 
         Rectangle {
