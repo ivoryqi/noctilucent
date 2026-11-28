@@ -14,7 +14,7 @@ Item {
     property int minimumValue: 1
     property int maximumValue: 1000
 
-    height: 52
+    height: Math.max(52, 6 + rowTitle.implicitHeight + 3 + rowDesc.implicitHeight + 10)
 
     Text {
         id: rowTitle
@@ -28,13 +28,14 @@ Item {
     }
 
     Text {
+        id: rowDesc
         anchors.left: parent.left
         anchors.top: rowTitle.bottom
         anchors.topMargin: 3
         anchors.right: field.left
         anchors.rightMargin: 16
         text: row.description
-        elide: Text.ElideRight
+        wrapMode: Text.WordWrap
         font.family: Theme.textFontFamily
         font.pixelSize: 12
         color: Theme.subtleTextColor
