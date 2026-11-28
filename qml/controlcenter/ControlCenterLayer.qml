@@ -61,6 +61,17 @@ Item {
     property bool bluetoothPanelOpen: false
     property bool powerPanelOpen: false
     property bool powerViewActive: false
+    property int powerSelectedIndex: 2
+    readonly property var powerLabels: ["Sleep", "Log out", "Lock", "Restart", "Shut down"]
+    property string uptimeText: ""
+
+    onPowerViewActiveChanged: {
+        if (powerViewActive) {
+            powerSelectedIndex = 2;
+            if (!uptimeProcess.running)
+                uptimeProcess.running = true;
+        }
+    }
     property bool batteryDrawerOpen: false
     property bool batteryDrawerDragging: false
     property real batteryDrawerProgress: 0
@@ -553,6 +564,10 @@ Item {
     function triggerSleep() {
         if (!sleepProcess.running)
             sleepProcess.running = true;
+    }
+    function triggerLogout() {
+        if (!logoutProcess.running)
+            logoutProcess.running = true;
     }
     function triggerLock() {
         controlCenter.lockRequested();
@@ -1207,6 +1222,39 @@ Item {
         }
     }
     Process {
+        id: logoutProcess
+        command: ["hyprctl", "dispatch", "exit"]
+        running: false
+        onExited: function(exitCode) {
+            if (exitCode !== 0)
+                controlCenter.requestNotification("Power", "Log out failed",
+                    "Could not end the Hyprland session.");
+        }
+    }
+    Process {
+        id: uptimeProcess
+        command: ["cat", "/proc/uptime"]
+        running: false
+
+        stdout: SplitParser {
+            onRead: function(line) {
+                const seconds = Math.floor(parseFloat(line.split(" ")[0]));
+                if (isNaN(seconds))
+                    return;
+                const days = Math.floor(seconds / 86400);
+                const hours = Math.floor((seconds % 86400) / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                let text = "Up ";
+                if (days > 0)
+                    text += days + " d ";
+                if (days > 0 || hours > 0)
+                    text += hours + " h ";
+                text += minutes + " min";
+                controlCenter.uptimeText = text;
+            }
+        }
+    }
+    Process {
         id: sleepProcess
         command: ["systemctl", "suspend"]
         running: false
@@ -1743,39 +1791,81 @@ Item {
             NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
         }
 
+        Text {
+            anchors.top: parent.top
+            anchors.topMargin: 20
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: controlCenter.uptimeText
+            color: StyleTokens.textMuted
+            font.pixelSize: 12
+            font.weight: Font.Medium
+        }
+
         Row {
-            anchors.centerIn: parent
-            spacing: 26
+            id: powerRow
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: -2
+            spacing: 14
 
             Repeater {
                 model: [
-                    { icon: "lock", action: "triggerLock" },
-                    { icon: "moon", action: "triggerSleep" },
-                    { icon: "restart", action: "triggerRestart" },
-                    { icon: "power", action: "triggerShutdown" }
+                    { icon: "moon", action: "triggerSleep", label: "Sleep" },
+                    { icon: "logout", action: "triggerLogout", label: "Log out" },
+                    { icon: "lock", action: "triggerLock", label: "Lock" },
+                    { icon: "restart", action: "triggerRestart", label: "Restart" },
+                    { icon: "power", action: "triggerShutdown", label: "Shut down" }
                 ]
 
-                delegate: Item {
-                    width: 56
-                    height: 56
+                delegate: Rectangle {
+                    id: powerButton
+                    required property var modelData
+                    required property int index
+                    readonly property bool picked: controlCenter.powerSelectedIndex === index
+
+                    width: 44
+                    height: 44
+                    radius: 22
+                    color: picked
+                        ? StyleTokens.accent
+                        : Qt.alpha(StyleTokens.textPrimary, buttonArea.containsMouse ? 0.14 : 0.08)
+                    scale: buttonArea.pressed ? 0.92 : 1
+
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on scale { NumberAnimation { duration: 100 } }
 
                     ControlIcon {
                         anchors.centerIn: parent
-                        kind: modelData.icon
-                        size: 36
+                        kind: powerButton.modelData.icon
+                        size: 20
                         strokeWidth: 1.8
-                        color: StyleTokens.textPrimary
+                        color: powerButton.picked
+                            ? StyleTokens.textPrimaryBright : StyleTokens.textPrimary
                     }
 
                     MouseArea {
+                        id: buttonArea
                         anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onEntered: controlCenter.powerSelectedIndex = powerButton.index
                         onClicked: {
-                            if (controlCenter[modelData.action])
-                                controlCenter[modelData.action]();
+                            if (controlCenter[powerButton.modelData.action])
+                                controlCenter[powerButton.modelData.action]();
                         }
                     }
                 }
             }
+        }
+
+        Text {
+            anchors.top: powerRow.bottom
+            anchors.topMargin: 10
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: controlCenter.powerLabels[controlCenter.powerSelectedIndex] || ""
+            color: StyleTokens.textPrimaryBright
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
         }
     }
 }
