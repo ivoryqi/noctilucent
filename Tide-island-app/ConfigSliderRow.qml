@@ -13,31 +13,22 @@ Item {
     property string unit: ""
     property int steps: 0
 
-    height: description.length > 0 ? 70 : 52
+    // The slider lays out title, description and track itself, so the row is
+    // exactly as tall as its content.
+    height: sliderItem.height
 
     property real current: {
         const v = Number(ConfigStore.value(keyName, fallbackValue))
         return isNaN(v) ? fallbackValue : v
     }
 
-    Text {
-        visible: row.description.length > 0
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.topMargin: 20
-        text: row.description
-        color: Theme.subtleTextColor
-        font.family: Theme.textFontFamily
-        font.pixelSize: 12
-    }
-
     SettingsSlider {
+        id: sliderItem
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: 52
-        anchors.topMargin: row.description.length > 0 ? 18 : 0
         label: row.title
+        description: row.description
         unit: row.unit
         from: row.from
         to: row.to
