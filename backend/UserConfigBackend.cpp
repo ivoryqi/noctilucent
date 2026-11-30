@@ -542,6 +542,15 @@ void UserConfigBackend::loadConfig()
             if (popups.isBool())
                 sizes.insert(QStringLiteral("notify_popups"), popups.toBool());
         }
+        // Per-event icons and accent colours on popups (Settings > Notifications).
+        {
+            const QJsonValue icons = configObject.value(QStringLiteral("notificationIcons"));
+            if (icons.isBool())
+                sizes.insert(QStringLiteral("notify_icons"), icons.toBool());
+            const QJsonValue accents = configObject.value(QStringLiteral("notificationAccents"));
+            if (accents.isBool())
+                sizes.insert(QStringLiteral("notify_accents"), accents.toBool());
+        }
         // Hover-expand delay (ms) and list row gaps (px) for the launcher and clipboard.
         readSize(QStringLiteral("hoverExpandDelay"), QStringLiteral("hover"), 0, 2000);
         readSize(QStringLiteral("launcherRowSpacing"), QStringLiteral("launcher_gap"), 0, 24);
