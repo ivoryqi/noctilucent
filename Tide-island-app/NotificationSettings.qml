@@ -31,6 +31,22 @@ SettingsPage {
             unit: " ms"
         }
         SettingsDivider { width: parent.width }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Per-event icons"
+            description: "A fitting glyph per kind of popup instead of the same bell"
+            keyName: "notificationIcons"
+            fallbackValue: true
+        }
+        SettingsDivider { width: parent.width }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Accent colours"
+            description: "Tint the icon to match the event, red while recording for example"
+            keyName: "notificationAccents"
+            fallbackValue: true
+        }
+        SettingsDivider { width: parent.width }
         Text {
             width: parent.width
             text: "Popups appear in the island, so their position follows the island position (Bar & Island > Position). Do not disturb is the Focus toggle in the Control Center. Size, corners, opacity and border of the notification panel are under Appearance."
