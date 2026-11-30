@@ -29,6 +29,10 @@ FocusScope {
             + String(recorder.opt("recorderContainer", "mp4")).toUpperCase() + "  \u00b7  " + (audioNames[audio] || audio);
     }
 
+    // Height the content actually needs (margins included), so the panel does not
+    // carry a fixed 420 px of empty space. Read by DynamicIslandWindow.
+    readonly property real preferredHeight: Math.round(contentColumn.implicitHeight + 44)
+
     focus: showCondition
     activeFocusOnTab: true
     anchors.fill: parent
@@ -68,6 +72,7 @@ FocusScope {
     }
 
     ColumnLayout {
+        id: contentColumn
         anchors.fill: parent
         anchors.margins: 22
         spacing: 12
