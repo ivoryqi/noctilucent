@@ -2220,7 +2220,10 @@ PanelWindow {
                 case "weather":
                     return sizeOr("weather", "h", 340);
                 case "recorder":
-                    return sizeOr("recorder", "h", 420);
+                    // Fit the content; the settings override still wins.
+                    return sizeOr("recorder", "h", recorderLoader.item && recorderLoader.item.preferredHeight > 0
+                        ? Math.round(recorderLoader.item.preferredHeight)
+                        : 154);
                 case "calendar":
                     return sizeOr("calendar", "h", 310);
                 case "expanded":
