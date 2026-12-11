@@ -17,6 +17,10 @@ FocusScope {
     readonly property var userConfig: UserConfig
 
     property bool pywalEnabled: userConfig.wallpaperPywalEnabled
+    // Optional colour pipeline, run after awww accepts the new image.
+    property bool matugenEnabled: userConfig.wallpaperMatugenEnabled === true
+    property bool hellwalEnabled: userConfig.wallpaperHellwalEnabled === true
+    property string colorMode: String(userConfig.wallpaperMatugenMode || "dark") === "light" ? "light" : "dark"
     property bool customCommandEnabled: userConfig.wallpaperCustomCommandEnabled === true
     property string customCommand: userConfig.wallpaperCustomCommand === undefined || userConfig.wallpaperCustomCommand === null ? "" : String(userConfig.wallpaperCustomCommand)
     property int transitionFps: boundedInt(userConfig.wallpaperTransitionFps, 60, 1, 240)
@@ -149,8 +153,16 @@ FocusScope {
         + "    os.replace(tmp,index_path)\n"
         + "except Exception:\n"
         + "    pass\n"
+    // Colour helper; see scripts/wallpaper-colors.py.
+    readonly property string colorsScript: {
+        const candidate = Qt.resolvedUrl("../../scripts/wallpaper-colors.py").toString();
+        return candidate.startsWith("file://")
+            ? decodeURIComponent(candidate.substring(7))
+            : "/usr/share/noctil/scripts/wallpaper-colors.py";
+    }
+
     readonly property string applyScript: "import os,shutil,subprocess,sys\n"
-        + "source,target,transition,step,duration,fps,angle,pos,bezier,wave,invert_y,pywal_enabled=sys.argv[1:13]\n"
+        + "source,target,transition,step,duration,fps,angle,pos,bezier,wave,invert_y,pywal_enabled,colors_script,matugen_enabled,hellwal_enabled,color_mode=sys.argv[1:17]\n"
         + "if not source:\n"
         + "    sys.exit(2)\n"
         + "applied=source\n"
@@ -164,6 +176,17 @@ FocusScope {
         + "if invert_y == 'true':\n"
         + "    cmd.append('--invert-y')\n"
         + "result=subprocess.run(cmd,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)\n"
+        + "if result.returncode == 0 and colors_script and (matugen_enabled == 'true' or hellwal_enabled == 'true'):\n"
+        + "    color_cmd=[sys.executable or 'python3',colors_script,source]\n"
+        + "    if matugen_enabled != 'true':\n"
+        + "        color_cmd.append('--no-matugen')\n"
+        + "    if hellwal_enabled != 'true':\n"
+        + "        color_cmd.append('--no-hellwal')\n"
+        + "    if color_mode == 'light':\n"
+        + "        color_cmd.extend(['--mode','light'])\n"
+        + "    colors=subprocess.run(color_cmd)\n"
+        + "    if colors.returncode != 0:\n"
+        + "        print('colours: the wallpaper colour step exited %d' % colors.returncode,file=sys.stderr)\n"
         + "if result.returncode == 0 and pywal_enabled == 'true':\n"
         + "    if not shutil.which('wal'):\n"
         + "        print(\"Pywal is enabled, but the 'wal' command was not found in PATH.\",file=sys.stderr)\n"
@@ -519,7 +542,11 @@ FocusScope {
             root.transitionBezier,
             root.transitionWave,
             root.transitionInvertY ? "true" : "false",
-            root.pywalEnabled ? "true" : "false"
+            root.pywalEnabled ? "true" : "false",
+            root.colorsScript,
+            root.matugenEnabled ? "true" : "false",
+            root.hellwalEnabled ? "true" : "false",
+            root.colorMode
         ]
         onExited: function(exitCode) {
             running = false;
