@@ -90,6 +90,28 @@ Rectangle {
 
         SplitLine { width: parent.width }
 
+        ToggleRow {
+            title: "Matugen"
+            description: "Run matugen on the new wallpaper, and colour the island from the palette it generates"
+            keyName: "wallpaperMatugenEnabled"
+            fallbackValue: false
+            blocked: root.customCommandActive
+            width: parent.width
+        }
+
+        SplitLine { width: parent.width }
+
+        ToggleRow {
+            title: "Hellwal"
+            description: "Run hellwal -i on the new wallpaper, for the rest of the desktop's templates"
+            keyName: "wallpaperHellwalEnabled"
+            fallbackValue: false
+            blocked: root.customCommandActive
+            width: parent.width
+        }
+
+        SplitLine { width: parent.width }
+
         Item {
             width: parent.width
             height: transitionColumn.implicitHeight
