@@ -156,6 +156,21 @@ bool UserConfigBackend::wallpaperPywalEnabled() const
     return m_wallpaperPywalEnabled;
 }
 
+bool UserConfigBackend::wallpaperMatugenEnabled() const
+{
+    return m_wallpaperMatugenEnabled;
+}
+
+bool UserConfigBackend::wallpaperHellwalEnabled() const
+{
+    return m_wallpaperHellwalEnabled;
+}
+
+QString UserConfigBackend::wallpaperMatugenMode() const
+{
+    return m_wallpaperMatugenMode;
+}
+
 bool UserConfigBackend::wallpaperCustomCommandEnabled() const
 {
     return m_wallpaperCustomCommandEnabled;
@@ -564,6 +579,9 @@ void UserConfigBackend::loadConfig()
     updateField(this, m_wallpaperPath, jsonString(configObject, QLatin1String("wallpaperPath"), m_defaultWallpaperPath), &UserConfigBackend::wallpaperPathChanged);
     updateField(this, m_wallpaperLibraryPath, jsonString(configObject, QLatin1String("wallpaperLibraryPath"), QString()), &UserConfigBackend::wallpaperLibraryPathChanged);
     updateField(this, m_wallpaperPywalEnabled, jsonBool(configObject, QLatin1String("wallpaperPywalEnabled"), false), &UserConfigBackend::wallpaperPywalEnabledChanged);
+    updateField(this, m_wallpaperMatugenEnabled, jsonBool(configObject, QLatin1String("wallpaperMatugenEnabled"), false), &UserConfigBackend::wallpaperMatugenEnabledChanged);
+    updateField(this, m_wallpaperHellwalEnabled, jsonBool(configObject, QLatin1String("wallpaperHellwalEnabled"), false), &UserConfigBackend::wallpaperHellwalEnabledChanged);
+    updateField(this, m_wallpaperMatugenMode, jsonString(configObject, QLatin1String("wallpaperMatugenMode"), QStringLiteral("dark")), &UserConfigBackend::wallpaperMatugenModeChanged);
     updateField(this, m_wallpaperCustomCommandEnabled, jsonBool(configObject, QLatin1String("wallpaperCustomCommandEnabled"), false), &UserConfigBackend::wallpaperCustomCommandEnabledChanged);
     updateField(this, m_wallpaperCustomCommand, jsonString(configObject, QLatin1String("wallpaperCustomCommand"), QString()), &UserConfigBackend::wallpaperCustomCommandChanged);
     updateField(this, m_wallpaperTransitionType, jsonString(configObject, QLatin1String("wallpaperTransitionType"), QStringLiteral("center")), &UserConfigBackend::wallpaperTransitionTypeChanged);
