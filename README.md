@@ -92,6 +92,19 @@ Optional additions, all off or inert until you use them, with defaults unchanged
 - **Volume and brightness pill.** A slider pill, off by default (`osdEnabled`, `osdPosition`,
   `osdTimeout`). The island's own indicator stays as it was unless you turn this on.
 - **Notification options.** `notificationPopups` and `notificationTimeout`.
+- **Minimal bar modules.** The Minimal bar style (Bar switcher) puts capsules either side of the
+  clock pill. Besides the workspace dots and the cava bars, the right capsule holds:
+
+  | Module | Setting | Default |
+  | --- | --- | --- |
+  | Battery | always on | level as a segmented bar, icon from the icon theme, charging in the accent colour |
+  | System tray | `barTrayEnabled` | on; hidden while the tray is empty, `+N` opens the rest |
+  | Now playing | `barNowPlayingEnabled` | off; artist and title, scrolling only when it does not fit |
+  | Network speed | `barNetworkEnabled` | off; down and up rates, hidden again a few seconds after traffic stops |
+  | Recording dot | `barRecordingEnabled` | on; only visible while a recording runs |
+
+  The four switches are in Settings > Appearance > Minimal bar. Tray icons come from Quickshell's
+  own tray service, so no extra daemon is involved.
 
 No keybinds are added or changed. The bind form is the one shown above, for example
 `... call capture region` or `... call recorder toggle`.
