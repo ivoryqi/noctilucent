@@ -94,7 +94,7 @@ Rectangle {
             title: "Matugen"
             description: "Run matugen on the new wallpaper, and colour the island from the palette it generates"
             keyName: "wallpaperMatugenEnabled"
-            fallbackValue: false
+            fallbackValue: true
             blocked: root.customCommandActive
             width: parent.width
         }
@@ -105,7 +105,7 @@ Rectangle {
             title: "Hellwal"
             description: "Run hellwal -i on the new wallpaper, for the rest of the desktop's templates"
             keyName: "wallpaperHellwalEnabled"
-            fallbackValue: false
+            fallbackValue: true
             blocked: root.customCommandActive
             width: parent.width
         }
