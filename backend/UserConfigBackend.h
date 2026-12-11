@@ -26,6 +26,7 @@ class UserConfigBackend final : public QObject {
     Q_PROPERTY(bool wallpaperMatugenEnabled READ wallpaperMatugenEnabled NOTIFY wallpaperMatugenEnabledChanged FINAL)
     Q_PROPERTY(bool wallpaperHellwalEnabled READ wallpaperHellwalEnabled NOTIFY wallpaperHellwalEnabledChanged FINAL)
     Q_PROPERTY(QString wallpaperMatugenMode READ wallpaperMatugenMode NOTIFY wallpaperMatugenModeChanged FINAL)
+    Q_PROPERTY(int wallpaperMatugenSourceColorIndex READ wallpaperMatugenSourceColorIndex NOTIFY wallpaperMatugenSourceColorIndexChanged FINAL)
     Q_PROPERTY(bool wallpaperCustomCommandEnabled READ wallpaperCustomCommandEnabled NOTIFY wallpaperCustomCommandEnabledChanged FINAL)
     Q_PROPERTY(QString wallpaperCustomCommand READ wallpaperCustomCommand NOTIFY wallpaperCustomCommandChanged FINAL)
     Q_PROPERTY(QString wallpaperTransitionType READ wallpaperTransitionType NOTIFY wallpaperTransitionTypeChanged FINAL)
@@ -93,6 +94,7 @@ public:
     bool wallpaperMatugenEnabled() const;
     bool wallpaperHellwalEnabled() const;
     QString wallpaperMatugenMode() const;
+    int wallpaperMatugenSourceColorIndex() const;
     bool wallpaperCustomCommandEnabled() const;
     QString wallpaperCustomCommand() const;
     QString wallpaperTransitionType() const;
@@ -159,6 +161,7 @@ signals:
     void wallpaperMatugenEnabledChanged();
     void wallpaperHellwalEnabledChanged();
     void wallpaperMatugenModeChanged();
+    void wallpaperMatugenSourceColorIndexChanged();
     void wallpaperCustomCommandEnabledChanged();
     void wallpaperCustomCommandChanged();
     void wallpaperTransitionTypeChanged();
@@ -225,6 +228,7 @@ private:
     bool m_wallpaperMatugenEnabled = true;
     bool m_wallpaperHellwalEnabled = true;
     QString m_wallpaperMatugenMode = QStringLiteral("dark");
+    int m_wallpaperMatugenSourceColorIndex = 1;
     bool m_wallpaperCustomCommandEnabled = false;
     QString m_wallpaperCustomCommand;
     QString m_wallpaperTransitionType = QStringLiteral("center");
