@@ -27,6 +27,11 @@ class UserConfigBackend final : public QObject {
     Q_PROPERTY(bool wallpaperHellwalEnabled READ wallpaperHellwalEnabled NOTIFY wallpaperHellwalEnabledChanged FINAL)
     Q_PROPERTY(QString wallpaperMatugenMode READ wallpaperMatugenMode NOTIFY wallpaperMatugenModeChanged FINAL)
     Q_PROPERTY(int wallpaperMatugenSourceColorIndex READ wallpaperMatugenSourceColorIndex NOTIFY wallpaperMatugenSourceColorIndexChanged FINAL)
+    Q_PROPERTY(bool barTrayEnabled READ barTrayEnabled NOTIFY barTrayEnabledChanged FINAL)
+    Q_PROPERTY(int barTrayMaxVisible READ barTrayMaxVisible NOTIFY barTrayMaxVisibleChanged FINAL)
+    Q_PROPERTY(bool barNowPlayingEnabled READ barNowPlayingEnabled NOTIFY barNowPlayingEnabledChanged FINAL)
+    Q_PROPERTY(bool barNetworkEnabled READ barNetworkEnabled NOTIFY barNetworkEnabledChanged FINAL)
+    Q_PROPERTY(bool barRecordingEnabled READ barRecordingEnabled NOTIFY barRecordingEnabledChanged FINAL)
     Q_PROPERTY(bool wallpaperCustomCommandEnabled READ wallpaperCustomCommandEnabled NOTIFY wallpaperCustomCommandEnabledChanged FINAL)
     Q_PROPERTY(QString wallpaperCustomCommand READ wallpaperCustomCommand NOTIFY wallpaperCustomCommandChanged FINAL)
     Q_PROPERTY(QString wallpaperTransitionType READ wallpaperTransitionType NOTIFY wallpaperTransitionTypeChanged FINAL)
@@ -95,6 +100,11 @@ public:
     bool wallpaperHellwalEnabled() const;
     QString wallpaperMatugenMode() const;
     int wallpaperMatugenSourceColorIndex() const;
+    bool barTrayEnabled() const;
+    int barTrayMaxVisible() const;
+    bool barNowPlayingEnabled() const;
+    bool barNetworkEnabled() const;
+    bool barRecordingEnabled() const;
     bool wallpaperCustomCommandEnabled() const;
     QString wallpaperCustomCommand() const;
     QString wallpaperTransitionType() const;
@@ -162,6 +172,11 @@ signals:
     void wallpaperHellwalEnabledChanged();
     void wallpaperMatugenModeChanged();
     void wallpaperMatugenSourceColorIndexChanged();
+    void barTrayEnabledChanged();
+    void barTrayMaxVisibleChanged();
+    void barNowPlayingEnabledChanged();
+    void barNetworkEnabledChanged();
+    void barRecordingEnabledChanged();
     void wallpaperCustomCommandEnabledChanged();
     void wallpaperCustomCommandChanged();
     void wallpaperTransitionTypeChanged();
@@ -229,6 +244,11 @@ private:
     bool m_wallpaperHellwalEnabled = true;
     QString m_wallpaperMatugenMode = QStringLiteral("dark");
     int m_wallpaperMatugenSourceColorIndex = 1;
+    bool m_barTrayEnabled = true;
+    int m_barTrayMaxVisible = 5;
+    bool m_barNowPlayingEnabled = false;
+    bool m_barNetworkEnabled = false;
+    bool m_barRecordingEnabled = true;
     bool m_wallpaperCustomCommandEnabled = false;
     QString m_wallpaperCustomCommand;
     QString m_wallpaperTransitionType = QStringLiteral("center");
