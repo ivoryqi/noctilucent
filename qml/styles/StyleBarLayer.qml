@@ -36,6 +36,18 @@ Item {
     // User option (Media settings): hide the audio-reactive dots capsule entirely.
     property bool cavaDotsEnabled: true
     property var cavaLevels: []
+    // Minimal bar modules. The tray and the recording dot are on, the two
+    // optional readouts are off, so the bar looks the way it did until they
+    // are switched on in Settings > Appearance > Minimal bar.
+    property bool trayEnabled: true
+    property bool nowPlayingEnabled: false
+    property bool networkEnabled: false
+    property bool recordingEnabled: true
+    property int trayMaxVisible: 5
+    // Now playing text, from the island's media controller.
+    property string mediaTitle: ""
+    property string mediaArtist: ""
+    property bool recordingActive: false
 
     readonly property bool musicOn: barStyle === "music"
     readonly property bool minimalOn: barStyle === "minimal"
@@ -124,10 +136,23 @@ Item {
         Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: 100 } }
 
+        // The capsule's own click area sits under the modules, so a tray icon
+        // or the now-playing text gets the click first and everything else
+        // still opens the control center.
+        MouseArea {
+            id: rightArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.statusClicked()
+        }
+
         Row {
             id: rightRow
             anchors.centerIn: parent
-            spacing: 12
+            // Modules carry their own padding, so 8 here reads as a consistent
+            // gap between them and keeps the capsule from looking cramped.
+            spacing: 8
 
             // Cava dots, minimal style only, while music plays.
             SwipeCavaBars {
@@ -142,36 +167,48 @@ Item {
                 barColor: StyleTokens.accent
             }
 
-            Row {
+            BarRecording {
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 6
+                active: root.recordingEnabled && root.recordingActive
+            }
 
-                BarGlyph {
-                    anchors.verticalCenter: parent.verticalCenter
-                    kind: "battery"
-                    level: root.batteryCapacity / 100
-                    color: root.batteryCapacity <= 15 && !root.isCharging
-                        ? StyleTokens.danger : StyleTokens.textPrimaryBright
+            Loader {
+                anchors.verticalCenter: parent.verticalCenter
+                active: root.trayEnabled
+                sourceComponent: BarTray {
+                    textFontFamily: root.textFontFamily
+                    maxVisible: root.trayMaxVisible
                 }
+            }
 
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.batteryCapacity + "%"
-                    color: StyleTokens.textPrimaryBright
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
-                    font.family: root.textFontFamily
+            Loader {
+                anchors.verticalCenter: parent.verticalCenter
+                active: root.nowPlayingEnabled
+                sourceComponent: BarMedia {
+                    textFontFamily: root.textFontFamily
+                    title: root.mediaTitle
+                    artist: root.mediaArtist
+                    playing: root.musicPlaying
+                    onClicked: root.mediaClicked()
                 }
+            }
+
+            Loader {
+                anchors.verticalCenter: parent.verticalCenter
+                active: root.networkEnabled
+                sourceComponent: BarNetwork {
+                    textFontFamily: root.textFontFamily
+                }
+            }
+
+            BarBattery {
+                anchors.verticalCenter: parent.verticalCenter
+                textFontFamily: root.textFontFamily
+                level: root.batteryCapacity
+                charging: root.isCharging
             }
         }
 
-        MouseArea {
-            id: rightArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.statusClicked()
-        }
     }
 
     // ── Media capsule (music style): cava dots beside the clock pill ────
