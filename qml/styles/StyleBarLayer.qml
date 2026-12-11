@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Services.Mpris
 import IslandBackend
 import "../island"
 
@@ -39,15 +40,27 @@ Item {
     // Minimal bar modules. The tray and the recording dot are on, the two
     // optional readouts are off, so the bar looks the way it did until they
     // are switched on in Settings > Appearance > Minimal bar.
-    property bool trayEnabled: true
-    property bool nowPlayingEnabled: false
-    property bool networkEnabled: false
-    property bool recordingEnabled: true
-    property int trayMaxVisible: 5
-    // Now playing text, from the island's media controller.
-    property string mediaTitle: ""
-    property string mediaArtist: ""
-    property bool recordingActive: false
+    property bool trayEnabled: UserConfig.barTrayEnabled !== false
+    property int trayMaxVisible: Number(UserConfig.barTrayMaxVisible) > 0
+        ? Number(UserConfig.barTrayMaxVisible) : 5
+    property bool nowPlayingEnabled: UserConfig.barNowPlayingEnabled === true
+    property bool networkEnabled: UserConfig.barNetworkEnabled === true
+    property bool recordingEnabled: UserConfig.barRecordingEnabled !== false
+    property bool recordingActive: SystemServices.screenRecordingActive === true
+    readonly property var playingPlayer: {
+        const players = Mpris.players && Mpris.players.values !== undefined
+            ? Mpris.players.values : Mpris.players;
+        if (!players)
+            return null;
+        for (let i = 0; i < players.length; ++i) {
+            const player = players[i];
+            if (player && player.playbackState === MprisPlaybackState.Playing && player.trackTitle)
+                return player;
+        }
+        return null;
+    }
+    property string mediaTitle: playingPlayer ? String(playingPlayer.trackTitle || "") : ""
+    property string mediaArtist: playingPlayer ? String(playingPlayer.trackArtist || "") : ""
 
     readonly property bool musicOn: barStyle === "music"
     readonly property bool minimalOn: barStyle === "minimal"
