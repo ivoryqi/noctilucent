@@ -384,6 +384,9 @@ install(PROGRAMS scripts/capture.sh
 install(PROGRAMS scripts/recorder.sh
     DESTINATION ${CMAKE_INSTALL_DATADIR}/noctil/scripts
 )
+install(PROGRAMS scripts/wallpaper-colors.py
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/noctil/scripts
+)
 install(PROGRAMS scripts/spotify-setup.py
     DESTINATION ${CMAKE_INSTALL_BINDIR}
     RENAME noctil-spotify-setup
