@@ -21,6 +21,12 @@ FocusScope {
     property bool matugenEnabled: userConfig.wallpaperMatugenEnabled !== false
     property bool hellwalEnabled: userConfig.wallpaperHellwalEnabled !== false
     property string colorMode: String(userConfig.wallpaperMatugenMode || "dark") === "light" ? "light" : "dark"
+    // Which colour matugen takes from the image (0 most dominant, 1 second).
+    // Passing it at all is what keeps matugen from asking on a terminal.
+    property int matugenSourceColorIndex: {
+        const index = Number(userConfig.wallpaperMatugenSourceColorIndex);
+        return isFinite(index) ? Math.max(0, Math.min(3, Math.round(index))) : 1;
+    }
     property bool customCommandEnabled: userConfig.wallpaperCustomCommandEnabled === true
     property string customCommand: userConfig.wallpaperCustomCommand === undefined || userConfig.wallpaperCustomCommand === null ? "" : String(userConfig.wallpaperCustomCommand)
     property int transitionFps: boundedInt(userConfig.wallpaperTransitionFps, 60, 1, 240)
@@ -162,7 +168,7 @@ FocusScope {
     }
 
     readonly property string applyScript: "import os,shutil,subprocess,sys\n"
-        + "source,target,transition,step,duration,fps,angle,pos,bezier,wave,invert_y,pywal_enabled,colors_script,matugen_enabled,hellwal_enabled,color_mode=sys.argv[1:17]\n"
+        + "source,target,transition,step,duration,fps,angle,pos,bezier,wave,invert_y,pywal_enabled,colors_script,matugen_enabled,hellwal_enabled,color_mode,matugen_index=sys.argv[1:18]\n"
         + "if not source:\n"
         + "    sys.exit(2)\n"
         + "applied=source\n"
@@ -184,6 +190,8 @@ FocusScope {
         + "        color_cmd.append('--no-hellwal')\n"
         + "    if color_mode == 'light':\n"
         + "        color_cmd.extend(['--mode','light'])\n"
+        + "    if matugen_enabled == 'true':\n"
+        + "        color_cmd.extend(['--source-color-index',matugen_index])\n"
         + "    colors=subprocess.run(color_cmd)\n"
         + "    if colors.returncode != 0:\n"
         + "        print('colours: the wallpaper colour step exited %d' % colors.returncode,file=sys.stderr)\n"
@@ -546,7 +554,8 @@ FocusScope {
             root.colorsScript,
             root.matugenEnabled ? "true" : "false",
             root.hellwalEnabled ? "true" : "false",
-            root.colorMode
+            root.colorMode,
+            String(root.matugenSourceColorIndex)
         ]
         onExited: function(exitCode) {
             running = false;
