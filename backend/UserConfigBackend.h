@@ -222,8 +222,8 @@ private:
     QString m_wallpaperPath;
     QString m_wallpaperLibraryPath;
     bool m_wallpaperPywalEnabled = false;
-    bool m_wallpaperMatugenEnabled = false;
-    bool m_wallpaperHellwalEnabled = false;
+    bool m_wallpaperMatugenEnabled = true;
+    bool m_wallpaperHellwalEnabled = true;
     QString m_wallpaperMatugenMode = QStringLiteral("dark");
     bool m_wallpaperCustomCommandEnabled = false;
     QString m_wallpaperCustomCommand;
