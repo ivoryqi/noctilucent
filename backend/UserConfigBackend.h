@@ -23,6 +23,9 @@ class UserConfigBackend final : public QObject {
     Q_PROPERTY(QString wallpaperPath READ wallpaperPath NOTIFY wallpaperPathChanged FINAL)
     Q_PROPERTY(QString wallpaperLibraryPath READ wallpaperLibraryPath NOTIFY wallpaperLibraryPathChanged FINAL)
     Q_PROPERTY(bool wallpaperPywalEnabled READ wallpaperPywalEnabled NOTIFY wallpaperPywalEnabledChanged FINAL)
+    Q_PROPERTY(bool wallpaperMatugenEnabled READ wallpaperMatugenEnabled NOTIFY wallpaperMatugenEnabledChanged FINAL)
+    Q_PROPERTY(bool wallpaperHellwalEnabled READ wallpaperHellwalEnabled NOTIFY wallpaperHellwalEnabledChanged FINAL)
+    Q_PROPERTY(QString wallpaperMatugenMode READ wallpaperMatugenMode NOTIFY wallpaperMatugenModeChanged FINAL)
     Q_PROPERTY(bool wallpaperCustomCommandEnabled READ wallpaperCustomCommandEnabled NOTIFY wallpaperCustomCommandEnabledChanged FINAL)
     Q_PROPERTY(QString wallpaperCustomCommand READ wallpaperCustomCommand NOTIFY wallpaperCustomCommandChanged FINAL)
     Q_PROPERTY(QString wallpaperTransitionType READ wallpaperTransitionType NOTIFY wallpaperTransitionTypeChanged FINAL)
@@ -87,6 +90,9 @@ public:
     QString wallpaperPath() const;
     QString wallpaperLibraryPath() const;
     bool wallpaperPywalEnabled() const;
+    bool wallpaperMatugenEnabled() const;
+    bool wallpaperHellwalEnabled() const;
+    QString wallpaperMatugenMode() const;
     bool wallpaperCustomCommandEnabled() const;
     QString wallpaperCustomCommand() const;
     QString wallpaperTransitionType() const;
@@ -150,6 +156,9 @@ signals:
     void wallpaperPathChanged();
     void wallpaperLibraryPathChanged();
     void wallpaperPywalEnabledChanged();
+    void wallpaperMatugenEnabledChanged();
+    void wallpaperHellwalEnabledChanged();
+    void wallpaperMatugenModeChanged();
     void wallpaperCustomCommandEnabledChanged();
     void wallpaperCustomCommandChanged();
     void wallpaperTransitionTypeChanged();
@@ -213,6 +222,9 @@ private:
     QString m_wallpaperPath;
     QString m_wallpaperLibraryPath;
     bool m_wallpaperPywalEnabled = false;
+    bool m_wallpaperMatugenEnabled = false;
+    bool m_wallpaperHellwalEnabled = false;
+    QString m_wallpaperMatugenMode = QStringLiteral("dark");
     bool m_wallpaperCustomCommandEnabled = false;
     QString m_wallpaperCustomCommand;
     QString m_wallpaperTransitionType = QStringLiteral("center");
