@@ -244,15 +244,22 @@ text, `outline` and `outline_variant` to borders and disabled controls, `primary
 The picker runs the colour tools itself, so changing the wallpaper from the island also repaints
 the island. Both run by default and can be switched off in Settings > Appearance > Wallpaper:
 
-- **Matugen** runs `matugen image <wallpaper> -m dark --json hex`, maps the scheme it prints onto
-  the island tokens, and writes `~/.config/noctil/palette.json`. Your own templates in
+- **Hellwal** runs `hellwal -i <wallpaper>` first, for anything built from hellwal templates.
+- **Matugen** runs `matugen image <wallpaper> -m dark --source-color-index 1 --json hex` after it,
+  maps the scheme it prints onto the island tokens, and writes `~/.config/noctil/palette.json` last,
+  so the island ends up on matugen's colours. Your own templates in
   `~/.config/matugen/config.toml` render in that same run, so the terminal side updates too, and the
   `[templates.noctil]` block above becomes optional.
-- **Hellwal** runs `hellwal -i <wallpaper>`, for anything built from hellwal templates.
 
-Both run only after `awww` accepted the new image. A tool that is missing is reported on stderr and
-skipped, and the wallpaper change itself still succeeds. `wallpaperMatugenMode` in
-`userconfig.json` takes `light` for the light scheme; the default is `dark`.
+`--source-color-index` is not optional in practice: without it matugen asks on the terminal which
+colour to use as the source, and a run started from the island has no terminal to answer, so it
+fails silently. `0` is the most dominant colour in the image, `1` the second most dominant, up to
+`3`. Set it with `wallpaperMatugenSourceColorIndex` in `userconfig.json`; the default is `1`.
+
+Both run only after `awww` accepted the new image. Each step stands alone: a missing or failing
+hellwal is reported on stderr and matugen still runs, a missing matugen is reported and the
+wallpaper change itself still succeeds. `wallpaperMatugenMode` in `userconfig.json` takes `light`
+for the light scheme; the default is `dark`.
 
 To do the same by hand, without changing the wallpaper:
 
@@ -263,10 +270,15 @@ python3 /usr/share/noctil/scripts/wallpaper-colors.py "$(awww query | sed -n 's/
 # or name the file yourself, then look at what it wrote
 python3 /usr/share/noctil/scripts/wallpaper-colors.py ~/wallpapers/forest.png
 jq . ~/.config/noctil/palette.json
+
+# a different colour out of the image, and the raw matugen call it runs
+python3 /usr/share/noctil/scripts/wallpaper-colors.py ~/wallpapers/forest.png --source-color-index 0
+matugen image ~/wallpapers/forest.png -m dark --source-color-index 1 --json hex
 ```
 
 It is also in the checkout as `scripts/wallpaper-colors.py`, so it runs from there without being
-installed. `--no-matugen`, `--no-hellwal`, `--mode light` and `--palette <path>` are optional.
+installed. `--no-matugen`, `--no-hellwal`, `--mode light`, `--source-color-index <0-3>` and
+`--palette <path>` are optional.
 
 ## Palette
 
