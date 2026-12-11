@@ -457,6 +457,44 @@ SettingsPage {
         }
     }
 
+    SettingsSectionLabel { text: "Minimal bar" }
+
+    SettingsCard {
+        width: parent.width
+
+        ConfigToggleRow {
+            width: parent.width
+            title: "System tray"
+            description: "Tray icons from Quickshell's tray service; hidden while the tray is empty"
+            keyName: "barTrayEnabled"
+            fallbackValue: true
+        }
+        SettingsDivider { width: parent.width }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Now playing"
+            description: "Artist and title beside a play icon; the text only scrolls when it does not fit"
+            keyName: "barNowPlayingEnabled"
+            fallbackValue: false
+        }
+        SettingsDivider { width: parent.width }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Network speed"
+            description: "Down and up rates, hidden again a few seconds after traffic stops"
+            keyName: "barNetworkEnabled"
+            fallbackValue: false
+        }
+        SettingsDivider { width: parent.width }
+        ConfigToggleRow {
+            width: parent.width
+            title: "Recording dot"
+            description: "Red dot in the bar while a recording is running"
+            keyName: "barRecordingEnabled"
+            fallbackValue: true
+        }
+    }
+
     SettingsSectionLabel { text: "Accent" }
 
     SettingsCard {
