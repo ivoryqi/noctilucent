@@ -241,8 +241,8 @@ text, `outline` and `outline_variant` to borders and disabled controls, `primary
 
 ### From the wallpaper picker
 
-The picker can run the colour tools itself, so changing the wallpaper from the island also repaints
-the island. Both steps are off until you turn them on in Settings > Wallpaper:
+The picker runs the colour tools itself, so changing the wallpaper from the island also repaints
+the island. Both run by default and can be switched off in Settings > Appearance > Wallpaper:
 
 - **Matugen** runs `matugen image <wallpaper> -m dark --json hex`, maps the scheme it prints onto
   the island tokens, and writes `~/.config/noctil/palette.json`. Your own templates in
