@@ -171,6 +171,11 @@ QString UserConfigBackend::wallpaperMatugenMode() const
     return m_wallpaperMatugenMode;
 }
 
+int UserConfigBackend::wallpaperMatugenSourceColorIndex() const
+{
+    return m_wallpaperMatugenSourceColorIndex;
+}
+
 bool UserConfigBackend::wallpaperCustomCommandEnabled() const
 {
     return m_wallpaperCustomCommandEnabled;
@@ -582,6 +587,7 @@ void UserConfigBackend::loadConfig()
     updateField(this, m_wallpaperMatugenEnabled, jsonBool(configObject, QLatin1String("wallpaperMatugenEnabled"), true), &UserConfigBackend::wallpaperMatugenEnabledChanged);
     updateField(this, m_wallpaperHellwalEnabled, jsonBool(configObject, QLatin1String("wallpaperHellwalEnabled"), true), &UserConfigBackend::wallpaperHellwalEnabledChanged);
     updateField(this, m_wallpaperMatugenMode, jsonString(configObject, QLatin1String("wallpaperMatugenMode"), QStringLiteral("dark")), &UserConfigBackend::wallpaperMatugenModeChanged);
+    updateField(this, m_wallpaperMatugenSourceColorIndex, jsonInt(configObject, QLatin1String("wallpaperMatugenSourceColorIndex"), 1), &UserConfigBackend::wallpaperMatugenSourceColorIndexChanged);
     updateField(this, m_wallpaperCustomCommandEnabled, jsonBool(configObject, QLatin1String("wallpaperCustomCommandEnabled"), false), &UserConfigBackend::wallpaperCustomCommandEnabledChanged);
     updateField(this, m_wallpaperCustomCommand, jsonString(configObject, QLatin1String("wallpaperCustomCommand"), QString()), &UserConfigBackend::wallpaperCustomCommandChanged);
     updateField(this, m_wallpaperTransitionType, jsonString(configObject, QLatin1String("wallpaperTransitionType"), QStringLiteral("center")), &UserConfigBackend::wallpaperTransitionTypeChanged);
