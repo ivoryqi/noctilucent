@@ -7,16 +7,22 @@ to run by hand:
     wallpaper-colors.py ~/wallpapers/forest.png
     wallpaper-colors.py ~/wallpapers/forest.png --no-hellwal
     wallpaper-colors.py ~/wallpapers/forest.png --mode light --palette /tmp/p.json
+    wallpaper-colors.py ~/wallpapers/forest.png --source-color-index 0
 
 Steps, in order:
 
-1. ``matugen image <image> -m <mode> --json hex``. matugen also renders the
-   templates configured in ~/.config/matugen/config.toml, so the terminal side
-   updates in the same run.
-2. The scheme matugen prints is mapped onto the island tokens in TOKENS below
-   and written to ~/.config/noctil/palette.json (or --palette). A running shell
-   watches that file and reloads itself.
-3. ``hellwal -i <image>``, for anything that reads hellwal templates.
+1. ``hellwal -i <image>``, for anything that reads hellwal templates. It runs
+   first so nothing it writes can land after the island palette.
+2. ``matugen image <image> -m <mode> --source-color-index <n> --json hex``.
+   matugen also renders the templates configured in ~/.config/matugen/config.toml,
+   so the terminal side updates in the same run. ``--source-color-index`` is what
+   keeps the run non-interactive: without it matugen asks on the terminal which
+   source colour to use, and a run started from the island has no terminal to
+   answer, so it would fail silently.
+3. The scheme matugen prints is mapped onto the island tokens in TOKENS below
+   and written to ~/.config/noctil/palette.json (or --palette). This is the last
+   thing written, so the island always ends up on matugen's colours. A running
+   shell watches that file and reloads itself.
 
 TOKENS mirrors matugen/tide-island.json, which does the same mapping inside
 matugen for anyone who wires that template into their matugen config instead.
@@ -152,13 +158,21 @@ def role_value(roles, name):
     return parse_color(value)
 
 
-def run_matugen(image, mode, quiet):
+def run_matugen(image, mode, source_color_index, quiet):
     executable = shutil.which("matugen")
     if not executable:
         print("matugen: not found in PATH, skipping the matugen step", file=sys.stderr)
         return None
 
-    command = [executable, "image", image, "-m", mode, "--json", "hex"]
+    # matugen takes 0 to 3 here (0 is the most dominant colour in the image, 1
+    # the second). Passing it at all is what skips the interactive source-colour
+    # prompt; a value outside the range makes matugen exit instead.
+    index = max(0, min(3, int(source_color_index)))
+    if index != int(source_color_index):
+        print("matugen: source colour index %s is outside 0-3, using %d" % (source_color_index, index), file=sys.stderr)
+
+    command = [executable, "image", image, "-m", mode,
+               "--source-color-index", str(index), "--json", "hex"]
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "").strip().splitlines()
@@ -238,6 +252,8 @@ def main():
     parser.add_argument("--hellwal", action="store_true", default=True, help="run hellwal (default)")
     parser.add_argument("--no-hellwal", dest="hellwal", action="store_false", help="skip hellwal")
     parser.add_argument("--mode", choices=["dark", "light"], default="dark", help="colour mode (default dark)")
+    parser.add_argument("--source-color-index", type=int, default=1,
+                        help="colour matugen takes from the image: 0 most dominant, 1 second, up to 3 (default 1); passing it also skips matugen's interactive prompt")
     parser.add_argument("--palette", default=default_palette_path(), help="palette file to write")
     parser.add_argument("--quiet", action="store_true", help="print nothing on success")
     arguments = parser.parse_args()
@@ -248,8 +264,15 @@ def main():
         return 2
 
     status = 0
+
+    # hellwal first, matugen last: the palette matugen produces is what the
+    # island reads, so it is the last thing written. Each step stands alone,
+    # so a missing or failing hellwal never stops matugen from running.
+    if arguments.hellwal:
+        run_hellwal(image, arguments.mode)
+
     if arguments.matugen:
-        roles = run_matugen(image, arguments.mode, arguments.quiet)
+        roles = run_matugen(image, arguments.mode, arguments.source_color_index, arguments.quiet)
         if roles is None:
             status = 1
         else:
@@ -264,9 +287,6 @@ def main():
                     status = 1
                 elif not arguments.quiet:
                     print("palette: %d tokens written to %s" % (written, arguments.palette))
-
-    if arguments.hellwal:
-        run_hellwal(image, arguments.mode)
 
     return status
 
