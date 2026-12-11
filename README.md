@@ -107,7 +107,7 @@ saved value wins; change it to `100` (or delete the key) to pick up the new defa
 - Quickshell 0.3.0 or newer
 - Qt 6.6 or newer, plus a C++ toolchain (CMake, Ninja, a compiler)
 - Optional, for the extras: `grim`, `slurp`, `hyprpicker`, `jq` (capture), `gpu-screen-recorder`
-  (recorder), `matugen` (palette from wallpaper)
+  (recorder), `matugen` and `hellwal` (palette from wallpaper)
 - Optional: SF Pro, see [Fonts](#fonts)
 
 On Arch the dependencies are:
@@ -239,6 +239,35 @@ text, `outline` and `outline_variant` to borders and disabled controls, `primary
 `primary_container` to the pressed accent, `error` to destructive controls, `tertiary` to success and
 `secondary` to warning.
 
+### From the wallpaper picker
+
+The picker can run the colour tools itself, so changing the wallpaper from the island also repaints
+the island. Both steps are off until you turn them on in Settings > Wallpaper:
+
+- **Matugen** runs `matugen image <wallpaper> -m dark --json hex`, maps the scheme it prints onto
+  the island tokens, and writes `~/.config/noctil/palette.json`. Your own templates in
+  `~/.config/matugen/config.toml` render in that same run, so the terminal side updates too, and the
+  `[templates.noctil]` block above becomes optional.
+- **Hellwal** runs `hellwal -i <wallpaper>`, for anything built from hellwal templates.
+
+Both run only after `awww` accepted the new image. A tool that is missing is reported on stderr and
+skipped, and the wallpaper change itself still succeeds. `wallpaperMatugenMode` in
+`userconfig.json` takes `light` for the light scheme; the default is `dark`.
+
+To do the same by hand, without changing the wallpaper:
+
+```bash
+# palette for the wallpaper that is showing now
+python3 /usr/share/noctil/scripts/wallpaper-colors.py "$(awww query | sed -n 's/.*image: //p')"
+
+# or name the file yourself, then look at what it wrote
+python3 /usr/share/noctil/scripts/wallpaper-colors.py ~/wallpapers/forest.png
+jq . ~/.config/noctil/palette.json
+```
+
+It is also in the checkout as `scripts/wallpaper-colors.py`, so it runs from there without being
+installed. `--no-matugen`, `--no-hellwal`, `--mode light` and `--palette <path>` are optional.
+
 ## Palette
 
 Path: `~/.config/noctil/palette.json`. Set `TIDE_ISLAND_PALETTE` to use a different file.
@@ -326,6 +355,14 @@ bash install-tide-island-black.sh
 ```
 
 The build step is the one that matters; answer no to the steps you already set up.
+
+If you run the shell as a service, restart it so the new build is the one running:
+
+```bash
+systemctl --user restart noctil.service
+```
+
+Without the service, stop the running shell and start it again (`pkill noctil && noctil`).
 
 ## Uninstall
 
