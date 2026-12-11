@@ -18,8 +18,8 @@ FocusScope {
 
     property bool pywalEnabled: userConfig.wallpaperPywalEnabled
     // Optional colour pipeline, run after awww accepts the new image.
-    property bool matugenEnabled: userConfig.wallpaperMatugenEnabled === true
-    property bool hellwalEnabled: userConfig.wallpaperHellwalEnabled === true
+    property bool matugenEnabled: userConfig.wallpaperMatugenEnabled !== false
+    property bool hellwalEnabled: userConfig.wallpaperHellwalEnabled !== false
     property string colorMode: String(userConfig.wallpaperMatugenMode || "dark") === "light" ? "light" : "dark"
     property bool customCommandEnabled: userConfig.wallpaperCustomCommandEnabled === true
     property string customCommand: userConfig.wallpaperCustomCommand === undefined || userConfig.wallpaperCustomCommand === null ? "" : String(userConfig.wallpaperCustomCommand)
