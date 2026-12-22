@@ -7,6 +7,10 @@ Item {
     readonly property var userConfig: UserConfig
 
     property string iconText: ""
+    // Which OSD this is ("volume", "muted", "brightness", ...). When set, the
+    // drawn OsdGlyph is used instead of the icon-font glyph, so the island's
+    // OSD and the stand-alone pill look the same.
+    property string kind: ""
     property real progress: -1
     property string customText: ""
     property var configSource: null
@@ -59,11 +63,20 @@ Item {
             spacing: 12
 
             Text {
+                visible: root.kind === ""
                 text: iconText
                 color: StyleTokens.textPrimaryBright
                 font.pixelSize: userConfig.iconFontSize
                 font.family: iconFontFamily
                 anchors.verticalCenter: parent.verticalCenter
+            }
+
+            OsdGlyph {
+                visible: root.kind !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                kind: root.kind
+                level: root.progress
+                size: Math.max(18, Math.round(userConfig.iconFontSize * 1.3))
             }
 
             Text {
@@ -141,11 +154,20 @@ Item {
             spacing: 14
 
             Text {
+                visible: root.kind === ""
                 text: iconText
                 color: StyleTokens.textPrimaryBright
                 font.pixelSize: userConfig.iconFontSize
                 font.family: iconFontFamily
                 anchors.verticalCenter: parent.verticalCenter
+            }
+
+            OsdGlyph {
+                visible: root.kind !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                kind: root.kind
+                level: 1
+                size: Math.max(18, Math.round(userConfig.iconFontSize * 1.3))
             }
 
             Text {
