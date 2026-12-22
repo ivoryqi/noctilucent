@@ -38,17 +38,22 @@ Scope {
 
     property string kind: "volume"
     property real level: 0
+    // Animated copy of level, so the bar and the number glide between presses.
+    property real displayedLevel: 0
+    property string customText: ""
+    readonly property string glyphKind: kind === "volume" ? (muted ? "muted" : "volume") : kind
     property bool muted: false
     property bool shown: false
     property bool ready: false
     property real lastVolume: -1
     property real lastBrightness: -1
 
-    function display(nextKind, nextLevel, nextMuted) {
+    function display(nextKind, nextLevel, nextMuted, nextText) {
         if (!root.active || !root.ready)
             return;
         root.kind = nextKind;
         root.level = Math.max(0, Math.min(1, nextLevel));
+        root.customText = nextText === undefined ? "" : String(nextText);
         root.muted = nextMuted;
         if (!root.shown && root.controller && root.controller.focusedScreen) {
             const target = root.controller.focusedScreen();
@@ -58,6 +63,11 @@ Scope {
         root.shown = true;
         hideTimer.restart();
     }
+
+    Behavior on displayedLevel {
+        NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
+    }
+    onLevelChanged: displayedLevel = level
 
     Timer {
         id: hideTimer
@@ -77,16 +87,27 @@ Scope {
 
         function onVolumeChanged(volPercentage, isMuted) {
             const value = volPercentage / 100.0;
-            if (Math.abs(value - root.lastVolume) < 0.001 && isMuted === root.muted && root.kind === "volume")
-                return;
+            const same = Math.abs(value - root.lastVolume) < 0.001
+                && isMuted === root.muted && root.kind === "volume";
             root.lastVolume = value;
+            // Holding volume up at 100% sends no new value: keep the pill up
+            // instead of ignoring the press.
+            if (same) {
+                if (root.shown)
+                    hideTimer.restart();
+                return;
+            }
             root.display("volume", value, isMuted);
         }
 
         function onBrightnessChanged(value) {
-            if (Math.abs(value - root.lastBrightness) < 0.001)
-                return;
+            const same = Math.abs(value - root.lastBrightness) < 0.001;
             root.lastBrightness = value;
+            if (same) {
+                if (root.shown)
+                    hideTimer.restart();
+                return;
+            }
             root.display("brightness", value, false);
         }
     }
@@ -145,70 +166,15 @@ Scope {
             Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
             Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
-            // Icon, drawn natively: speaker with waves (or a cross when muted), or a sun.
-            Canvas {
+            OsdGlyph {
                 id: icon
 
                 anchors.left: parent.left
                 anchors.leftMargin: 18
                 anchors.verticalCenter: parent.verticalCenter
-                width: 24
-                height: 24
-
-                property string kind: root.kind
-                property bool muted: root.muted
-                property real level: root.level
-                onKindChanged: requestPaint()
-                onMutedChanged: requestPaint()
-                onLevelChanged: requestPaint()
-
-                onPaint: {
-                    const ctx = getContext("2d");
-                    ctx.reset();
-                    ctx.strokeStyle = StyleTokens.textPrimaryBright;
-                    ctx.fillStyle = StyleTokens.textPrimaryBright;
-                    ctx.lineWidth = 2;
-                    ctx.lineCap = "round";
-                    if (kind === "brightness") {
-                        ctx.beginPath();
-                        ctx.arc(12, 12, 4.5, 0, Math.PI * 2);
-                        ctx.fill();
-                        for (let i = 0; i < 8; i++) {
-                            const a = i * Math.PI / 4;
-                            ctx.beginPath();
-                            ctx.moveTo(12 + Math.cos(a) * 8, 12 + Math.sin(a) * 8);
-                            ctx.lineTo(12 + Math.cos(a) * 10.5, 12 + Math.sin(a) * 10.5);
-                            ctx.stroke();
-                        }
-                        return;
-                    }
-                    ctx.beginPath();
-                    ctx.moveTo(3, 9);
-                    ctx.lineTo(8, 9);
-                    ctx.lineTo(13, 4);
-                    ctx.lineTo(13, 20);
-                    ctx.lineTo(8, 15);
-                    ctx.lineTo(3, 15);
-                    ctx.closePath();
-                    ctx.fill();
-                    if (muted) {
-                        ctx.beginPath();
-                        ctx.moveTo(16.5, 9);
-                        ctx.lineTo(22, 15);
-                        ctx.moveTo(22, 9);
-                        ctx.lineTo(16.5, 15);
-                        ctx.stroke();
-                    } else {
-                        ctx.beginPath();
-                        ctx.arc(13, 12, 5, -0.9, 0.9);
-                        ctx.stroke();
-                        if (level > 0.5) {
-                            ctx.beginPath();
-                            ctx.arc(13, 12, 9, -0.9, 0.9);
-                            ctx.stroke();
-                        }
-                    }
-                }
+                kind: root.glyphKind
+                level: root.displayedLevel
+                size: 24
             }
 
             // Slider track with a pill handle.
@@ -221,8 +187,9 @@ Scope {
                 anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 height: 18
+                visible: root.level >= 0
 
-                readonly property real shownLevel: root.muted ? 0 : root.level
+                readonly property real shownLevel: root.muted ? 0 : root.displayedLevel
 
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
@@ -262,9 +229,10 @@ Scope {
                 anchors.right: parent.right
                 anchors.rightMargin: 18
                 anchors.verticalCenter: parent.verticalCenter
-                width: 40
+                width: root.level < 0 ? implicitWidth : 40
                 horizontalAlignment: Text.AlignRight
-                text: root.muted ? "Mute" : Math.round(root.level * 100) + "%"
+                text: root.level < 0 ? root.customText
+                    : (root.muted ? "Mute" : Math.round(root.displayedLevel * 100) + "%")
                 color: StyleTokens.textPrimaryBright
                 font.family: UserConfig.textFontFamily
                 font.pixelSize: 14
