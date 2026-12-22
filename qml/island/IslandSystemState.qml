@@ -8,7 +8,7 @@ Item {
     width: 0
     height: 0
 
-    signal transientRequested(string icon, real progress, string text)
+    signal transientRequested(string icon, real progress, string text, string kind)
 
     property var configuredLeftSwipeItems: []
     property string timeText: "00:00"
@@ -348,7 +348,8 @@ Item {
                 root.transientRequested(
                     root._pendingVolType === "MUTE" ? root.statusIcon("mute") : root.statusIcon("volume"),
                     root._pendingVolVal,
-                    ""
+                    "",
+                    root._pendingVolType === "MUTE" ? "muted" : "volume"
                 );
             }
         }
@@ -362,7 +363,8 @@ Item {
         onTriggered: root.transientRequested(
             root.brightnessStatusIcon(root._pendingBrightnessValue),
             root._pendingBrightnessValue,
-            ""
+            "",
+            "brightness"
         )
     }
 
