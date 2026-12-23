@@ -7,10 +7,24 @@ Item {
     readonly property var userConfig: UserConfig
 
     property string iconText: ""
-    // Which OSD this is ("volume", "muted", "brightness", ...). When set, the
-    // drawn OsdGlyph is used instead of the icon-font glyph, so the island's
-    // OSD and the stand-alone pill look the same.
+    // Which OSD this is ("volume", "muted", "brightness", ...). When known, the
+    // drawn OsdGlyph is used instead of the icon-font glyph, so the island's OSD
+    // and the stand-alone pill look the same. The window passes the glyph rather
+    // than the kind, so the layer also recognises the status glyphs it sends;
+    // anything else keeps drawing the glyph exactly as before.
     property string kind: ""
+    readonly property string resolvedKind: {
+        if (kind !== "")
+            return kind;
+        switch (iconText) {
+        case "\u{F057E}": return "volume";
+        case "\u{F075F}": return "muted";
+        case "\u{F00DE}":
+        case "\u{F00DF}":
+        case "\u{F00E0}": return "brightness";
+        default: return "";
+        }
+    }
     property real progress: -1
     property string customText: ""
     property var configSource: null
@@ -63,7 +77,7 @@ Item {
             spacing: 12
 
             Text {
-                visible: root.kind === ""
+                visible: root.resolvedKind === ""
                 text: iconText
                 color: StyleTokens.textPrimaryBright
                 font.pixelSize: userConfig.iconFontSize
@@ -72,9 +86,9 @@ Item {
             }
 
             OsdGlyph {
-                visible: root.kind !== ""
+                visible: root.resolvedKind !== ""
                 anchors.verticalCenter: parent.verticalCenter
-                kind: root.kind
+                kind: root.resolvedKind
                 level: root.progress
                 size: Math.max(18, Math.round(userConfig.iconFontSize * 1.3))
             }
@@ -154,7 +168,7 @@ Item {
             spacing: 14
 
             Text {
-                visible: root.kind === ""
+                visible: root.resolvedKind === ""
                 text: iconText
                 color: StyleTokens.textPrimaryBright
                 font.pixelSize: userConfig.iconFontSize
@@ -163,9 +177,9 @@ Item {
             }
 
             OsdGlyph {
-                visible: root.kind !== ""
+                visible: root.resolvedKind !== ""
                 anchors.verticalCenter: parent.verticalCenter
-                kind: root.kind
+                kind: root.resolvedKind
                 level: 1
                 size: Math.max(18, Math.round(userConfig.iconFontSize * 1.3))
             }
